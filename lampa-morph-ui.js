@@ -1,3 +1,4 @@
+/* Lampa. Morph UI Global Safe - verification marker */
 (function () {
     'use strict';
 
@@ -14,13 +15,14 @@
       - No external loader/files required.
     */
 
-    var VERSION = '0.4.1-safe-mode-fix';
+    var VERSION = '0.4.2-confirmed';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
     var KEY_ENABLED = 'morph_ui_enabled';
     var KEY_BOOT = 'morph_ui_boot_state';
     var KEY_RECOVERY = 'morph_ui_recovery_disabled';
+    var KEY_MIGRATION = 'morph_ui_042_migrated';
 
     var state = {
         observer: null,
@@ -52,6 +54,19 @@
             if (window.localStorage) localStorage.removeItem(key);
         } catch (e) {}
     }
+
+    /*
+      One-time migration from the over-aggressive v0.4.0 safety latch.
+      It clears stale recovery markers, but does not override a user's normal
+      Morph UI enabled/disabled preference.
+    */
+    try {
+        if (window.localStorage && localStorage.getItem(KEY_MIGRATION) !== '1') {
+            localStorage.removeItem(KEY_RECOVERY);
+            localStorage.removeItem(KEY_BOOT);
+            localStorage.setItem(KEY_MIGRATION, '1');
+        }
+    } catch (e) {}
 
     function removeNode(node) {
         try {
