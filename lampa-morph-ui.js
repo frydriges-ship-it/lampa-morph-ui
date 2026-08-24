@@ -2,7 +2,7 @@
     'use strict';
 
     var PLUGIN_ID = 'morph_ui';
-    var VERSION = '0.2.2-stability';
+    var VERSION = '0.2.3-settings-fix';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
@@ -147,6 +147,32 @@
             'body.morph-ui.morph-overlay-open .menu{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}',
             'body.morph-ui.morph-overlay-open #morph-ui-hero{opacity:0!important;}',
             'body.morph-ui.morph-overlay-open .activity__body{padding-top:0!important;}',
+
+            '/* Native LAMPA settings/modal protection */',
+            'body.morph-ui.settings--open #morph-ui-hero{opacity:0!important;visibility:hidden!important;}',
+            'body.morph-ui.settings--open .activity__body{padding-top:0!important;}',
+            'body.morph-ui.settings--open .settings{z-index:80!important;}',
+            'body.morph-ui.settings--open .settings__layer{z-index:0!important;}',
+            'body.morph-ui.settings--open .settings__content{',
+            'height:100%!important;min-height:100%!important;max-height:100%!important;',
+            'background:#262829!important;overflow:hidden!important;z-index:2!important;',
+            '}',
+            'body.morph-ui.settings--open .settings__body{',
+            'min-height:0!important;height:auto!important;overflow:hidden!important;',
+            '}',
+            'body.morph-ui.settings--open .settings__body>.scroll{',
+            'height:100%!important;max-height:100%!important;',
+            '}',
+
+            'body.morph-ui.selectbox--open #morph-ui-hero,',
+            'body.morph-ui.modal--open #morph-ui-hero,',
+            'body.morph-ui.keyboard-input--visible #morph-ui-hero{',
+            'opacity:0!important;visibility:hidden!important;',
+            '}',
+
+            'body.morph-ui.selectbox--open .activity__body,',
+            'body.morph-ui.modal--open .activity__body,',
+            'body.morph-ui.keyboard-input--visible .activity__body{padding-top:0!important;}',
 
             'body.morph-ui.morph-browse-page .head{',
             'background:linear-gradient(180deg,rgba(7,9,13,.88),rgba(7,9,13,.30) 70%,rgba(7,9,13,0))!important;',
@@ -360,28 +386,39 @@
     }
 
     function isOverlayOpen() {
+        var body = document.body;
         var selectors = [
-            '.settings',
-            '.selectbox',
-            '.modal',
-            '.dialog',
+            '.settings-input',
             '.keyboard',
-            '.search-box',
-            '.settings-input'
+            '.dialog'
         ];
         var i, nodes, j, r;
 
+        if (!body) return false;
+
+        /* Prefer LAMPA's own state classes. */
+        if (body.classList) {
+            if (body.classList.contains('settings--open')) return true;
+            if (body.classList.contains('selectbox--open')) return true;
+            if (body.classList.contains('modal--open')) return true;
+            if (body.classList.contains('keyboard-input--visible')) return true;
+        }
+
+        /* Fallback only for overlays without a reliable body state. */
         for (i = 0; i < selectors.length; i++) {
             nodes = document.querySelectorAll(selectors[i]);
             for (j = 0; j < nodes.length; j++) {
                 try {
                     r = nodes[j].getBoundingClientRect();
-                    if (r.width > 20 && r.height > 20) return true;
-                } catch (e) {
-                    return true;
-                }
+                    if (r.width > 20 && r.height > 20 &&
+                        r.right > 0 && r.bottom > 0 &&
+                        r.left < window.innerWidth && r.top < window.innerHeight) {
+                        return true;
+                    }
+                } catch (e) {}
             }
         }
+
         return false;
     }
 
@@ -409,8 +446,14 @@
     function updatePageMode() {
         if (!document.body) return;
 
-        if (isOverlayOpen()) addClass(document.body,'morph-overlay-open');
-        else removeClass(document.body,'morph-overlay-open');
+        if (isOverlayOpen()) {
+            addClass(document.body,'morph-overlay-open');
+            removeClass(document.body,'morph-browse-page');
+            hideHero();
+            return;
+        }
+
+        removeClass(document.body,'morph-overlay-open');
 
         if (isBrowsePage()) addClass(document.body,'morph-browse-page');
         else removeClass(document.body,'morph-browse-page');
@@ -528,10 +571,19 @@
                     if (m.type === 'attributes') {
                         t = m.target;
                         if (t && t.nodeType === 1) {
+                            if (t === document.body) {
+                                updatePageMode();
+                                scan();
+                                return;
+                            }
+
                             if (t.classList && (
                                 t.classList.contains('card') ||
                                 t.classList.contains('activity') ||
-                                t.classList.contains('focus')
+                                t.classList.contains('focus') ||
+                                t.classList.contains('settings__content') ||
+                                t.classList.contains('selectbox') ||
+                                t.classList.contains('modal')
                             )) {
                                 updatePageMode();
                                 scan();
