@@ -2,7 +2,7 @@
     'use strict';
 
     var PLUGIN_ID = 'morph_ui';
-    var VERSION = '0.2.3-settings-fix';
+    var VERSION = '0.3.0-stylepacks';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
@@ -284,6 +284,56 @@
             'transition-duration:.001ms!important;animation-duration:.001ms!important;',
             '}',
 
+            '/* Card shape integrity: inner layers must follow outer radius exactly */',
+            'body.morph-ui .card__view{overflow:hidden!important;}',
+            'body.morph-ui .card__img,',
+            'body.morph-ui .card__img img,',
+            'body.morph-ui .card__view img,',
+            'body.morph-ui .card__poster,',
+            'body.morph-ui .card__poster img,',
+            'body.morph-ui .card__preview,',
+            'body.morph-ui .card__preview img{',
+            'border-radius:inherit!important;',
+            '-webkit-border-radius:inherit!important;',
+            '}',
+
+            'body.morph-ui .card__img,body.morph-ui .card__img img,body.morph-ui .card__view img{',
+            'clip-path:inset(0 round var(--m-radius));',
+            '}',
+
+            '/* Profile: Binge (dense, cinematic, inspired by big binge platforms) */',
+            'body.morph-ui.morph-profile-binge{--m-accent:#e84545;}',
+            'body.morph-ui.morph-profile-binge .items-line__title{font-size:1.15em;font-weight:bold;letter-spacing:.01em;}',
+            'body.morph-ui.morph-profile-binge .menu{background:rgba(10,10,12,.95)!important;}',
+            'body.morph-ui.morph-profile-binge .card__view{box-shadow:0 .35em 1.5em rgba(0,0,0,.34);}',
+            'body.morph-ui.morph-profile-binge .card.focus .card__view{box-shadow:0 0 0 .13em var(--m-accent),0 1.2em 3.5em rgba(0,0,0,.58);}',
+            'body.morph-ui.morph-profile-binge #morph-ui-hero .morph-hero-title{font-size:3.15em;font-weight:bold;letter-spacing:-.02em;}',
+
+            '/* Profile: Luxe (airy, glassy, expensive, inspired by premium TV shells) */',
+            'body.morph-ui.morph-profile-luxe{--m-accent:#b7d7ff;--m-radius:1.18em;}',
+            'body.morph-ui.morph-profile-luxe .menu{background:rgba(24,28,36,.72)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}',
+            'body.morph-ui.morph-profile-luxe .head{background:linear-gradient(180deg,rgba(18,21,28,.68),rgba(18,21,28,.12) 72%,rgba(18,21,28,0))!important;}',
+            'body.morph-ui.morph-profile-luxe .card__view{border-color:rgba(255,255,255,.14);box-shadow:0 .35em 1.25em rgba(0,0,0,.22);}',
+            'body.morph-ui.morph-profile-luxe .card.focus .card__view{box-shadow:0 0 0 .1em rgba(255,255,255,.22),0 1em 2.8em rgba(0,0,0,.36);}',
+            'body.morph-ui.morph-profile-luxe #morph-ui-hero .morph-hero-title{font-size:3.05em;font-weight:600;}',
+            'body.morph-ui.morph-profile-luxe .card__title{font-weight:500;}',
+
+            '/* Profile: Family (bright, soft, friendly, inspired by family services) */',
+            'body.morph-ui.morph-profile-family{--m-accent:#5ec8ff;--m-radius:1.28em;}',
+            'body.morph-ui.morph-profile-family .menu{background:rgba(16,26,40,.88)!important;}',
+            'body.morph-ui.morph-profile-family .card__view{border-color:rgba(255,255,255,.12);box-shadow:0 .42em 1.2em rgba(0,0,0,.20);}',
+            'body.morph-ui.morph-profile-family .card.focus .card__view{box-shadow:0 0 0 .12em var(--m-accent),0 .95em 2.6em rgba(20,60,120,.24);}',
+            'body.morph-ui.morph-profile-family #morph-ui-hero .morph-hero-title{font-size:2.95em;}',
+            'body.morph-ui.morph-profile-family .items-line__title{font-size:1.08em;letter-spacing:.03em;}',
+
+            '/* Profile: Prime (utility-first, content-heavy, inspired by big catalog layouts) */',
+            'body.morph-ui.morph-profile-prime{--m-accent:#23b3e8;--m-radius:.62em;}',
+            'body.morph-ui.morph-profile-prime .menu{background:rgba(15,19,24,.94)!important;}',
+            'body.morph-ui.morph-profile-prime .card__view{box-shadow:none!important;border-color:rgba(255,255,255,.09);}',
+            'body.morph-ui.morph-profile-prime .card.focus .card__view{box-shadow:0 0 0 .12em var(--m-accent),0 .7em 1.7em rgba(0,0,0,.28)!important;}',
+            'body.morph-ui.morph-profile-prime #morph-ui-hero .morph-hero-title{font-size:2.75em;}',
+            'body.morph-ui.morph-profile-prime .items-line__title{font-size:1em;font-weight:bold;}',
+
             '@media (max-height:760px){',
             '#morph-ui-hero .morph-hero-title{font-size:2.3em;}',
             '#morph-ui-hero .morph-hero-info{left:6em;bottom:7vh;}',
@@ -311,7 +361,7 @@
         'morph-focus-clean','morph-focus-glow','morph-focus-lift',
         'morph-hero-medium','morph-hero-large','morph-hero-huge',
         'morph-topbar-glass','morph-topbar-minimal',
-        'morph-hide-captions','morph-rowcaps','morph-no-motion'
+        'morph-hide-captions','morph-rowcaps','morph-no-motion','morph-profile-binge','morph-profile-luxe','morph-profile-family','morph-profile-prime'
     ];
 
     function clearClasses() {
@@ -625,6 +675,7 @@
         addClass(document.body,'morph-focus-' + get('morph_ui_focus','glow'));
         addClass(document.body,'morph-hero-' + get('morph_ui_hero_size','large'));
         addClass(document.body,'morph-topbar-' + get('morph_ui_topbar','glass'));
+        addClass(document.body,'morph-profile-' + get('morph_ui_profile','binge'));
 
         if (yes(get('morph_ui_hide_captions',false))) addClass(document.body,'morph-hide-captions');
         if (yes(get('morph_ui_rowcaps',false))) addClass(document.body,'morph-rowcaps');
@@ -678,6 +729,23 @@
                 'default':'streaming'
             },
             field:{name:'Компоновка',description:'Три варианта главного экрана.'},
+            onChange:apply
+        });
+
+        addParam({
+            component:PLUGIN_ID,
+            param:{
+                name:'morph_ui_profile',
+                type:'select',
+                values:{
+                    binge:'Binge · плотный и кинематографичный',
+                    luxe:'Luxe · дорогой и стеклянный',
+                    family:'Family · мягкий и яркий',
+                    prime:'Prime · практичный и контентный'
+                },
+                'default':'binge'
+            },
+            field:{name:'Стиль-пак',description:'Крупные визуальные профили, вдохновлённые большими стриминговыми площадками.'},
             onChange:apply
         });
 
@@ -812,6 +880,7 @@
             onChange:function () {
                 set('morph_ui_enabled',true);
                 set('morph_ui_layout','streaming');
+                set('morph_ui_profile','binge');
                 set('morph_ui_hero',true);
                 set('morph_ui_hero_size','large');
                 set('morph_ui_theme','cinema');
