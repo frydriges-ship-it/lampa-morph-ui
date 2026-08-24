@@ -2,7 +2,7 @@
     'use strict';
 
     var PLUGIN_ID = 'morph_ui';
-    var VERSION = '0.2.1-lg-safe';
+    var VERSION = '0.2.2-stability';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
@@ -142,35 +142,35 @@
             'margin-top:.9em;color:rgba(255,255,255,.72);font-size:1em;',
             '}',
 
-            'body.morph-ui .activity,body.morph-ui .head,body.morph-ui .menu,',
-            'body.morph-ui .settings,body.morph-ui .selectbox,body.morph-ui .modal{z-index:2;}',
-
-            'body.morph-ui.morph-hero-active .activity__body{padding-top:var(--m-content-top);}',
+            'body.morph-ui.morph-browse-page.morph-hero-active .activity__body{padding-top:var(--m-content-top);}',
             'body.morph-ui.morph-detail-page .activity__body{padding-top:0!important;}',
+            'body.morph-ui.morph-overlay-open .menu{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}',
+            'body.morph-ui.morph-overlay-open #morph-ui-hero{opacity:0!important;}',
+            'body.morph-ui.morph-overlay-open .activity__body{padding-top:0!important;}',
 
-            'body.morph-ui .head{',
+            'body.morph-ui.morph-browse-page .head{',
             'background:linear-gradient(180deg,rgba(7,9,13,.88),rgba(7,9,13,.30) 70%,rgba(7,9,13,0))!important;',
             '}',
 
-            'body.morph-ui.morph-topbar-minimal .head{background:transparent!important;}',
+            'body.morph-ui.morph-browse-page.morph-topbar-minimal .head{background:transparent!important;}',
 
-            'body.morph-ui .menu{',
+            'body.morph-ui.morph-browse-page .menu{',
             'margin:.65em 0 .65em .65em;border-radius:1.05em;overflow:hidden;',
             'background:rgba(12,14,19,.92)!important;border:1px solid rgba(255,255,255,.07);',
             'box-shadow:0 1.5em 4em rgba(0,0,0,.30);',
             '}',
 
-            'body.morph-ui .menu__item{',
+            'body.morph-ui.morph-browse-page .menu__item{',
             'margin:.12em .4em;border-radius:.7em!important;border:1px solid transparent;',
             'transition:background .18s ease,transform .18s ease!important;',
             '}',
 
-            'body.morph-ui .menu__item.focus,body.morph-ui .menu__item.selector.focus{',
+            'body.morph-ui.morph-browse-page .menu__item.focus,body.morph-ui.morph-browse-page .menu__item.selector.focus{',
             'background:rgba(255,255,255,.12)!important;transform:translateX(.2em);',
             '}',
 
-            'body.morph-ui.morph-menu-icons .menu__text{opacity:.22;}',
-            'body.morph-ui.morph-menu-icons .menu__item.focus .menu__text{opacity:1;}',
+            'body.morph-ui.morph-browse-page.morph-menu-icons .menu__text{opacity:.22;}',
+            'body.morph-ui.morph-browse-page.morph-menu-icons .menu__item.focus .menu__text{opacity:1;}',
 
             'body.morph-ui .card{transition:transform .18s ease!important;}',
 
@@ -221,7 +221,7 @@
             'border-radius:.72em!important;border:1px solid rgba(255,255,255,.08);',
             '}',
 
-            'body.morph-ui .settings-param,body.morph-ui .selectbox-item{border-radius:.7em!important;}',
+            'body.morph-ui.morph-browse-page .settings-param{border-radius:.7em!important;}',
 
             'body.morph-ui.morph-layout-cinema{--m-hero-h:70vh;--m-content-top:45vh;--m-focus-scale:1.065;}',
             'body.morph-ui.morph-layout-compact{--m-hero-h:43vh;--m-content-top:18vh;--m-focus-scale:1.035;}',
@@ -275,7 +275,7 @@
     }
 
     var managed = [
-        'morph-ui','morph-hero-active','morph-detail-page',
+        'morph-ui','morph-hero-active','morph-detail-page','morph-browse-page','morph-overlay-open',
         'morph-theme-cinema','morph-theme-glass','morph-theme-minimal','morph-theme-neon',
         'morph-layout-streaming','morph-layout-cinema','morph-layout-compact',
         'morph-accent-ice','morph-accent-violet','morph-accent-rose','morph-accent-lime','morph-accent-amber','morph-accent-red',
@@ -359,6 +359,63 @@
         return !!document.querySelector('.full-start,.full-start-new');
     }
 
+    function isOverlayOpen() {
+        var selectors = [
+            '.settings',
+            '.selectbox',
+            '.modal',
+            '.dialog',
+            '.keyboard',
+            '.search-box',
+            '.settings-input'
+        ];
+        var i, nodes, j, r;
+
+        for (i = 0; i < selectors.length; i++) {
+            nodes = document.querySelectorAll(selectors[i]);
+            for (j = 0; j < nodes.length; j++) {
+                try {
+                    r = nodes[j].getBoundingClientRect();
+                    if (r.width > 20 && r.height > 20) return true;
+                } catch (e) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function isBrowsePage() {
+        if (isDetailPage() || isOverlayOpen()) return false;
+
+        var cards = document.querySelectorAll('.card');
+        var i, r, visible = 0;
+
+        for (i = 0; i < cards.length; i++) {
+            try {
+                r = cards[i].getBoundingClientRect();
+                if (r.width > 20 && r.height > 20) {
+                    visible++;
+                    if (visible >= 2) return true;
+                }
+            } catch (e) {
+                return cards.length >= 2;
+            }
+        }
+
+        return false;
+    }
+
+    function updatePageMode() {
+        if (!document.body) return;
+
+        if (isOverlayOpen()) addClass(document.body,'morph-overlay-open');
+        else removeClass(document.body,'morph-overlay-open');
+
+        if (isBrowsePage()) addClass(document.body,'morph-browse-page');
+        else removeClass(document.body,'morph-browse-page');
+    }
+
     function hideHero() {
         removeClass(document.body,'morph-hero-active');
     }
@@ -366,7 +423,9 @@
     function updateHero(card) {
         var image, imageEl, titleEl;
 
-        if (!yes(get('morph_ui_enabled',true)) || !yes(get('morph_ui_hero',true))) {
+        updatePageMode();
+
+        if (!yes(get('morph_ui_enabled',true)) || !yes(get('morph_ui_hero',true)) || !isBrowsePage()) {
             hideHero();
             return;
         }
@@ -420,6 +479,13 @@
         state.timer = setTimeout(function () {
             state.timer = null;
 
+            updatePageMode();
+
+            if (isOverlayOpen()) {
+                hideHero();
+                return;
+            }
+
             if (isDetailPage()) {
                 addClass(document.body,'morph-detail-page');
                 hideHero();
@@ -427,6 +493,11 @@
             }
 
             removeClass(document.body,'morph-detail-page');
+
+            if (!isBrowsePage()) {
+                hideHero();
+                return;
+            }
 
             card = focusedCard();
             if (card) updateHero(card);
@@ -449,6 +520,7 @@
                     m = mutations[i];
 
                     if (m.type === 'childList') {
+                        updatePageMode();
                         scan();
                         return;
                     }
@@ -461,6 +533,7 @@
                                 t.classList.contains('activity') ||
                                 t.classList.contains('focus')
                             )) {
+                                updatePageMode();
                                 scan();
                                 return;
                             }
@@ -505,11 +578,15 @@
         if (yes(get('morph_ui_rowcaps',false))) addClass(document.body,'morph-rowcaps');
         if (!yes(get('morph_ui_motion',true))) addClass(document.body,'morph-no-motion');
 
+        updatePageMode();
+
         if (detail) {
             addClass(document.body,'morph-detail-page');
             hideHero();
-        } else {
+        } else if (isBrowsePage()) {
             scan();
+        } else {
+            hideHero();
         }
     }
 
