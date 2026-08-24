@@ -15,7 +15,7 @@
       - No external loader/files required.
     */
 
-    var VERSION = '0.5.0-stylepacks';
+    var VERSION = '1.0.1-showcase';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
@@ -23,12 +23,15 @@
     var KEY_BOOT = 'morph_ui_boot_state';
     var KEY_RECOVERY = 'morph_ui_recovery_disabled';
     var KEY_MIGRATION = 'morph_ui_042_migrated';
+    var KEY_SHOWCASE = 'morph_ui_101_showcase_applied';
 
     var state = {
         observer: null,
         timer: null,
         hero: null,
         lastCard: null,
+        activeRow: null,
+        featuredRow: null,
         started: false
     };
 
@@ -143,6 +146,43 @@
         } catch (e) {}
     }
 
+    function hasClass(el, cls) {
+        try {
+            return !!(el && el.classList && el.classList.contains(cls));
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function parentWithClass(el, cls) {
+        var node = el;
+
+        while (node && node !== document.body) {
+            if (hasClass(node, cls)) return node;
+            node = node.parentNode;
+        }
+
+        return null;
+    }
+
+    function clearRowClasses() {
+        var rows, i;
+
+        try {
+            rows = document.querySelectorAll('.items-line.morph-row-active,.items-line.morph-row-featured');
+        } catch (e) {
+            rows = [];
+        }
+
+        for (i = 0; i < rows.length; i++) {
+            removeClass(rows[i], 'morph-row-active');
+            removeClass(rows[i], 'morph-row-featured');
+        }
+
+        state.activeRow = null;
+        state.featuredRow = null;
+    }
+
     function clean() {
         try {
             if (state.observer) {
@@ -157,6 +197,7 @@
 
             removeNode(document.getElementById(STYLE_ID));
             removeNode(document.getElementById(HERO_ID));
+            clearRowClasses();
             clearMorphClasses();
 
             state.hero = null;
@@ -262,6 +303,7 @@
             '}',
 
             'body.morph-ui .card__view{',
+            'position:relative;',
             'overflow:hidden!important;',
             'border-radius:var(--m-radius)!important;',
             'background:#151922!important;',
@@ -290,6 +332,13 @@
             'body.morph-ui.morph-radius-square .card__view img,',
             'body.morph-ui.morph-radius-square .card__poster img,',
             'body.morph-ui.morph-radius-square .card__preview img{',
+            'border-radius:0!important;',
+            '-webkit-border-radius:0!important;',
+            '}',
+
+            'body.morph-ui.morph-radius-square .card__view>div,',
+            'body.morph-ui.morph-radius-square .card__img>div,',
+            'body.morph-ui.morph-radius-square .card__poster>div{',
             'border-radius:0!important;',
             '-webkit-border-radius:0!important;',
             '}',
@@ -664,6 +713,433 @@
             '-webkit-border-radius:0!important;',
             '}',
 
+            '/* ===================================================== */',
+            '/* CINEMA SHELVES                                          */',
+            '/* ===================================================== */',
+
+            '#morph-ui-hero .morph-hero-details{',
+            'margin-top:.68em;',
+            'font-size:.96em;',
+            'font-weight:600;',
+            'color:rgba(255,255,255,.74);',
+            'letter-spacing:.015em;',
+            '}',
+
+            'body.morph-ui .items-line{',
+            'position:relative;',
+            'transition:opacity .22s ease,transform .22s ease,background .22s ease;',
+            '}',
+
+            'body.morph-ui .items-line__title{',
+            'transition:opacity .18s ease,transform .18s ease,color .18s ease;',
+            '}',
+
+            'body.morph-ui.morph-spacing-tight .items-line{margin-bottom:-.15em!important;}',
+            'body.morph-ui.morph-spacing-normal .items-line{margin-bottom:.45em!important;}',
+            'body.morph-ui.morph-spacing-air .items-line{margin-bottom:1.25em!important;}',
+
+            'body.morph-ui.morph-focussize-calm{--m-focus:1.025;}',
+            'body.morph-ui.morph-focussize-normal{--m-focus:1.055;}',
+            'body.morph-ui.morph-focussize-bold{--m-focus:1.085;}',
+
+            '/* CLASSIC: keeps all shelves equally important */',
+            'body.morph-ui.morph-rows-classic .items-line{opacity:1;}',
+
+            '/* CINEMA: inactive shelves recede, active shelf comes forward */',
+            'body.morph-ui.morph-rows-cinema .items-line{opacity:.72;}',
+            'body.morph-ui.morph-rows-cinema .items-line.morph-row-active{opacity:1;}',
+            'body.morph-ui.morph-rows-cinema .items-line.morph-row-active .items-line__title{',
+            'color:#fff;',
+            'transform:translateX(.16em);',
+            '}',
+
+            'body.morph-ui.morph-rows-cinema .items-line.morph-row-active .items-line__title:before{',
+            'content:"";',
+            'display:inline-block;',
+            'width:.22em;',
+            'height:.9em;',
+            'margin-right:.48em;',
+            'border-radius:.2em;',
+            'vertical-align:-.08em;',
+            'background:var(--m-accent);',
+            '}',
+
+            '/* GALLERY: each shelf becomes a soft panel */',
+            'body.morph-ui.morph-rows-gallery .items-line{',
+            'margin-left:.35em;',
+            'margin-right:.35em;',
+            'padding:.72em .72em .82em .72em;',
+            'border-radius:1em;',
+            'background:rgba(255,255,255,.025);',
+            'border:1px solid rgba(255,255,255,.035);',
+            '}',
+
+            'body.morph-ui.morph-rows-gallery .items-line.morph-row-active{',
+            'background:rgba(255,255,255,.055);',
+            'border-color:rgba(255,255,255,.075);',
+            '}',
+
+            'body.morph-ui.morph-rows-gallery .items-line.morph-row-featured{',
+            'background:linear-gradient(90deg,rgba(255,255,255,.045),rgba(255,255,255,.012));',
+            '}',
+
+            '/* SPOTLIGHT: strongest depth hierarchy */',
+            'body.morph-ui.morph-rows-spotlight .items-line{',
+            'opacity:.54;',
+            'transform:scale(.992);',
+            'transform-origin:left center;',
+            '}',
+
+            'body.morph-ui.morph-rows-spotlight .items-line.morph-row-active{',
+            'opacity:1;',
+            'transform:scale(1);',
+            '}',
+
+            'body.morph-ui.morph-rows-spotlight .items-line.morph-row-featured:not(.morph-row-active){',
+            'opacity:.72;',
+            '}',
+
+            'body.morph-ui.morph-rows-spotlight .items-line.morph-row-active .items-line__title{',
+            'font-size:1.12em;',
+            'color:var(--m-accent);',
+            '}',
+
+            '/* The featured first visible shelf gets a slightly stronger heading */',
+            'body.morph-ui .items-line.morph-row-featured .items-line__title{',
+            'font-weight:750;',
+            '}',
+
+            '/* Subtle focus sheen without extra DOM */',
+            'body.morph-ui .card.focus .card__view:after,',
+            'body.morph-ui .card.selector.focus .card__view:after{',
+            'content:"";',
+            'position:absolute;',
+            'left:0;top:0;right:0;bottom:0;',
+            'pointer-events:none;',
+            'background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,0) 34%);',
+            '}',
+
+            '/* ===================================================== */',
+            '/* MORPH UI 1.0 GLOBAL UPDATE                              */',
+            '/* ===================================================== */',
+
+            '/* Additional profile: OLED Black */',
+            'body.morph-ui.morph-profile-oled{',
+            '--m-bg:#000000;',
+            '--m-panel:#08090b;',
+            '--m-accent:#a894ff;',
+            '--m-radius:.68em;',
+            'background:#000!important;',
+            '}',
+
+            'body.morph-ui.morph-profile-oled,',
+            'body.morph-ui.morph-profile-oled #app,',
+            'body.morph-ui.morph-profile-oled .app{background:#000!important;}',
+
+            'body.morph-ui.morph-profile-oled.morph-browse .menu{',
+            'background:rgba(3,3,4,.97)!important;',
+            'border-color:rgba(255,255,255,.07);',
+            '}',
+
+            'body.morph-ui.morph-profile-oled .card__view{',
+            'background:#050506!important;',
+            'border-color:rgba(255,255,255,.08);',
+            '}',
+
+            'body.morph-ui.morph-profile-oled #morph-ui-hero .morph-hero-shade{',
+            'background:linear-gradient(90deg,rgba(0,0,0,.99) 0%,rgba(0,0,0,.76) 32%,rgba(0,0,0,.10) 76%),',
+            'linear-gradient(0deg,#000 0%,rgba(0,0,0,.96) 8%,rgba(0,0,0,.12) 51%,rgba(0,0,0,0) 74%);',
+            '}',
+
+            '/* Additional profile: Aurora */',
+            'body.morph-ui.morph-profile-aurora{',
+            '--m-bg:#0b0d17;',
+            '--m-panel:#15182a;',
+            '--m-accent:#b68dff;',
+            '--m-radius:1em;',
+            '}',
+
+            'body.morph-ui.morph-profile-aurora.morph-browse .menu{',
+            'background:rgba(19,20,37,.91)!important;',
+            'border-color:rgba(183,141,255,.16);',
+            '}',
+
+            'body.morph-ui.morph-profile-aurora .card.focus .card__view{',
+            'box-shadow:0 0 0 .11em var(--m-accent),0 0 2.2em rgba(163,112,255,.20),0 1em 3em rgba(0,0,0,.42);',
+            '}',
+
+            '/* HERO LAYOUTS */',
+            'body.morph-ui.morph-herostyle-cinema #morph-ui-hero .morph-hero-info{',
+            'left:7em;bottom:8.7vh;width:48%;text-align:left;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-cinema #morph-ui-hero .morph-hero-title{',
+            'font-size:3.05em;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-lounge #morph-ui-hero .morph-hero-info{',
+            'left:7.2em;bottom:10vh;width:42%;text-align:left;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-lounge #morph-ui-hero .morph-hero-label{',
+            'font-size:.74em;letter-spacing:.22em;opacity:.78;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-lounge #morph-ui-hero .morph-hero-title{',
+            'font-size:2.65em;font-weight:600;line-height:1.06;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-minimal #morph-ui-hero .morph-hero-info{',
+            'left:7em;bottom:7.5vh;width:46%;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-minimal #morph-ui-hero .morph-hero-label,',
+            'body.morph-ui.morph-herostyle-minimal #morph-ui-hero .morph-hero-details{',
+            'display:none!important;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-minimal #morph-ui-hero .morph-hero-title{',
+            'font-size:2.55em;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-poster #morph-ui-hero .morph-hero-info{',
+            'left:6.5em;bottom:6.8vh;width:38%;',
+            'padding:1em 1.15em;',
+            'background:rgba(8,10,14,.38);',
+            'border:1px solid rgba(255,255,255,.09);',
+            'border-radius:.85em;',
+            '}',
+
+            'body.morph-ui.morph-herostyle-poster #morph-ui-hero .morph-hero-title{font-size:2.45em;}',
+
+            '/* HERO SHADE */',
+            'body.morph-ui.morph-heroshade-soft #morph-ui-hero .morph-hero-shade{',
+            'opacity:.72;',
+            '}',
+
+            'body.morph-ui.morph-heroshade-balanced #morph-ui-hero .morph-hero-shade{opacity:1;}',
+
+            'body.morph-ui.morph-heroshade-deep #morph-ui-hero .morph-hero-shade{',
+            'background:linear-gradient(90deg,rgba(5,6,9,.99) 0%,rgba(5,6,9,.83) 35%,rgba(5,6,9,.18) 77%),',
+            'linear-gradient(0deg,var(--m-bg) 0%,rgba(5,6,9,.96) 10%,rgba(5,6,9,.22) 52%,rgba(5,6,9,0) 74%);',
+            '}',
+
+            '/* MENU STYLES */',
+            'body.morph-ui.morph-browse.morph-menustyle-float .menu{',
+            'margin:.55em 0 .55em .55em;border-radius:1em;',
+            '}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-dock .menu{',
+            'margin:0!important;',
+            'border-radius:0!important;',
+            'border-top:0!important;border-bottom:0!important;border-left:0!important;',
+            'box-shadow:.8em 0 2.5em rgba(0,0,0,.24);',
+            '}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-rail .menu{',
+            'margin:.8em 0 .8em .45em;',
+            'border-radius:1.35em;',
+            '}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-rail .menu__item{',
+            'margin:.06em .25em;',
+            'border-radius:1em!important;',
+            '}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-rail .menu__text{',
+            'opacity:.36;',
+            '}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-rail .menu__item.focus .menu__text{opacity:1;}',
+
+            'body.morph-ui.morph-browse.morph-menustyle-minimal .menu{',
+            'margin:0!important;',
+            'border-radius:0!important;',
+            'background:rgba(8,10,14,.72)!important;',
+            'border-color:transparent;',
+            'box-shadow:none;',
+            '}',
+
+            '/* IMAGE GRADING */',
+            'body.morph-ui.morph-grade-neutral #morph-ui-hero .morph-hero-image,',
+            'body.morph-ui.morph-grade-neutral .card__img,',
+            'body.morph-ui.morph-grade-neutral .card img{filter:none;}',
+
+            'body.morph-ui.morph-grade-cinema #morph-ui-hero .morph-hero-image{',
+            'filter:saturate(.82) contrast(1.08) brightness(.88);',
+            '}',
+
+            'body.morph-ui.morph-grade-cinema .card__img,',
+            'body.morph-ui.morph-grade-cinema .card img{filter:saturate(.90) contrast(1.03);}',
+
+            'body.morph-ui.morph-grade-vivid #morph-ui-hero .morph-hero-image{',
+            'filter:saturate(1.18) contrast(1.05);',
+            '}',
+
+            'body.morph-ui.morph-grade-vivid .card__img,',
+            'body.morph-ui.morph-grade-vivid .card img{filter:saturate(1.10);}',
+
+            'body.morph-ui.morph-grade-soft #morph-ui-hero .morph-hero-image{',
+            'filter:saturate(.76) brightness(.90) contrast(.98);',
+            '}',
+
+            'body.morph-ui.morph-grade-soft .card__img,',
+            'body.morph-ui.morph-grade-soft .card img{filter:saturate(.82) brightness(.96);}',
+
+            '/* BADGES */',
+            'body.morph-ui.morph-badges-compact .card__vote,',
+            'body.morph-ui.morph-badges-compact .card__age,',
+            'body.morph-ui.morph-badges-compact .card__type,',
+            'body.morph-ui.morph-badges-compact .card__quality{',
+            'font-size:.78em!important;',
+            'padding:.18em .38em!important;',
+            '}',
+
+            'body.morph-ui.morph-badges-minimal .card__age,',
+            'body.morph-ui.morph-badges-minimal .card__type,',
+            'body.morph-ui.morph-badges-minimal .card__quality{display:none!important;}',
+
+            'body.morph-ui.morph-badges-hidden .card__vote,',
+            'body.morph-ui.morph-badges-hidden .card__age,',
+            'body.morph-ui.morph-badges-hidden .card__type,',
+            'body.morph-ui.morph-badges-hidden .card__quality{display:none!important;}',
+
+            '/* TYPOGRAPHY */',
+            'body.morph-ui.morph-titles-compact .card__title{',
+            'font-size:.90em!important;font-weight:500;margin-top:.40em;',
+            '}',
+
+            'body.morph-ui.morph-titles-compact .items-line__title{',
+            'font-size:.92em!important;letter-spacing:.035em;',
+            '}',
+
+            'body.morph-ui.morph-titles-bold .card__title{',
+            'font-size:1.03em!important;font-weight:700;',
+            '}',
+
+            'body.morph-ui.morph-titles-bold .items-line__title{',
+            'font-size:1.16em!important;font-weight:800;letter-spacing:-.01em;',
+            '}',
+
+            '/* DETAIL PAGE */',
+            'body.morph-ui.morph-detailstyle-cinema .full-start__background,',
+            'body.morph-ui.morph-detailstyle-cinema .full-start-new__background{',
+            'filter:saturate(.84) contrast(1.08) brightness(.88);',
+            '}',
+
+            'body.morph-ui.morph-detailstyle-cinema .full-start__button,',
+            'body.morph-ui.morph-detailstyle-cinema .full-start-new__button{',
+            'border-radius:.45em!important;',
+            '}',
+
+            'body.morph-ui.morph-detailstyle-clean .full-start__background,',
+            'body.morph-ui.morph-detailstyle-clean .full-start-new__background{',
+            'filter:saturate(.72) brightness(.80);',
+            '}',
+
+            'body.morph-ui.morph-detailstyle-clean .full-start__button,',
+            'body.morph-ui.morph-detailstyle-clean .full-start-new__button{',
+            'background:rgba(255,255,255,.08)!important;',
+            'border:1px solid rgba(255,255,255,.12)!important;',
+            '}',
+
+            '/* CARD DEPTH */',
+            'body.morph-ui.morph-shadow-flat .card__view{box-shadow:none!important;}',
+
+            'body.morph-ui.morph-shadow-soft .card__view{',
+            'box-shadow:0 .35em 1.2em rgba(0,0,0,.20);',
+            '}',
+
+            'body.morph-ui.morph-shadow-deep .card__view{',
+            'box-shadow:0 .75em 2.2em rgba(0,0,0,.36);',
+            '}',
+
+            'body.morph-ui.morph-shadow-deep .card.focus .card__view{',
+            'box-shadow:0 0 0 .11em var(--m-accent),0 1.35em 3.8em rgba(0,0,0,.58);',
+            '}',
+
+            '/* HALO FOCUS */',
+            'body.morph-ui.morph-focus-halo .card.focus .card__view,',
+            'body.morph-ui.morph-focus-halo .card.selector.focus .card__view{',
+            'box-shadow:0 0 0 .10em var(--m-accent),0 0 1.8em rgba(143,200,255,.24),0 1em 2.8em rgba(0,0,0,.42);',
+            '}',
+
+            '/* AMBIENT BACKGROUND */',
+            'body.morph-ui.morph-ambient #app,',
+            'body.morph-ui.morph-ambient .app{',
+            'background-image:radial-gradient(circle at 82% 12%,rgba(110,96,255,.10),rgba(0,0,0,0) 28%),',
+            'radial-gradient(circle at 16% 78%,rgba(73,181,255,.07),rgba(0,0,0,0) 30%)!important;',
+            'background-color:var(--m-bg)!important;',
+            '}',
+
+            'body.morph-ui.morph-profile-family.morph-ambient #app,',
+            'body.morph-ui.morph-profile-family.morph-ambient .app{',
+            'background-image:radial-gradient(circle at 82% 12%,rgba(61,190,255,.12),rgba(0,0,0,0) 30%),',
+            'radial-gradient(circle at 15% 75%,rgba(98,116,255,.08),rgba(0,0,0,0) 32%)!important;',
+            '}',
+
+            'body.morph-ui.morph-profile-aurora.morph-ambient #app,',
+            'body.morph-ui.morph-profile-aurora.morph-ambient .app{',
+            'background-image:radial-gradient(circle at 78% 10%,rgba(180,105,255,.17),rgba(0,0,0,0) 29%),',
+            'radial-gradient(circle at 15% 76%,rgba(48,194,255,.12),rgba(0,0,0,0) 33%)!important;',
+            '}',
+
+            '/* PROGRESS / WATCHED UI, when present in current LAMPA build */',
+            'body.morph-ui .card__progress,',
+            'body.morph-ui .card__progress-bar{',
+            'height:.22em!important;',
+            'border-radius:.3em!important;',
+            'overflow:hidden;',
+            '}',
+
+            'body.morph-ui .card__progress div,',
+            'body.morph-ui .card__progress-bar div{',
+            'background:var(--m-accent)!important;',
+            '}',
+
+            '/* SHOWCASE: make Theater immediately distinguishable */',
+            'body.morph-ui.morph-profile-binge.morph-rows-spotlight .items-line.morph-row-active{',
+            'padding-top:.22em;',
+            'padding-bottom:.30em;',
+            '}',
+
+            'body.morph-ui.morph-profile-binge.morph-rows-spotlight .items-line.morph-row-active .items-line__title{',
+            'font-size:1.22em!important;',
+            'letter-spacing:-.015em;',
+            '}',
+
+            'body.morph-ui.morph-profile-binge.morph-rows-spotlight .card.focus .card__view{',
+            'transform:scale(var(--m-focus));',
+            'box-shadow:0 0 0 .12em var(--m-accent),0 0 2.3em rgba(229,75,75,.16),0 1.4em 4em rgba(0,0,0,.62);',
+            '}',
+
+            'body.morph-ui.morph-profile-binge.morph-ambient #app,',
+            'body.morph-ui.morph-profile-binge.morph-ambient .app{',
+            'background-image:radial-gradient(circle at 78% 10%,rgba(190,42,58,.10),rgba(0,0,0,0) 28%),',
+            'radial-gradient(circle at 18% 82%,rgba(86,74,170,.07),rgba(0,0,0,0) 31%)!important;',
+            'background-color:var(--m-bg)!important;',
+            '}',
+
+            '/* LOW POWER MODE for older LG webOS */',
+            'body.morph-ui.morph-low-power #morph-ui-hero .morph-hero-image,',
+            'body.morph-ui.morph-low-power .card__img,',
+            'body.morph-ui.morph-low-power .card img,',
+            'body.morph-ui.morph-low-power .full-start__background,',
+            'body.morph-ui.morph-low-power .full-start-new__background{filter:none!important;}',
+
+            'body.morph-ui.morph-low-power .card__view,',
+            'body.morph-ui.morph-low-power .menu{box-shadow:none!important;}',
+
+            'body.morph-ui.morph-low-power #app,',
+            'body.morph-ui.morph-low-power .app{background-image:none!important;}',
+
+            'body.morph-ui.morph-low-power *,',
+            'body.morph-ui.morph-low-power *:before,',
+            'body.morph-ui.morph-low-power *:after{',
+            'transition-duration:.06s!important;',
+            'animation-duration:.06s!important;',
+            '}',
+
             'body.morph-ui.morph-no-motion *,',
             'body.morph-ui.morph-no-motion *:before,',
             'body.morph-ui.morph-no-motion *:after{',
@@ -705,6 +1181,7 @@
             '<div class="morph-hero-info">' +
                 '<div class="morph-hero-label">В ФОКУСЕ</div>' +
                 '<div class="morph-hero-title"></div>' +
+                '<div class="morph-hero-details"></div>' +
                 '<div class="morph-hero-meta">OK · открыть</div>' +
             '</div>';
 
@@ -853,6 +1330,36 @@
         catch (e2) { return ''; }
     }
 
+    function findHeroDetails(card) {
+        var selectors = [
+            '.card__vote',
+            '.card__year',
+            '.card__quality',
+            '.card__type',
+            '.card__age'
+        ];
+        var result = [];
+        var i, el, txt;
+
+        if (!card) return '';
+
+        for (i = 0; i < selectors.length; i++) {
+            try { el = card.querySelector(selectors[i]); }
+            catch (e) { el = null; }
+
+            if (!el) continue;
+
+            txt = String(el.textContent || '');
+            txt = txt.replace(/\s+/g, ' ');
+            txt = txt.replace(/^\s+|\s+$/g, '');
+
+            if (txt && result.indexOf(txt) < 0) result.push(txt);
+            if (result.length >= 3) break;
+        }
+
+        return result.join('  ·  ');
+    }
+
     function focusedCard() {
         var list, i, r;
 
@@ -874,8 +1381,47 @@
         return null;
     }
 
+    function updateRows(card) {
+        var rows, i, row, rect, firstVisible = null;
+
+        try {
+            rows = document.querySelectorAll('.items-line');
+        } catch (e) {
+            return;
+        }
+
+        for (i = 0; i < rows.length; i++) {
+            removeClass(rows[i], 'morph-row-active');
+            removeClass(rows[i], 'morph-row-featured');
+
+            if (!firstVisible) {
+                try {
+                    rect = rows[i].getBoundingClientRect();
+                    if (rect.width > 40 && rect.height > 40 &&
+                        rect.bottom > 0 && rect.top < window.innerHeight) {
+                        firstVisible = rows[i];
+                    }
+                } catch (e2) {}
+            }
+        }
+
+        if (firstVisible) {
+            addClass(firstVisible, 'morph-row-featured');
+            state.featuredRow = firstVisible;
+        }
+
+        row = parentWithClass(card, 'items-line');
+
+        if (row) {
+            addClass(row, 'morph-row-active');
+            state.activeRow = row;
+        }
+    }
+
     function updateHero(card) {
-        var image, title, imageEl, titleEl;
+        var image, title, details, imageEl, titleEl, detailsEl;
+
+        updateRows(card);
 
         if (!yes(get('morph_ui_hero', true))) {
             removeClass(document.body, 'morph-hero-active');
@@ -895,12 +1441,14 @@
         if (!image) return;
 
         title = findTitle(card) || 'Выбранный материал';
+        details = findHeroDetails(card);
 
         if (!state.hero) createHero();
 
         try {
             imageEl = state.hero.querySelector('.morph-hero-image');
             titleEl = state.hero.querySelector('.morph-hero-title');
+            detailsEl = state.hero.querySelector('.morph-hero-details');
 
             if (imageEl) {
                 imageEl.style.backgroundImage =
@@ -908,6 +1456,12 @@
             }
 
             if (titleEl) titleEl.textContent = title;
+
+            if (detailsEl) {
+                detailsEl.textContent = details;
+                detailsEl.style.display =
+                    yes(get('morph_ui_hero_info', true)) && details ? 'block' : 'none';
+            }
         } catch (e) {}
 
         state.lastCard = card;
@@ -933,9 +1487,13 @@
                 card = focusedCard();
 
                 if (card) {
+                    updateRows(card);
                     updateHero(card);
                 } else if (state.lastCard && document.documentElement.contains(state.lastCard)) {
+                    updateRows(state.lastCard);
                     updateHero(state.lastCard);
+                } else {
+                    updateRows(null);
                 }
             } catch (e) {
                 log('scan error');
@@ -1011,18 +1569,255 @@
             'morph-accent-amber',
             'morph-focus-clean',
             'morph-focus-lift',
+            'morph-focus-halo',
             'morph-topbar-glass',
             'morph-topbar-minimal',
             'morph-profile-binge',
             'morph-profile-luxe',
             'morph-profile-prime',
             'morph-profile-family',
+            'morph-profile-oled',
+            'morph-profile-aurora',
+            'morph-rows-classic',
+            'morph-rows-cinema',
+            'morph-rows-gallery',
+            'morph-rows-spotlight',
+            'morph-spacing-tight',
+            'morph-spacing-normal',
+            'morph-spacing-air',
+            'morph-focussize-calm',
+            'morph-focussize-normal',
+            'morph-focussize-bold',
+            'morph-herostyle-cinema',
+            'morph-herostyle-lounge',
+            'morph-herostyle-minimal',
+            'morph-herostyle-poster',
+            'morph-heroshade-soft',
+            'morph-heroshade-balanced',
+            'morph-heroshade-deep',
+            'morph-menustyle-float',
+            'morph-menustyle-dock',
+            'morph-menustyle-rail',
+            'morph-menustyle-minimal',
+            'morph-grade-neutral',
+            'morph-grade-cinema',
+            'morph-grade-vivid',
+            'morph-grade-soft',
+            'morph-badges-normal',
+            'morph-badges-compact',
+            'morph-badges-minimal',
+            'morph-badges-hidden',
+            'morph-titles-normal',
+            'morph-titles-compact',
+            'morph-titles-bold',
+            'morph-detailstyle-classic',
+            'morph-detailstyle-cinema',
+            'morph-detailstyle-clean',
+            'morph-shadow-flat',
+            'morph-shadow-soft',
+            'morph-shadow-deep',
+            'morph-ambient',
+            'morph-low-power',
             'morph-hide-captions',
             'morph-no-motion'
         ];
 
         var i;
         for (i = 0; i < classes.length; i++) removeClass(document.body, classes[i]);
+    }
+
+    function applyQuickPreset(name) {
+        if (!name || name === 'custom') return;
+
+        /*
+          Presets only write existing safe visual settings.
+          They do not touch Safe Mode, plugin loading or LAMPA internals.
+        */
+        if (name === 'theater') {
+            set('morph_ui_profile', 'binge');
+            set('morph_ui_layout', 'cinema');
+            set('morph_ui_rows', 'spotlight');
+            set('morph_ui_spacing', 'air');
+            set('morph_ui_focus_size', 'bold');
+            set('morph_ui_focus', 'lift');
+            set('morph_ui_radius', 'soft');
+            set('morph_ui_accent', 'rose');
+            set('morph_ui_topbar', 'minimal');
+            set('morph_ui_hero', true);
+            set('morph_ui_hero_info', true);
+            set('morph_ui_hero_style', 'cinema');
+            set('morph_ui_hero_shade', 'deep');
+            set('morph_ui_menu_style', 'rail');
+            set('morph_ui_grade', 'cinema');
+            set('morph_ui_badges', 'compact');
+            set('morph_ui_titles', 'bold');
+            set('morph_ui_detail_style', 'cinema');
+            set('morph_ui_shadow', 'deep');
+            set('morph_ui_ambient', true);
+            set('morph_ui_low_power', false);
+        } else if (name === 'lounge') {
+            set('morph_ui_profile', 'luxe');
+            set('morph_ui_layout', 'streaming');
+            set('morph_ui_rows', 'cinema');
+            set('morph_ui_spacing', 'air');
+            set('morph_ui_focus_size', 'calm');
+            set('morph_ui_focus', 'clean');
+            set('morph_ui_radius', 'round');
+            set('morph_ui_accent', 'ice');
+            set('morph_ui_topbar', 'glass');
+            set('morph_ui_hero', true);
+            set('morph_ui_hero_info', true);
+            set('morph_ui_hero_style', 'lounge');
+            set('morph_ui_hero_shade', 'soft');
+            set('morph_ui_menu_style', 'float');
+            set('morph_ui_grade', 'soft');
+            set('morph_ui_badges', 'minimal');
+            set('morph_ui_titles', 'normal');
+            set('morph_ui_detail_style', 'clean');
+            set('morph_ui_shadow', 'soft');
+            set('morph_ui_ambient', true);
+            set('morph_ui_low_power', false);
+        } else if (name === 'oled') {
+            set('morph_ui_profile', 'oled');
+            set('morph_ui_layout', 'streaming');
+            set('morph_ui_rows', 'cinema');
+            set('morph_ui_spacing', 'normal');
+            set('morph_ui_focus_size', 'normal');
+            set('morph_ui_focus', 'halo');
+            set('morph_ui_radius', 'soft');
+            set('morph_ui_accent', 'violet');
+            set('morph_ui_topbar', 'minimal');
+            set('morph_ui_hero', true);
+            set('morph_ui_hero_info', true);
+            set('morph_ui_hero_style', 'cinema');
+            set('morph_ui_hero_shade', 'deep');
+            set('morph_ui_menu_style', 'minimal');
+            set('morph_ui_grade', 'vivid');
+            set('morph_ui_badges', 'compact');
+            set('morph_ui_titles', 'normal');
+            set('morph_ui_detail_style', 'cinema');
+            set('morph_ui_shadow', 'flat');
+            set('morph_ui_ambient', false);
+            set('morph_ui_low_power', false);
+        } else if (name === 'catalog') {
+            set('morph_ui_profile', 'prime');
+            set('morph_ui_layout', 'compact');
+            set('morph_ui_rows', 'gallery');
+            set('morph_ui_spacing', 'tight');
+            set('morph_ui_focus_size', 'calm');
+            set('morph_ui_focus', 'clean');
+            set('morph_ui_radius', 'square');
+            set('morph_ui_accent', 'ice');
+            set('morph_ui_topbar', 'glass');
+            set('morph_ui_hero', true);
+            set('morph_ui_hero_info', false);
+            set('morph_ui_hero_style', 'minimal');
+            set('morph_ui_hero_shade', 'balanced');
+            set('morph_ui_menu_style', 'dock');
+            set('morph_ui_grade', 'neutral');
+            set('morph_ui_badges', 'normal');
+            set('morph_ui_titles', 'compact');
+            set('morph_ui_detail_style', 'classic');
+            set('morph_ui_shadow', 'flat');
+            set('morph_ui_ambient', false);
+            set('morph_ui_low_power', false);
+        } else if (name === 'family') {
+            set('morph_ui_profile', 'family');
+            set('morph_ui_layout', 'streaming');
+            set('morph_ui_rows', 'gallery');
+            set('morph_ui_spacing', 'normal');
+            set('morph_ui_focus_size', 'normal');
+            set('morph_ui_focus', 'lift');
+            set('morph_ui_radius', 'round');
+            set('morph_ui_accent', 'ice');
+            set('morph_ui_topbar', 'glass');
+            set('morph_ui_hero', true);
+            set('morph_ui_hero_info', true);
+            set('morph_ui_hero_style', 'lounge');
+            set('morph_ui_hero_shade', 'balanced');
+            set('morph_ui_menu_style', 'float');
+            set('morph_ui_grade', 'vivid');
+            set('morph_ui_badges', 'normal');
+            set('morph_ui_titles', 'bold');
+            set('morph_ui_detail_style', 'clean');
+            set('morph_ui_shadow', 'soft');
+            set('morph_ui_ambient', true);
+            set('morph_ui_low_power', false);
+        } else if (name === 'lg_safe') {
+            set('morph_ui_profile', 'prime');
+            set('morph_ui_layout', 'compact');
+            set('morph_ui_rows', 'classic');
+            set('morph_ui_spacing', 'tight');
+            set('morph_ui_focus_size', 'calm');
+            set('morph_ui_focus', 'clean');
+            set('morph_ui_radius', 'soft');
+            set('morph_ui_accent', 'ice');
+            set('morph_ui_topbar', 'minimal');
+            set('morph_ui_hero', false);
+            set('morph_ui_hero_info', false);
+            set('morph_ui_hero_style', 'minimal');
+            set('morph_ui_hero_shade', 'balanced');
+            set('morph_ui_menu_style', 'minimal');
+            set('morph_ui_grade', 'neutral');
+            set('morph_ui_badges', 'minimal');
+            set('morph_ui_titles', 'compact');
+            set('morph_ui_detail_style', 'classic');
+            set('morph_ui_shadow', 'flat');
+            set('morph_ui_ambient', false);
+            set('morph_ui_motion', false);
+            set('morph_ui_low_power', true);
+        }
+
+        apply();
+        scan();
+
+        try {
+            if (Lampa.Noty && Lampa.Noty.show) {
+                Lampa.Noty.show('Morph UI · пресет ' + name);
+            }
+        } catch (e) {}
+    }
+
+    function applyShowcaseOnce() {
+        var done = lsGet(KEY_SHOWCASE);
+
+        if (done === '1') return;
+
+        /*
+          Make the global update unmistakable on first boot.
+          This runs only once for v1.0.1 and never again.
+        */
+        set('morph_ui_quick_preset', 'theater');
+        set('morph_ui_profile', 'binge');
+        set('morph_ui_layout', 'cinema');
+        set('morph_ui_rows', 'spotlight');
+        set('morph_ui_spacing', 'air');
+        set('morph_ui_focus_size', 'bold');
+        set('morph_ui_focus', 'lift');
+        set('morph_ui_radius', 'soft');
+        set('morph_ui_accent', 'rose');
+        set('morph_ui_topbar', 'minimal');
+        set('morph_ui_hero', true);
+        set('morph_ui_hero_info', true);
+        set('morph_ui_hero_style', 'cinema');
+        set('morph_ui_hero_shade', 'deep');
+        set('morph_ui_menu_style', 'rail');
+        set('morph_ui_grade', 'cinema');
+        set('morph_ui_badges', 'compact');
+        set('morph_ui_titles', 'bold');
+        set('morph_ui_detail_style', 'cinema');
+        set('morph_ui_shadow', 'deep');
+        set('morph_ui_ambient', true);
+        set('morph_ui_low_power', false);
+        set('morph_ui_motion', true);
+
+        lsSet(KEY_SHOWCASE, '1');
+
+        try {
+            if (Lampa.Noty && Lampa.Noty.show) {
+                Lampa.Noty.show('Morph UI 1.0.1 · SHOWCASE загружен');
+            }
+        } catch (e) {}
     }
 
     function apply() {
@@ -1042,6 +1837,25 @@
         addClass(document.body, 'morph-focus-' + get('morph_ui_focus', 'clean'));
         addClass(document.body, 'morph-topbar-' + get('morph_ui_topbar', 'glass'));
         addClass(document.body, 'morph-profile-' + get('morph_ui_profile', 'binge'));
+        addClass(document.body, 'morph-rows-' + get('morph_ui_rows', 'cinema'));
+        addClass(document.body, 'morph-spacing-' + get('morph_ui_spacing', 'normal'));
+        addClass(document.body, 'morph-focussize-' + get('morph_ui_focus_size', 'normal'));
+        addClass(document.body, 'morph-herostyle-' + get('morph_ui_hero_style', 'cinema'));
+        addClass(document.body, 'morph-heroshade-' + get('morph_ui_hero_shade', 'balanced'));
+        addClass(document.body, 'morph-menustyle-' + get('morph_ui_menu_style', 'float'));
+        addClass(document.body, 'morph-grade-' + get('morph_ui_grade', 'neutral'));
+        addClass(document.body, 'morph-badges-' + get('morph_ui_badges', 'normal'));
+        addClass(document.body, 'morph-titles-' + get('morph_ui_titles', 'normal'));
+        addClass(document.body, 'morph-detailstyle-' + get('morph_ui_detail_style', 'classic'));
+        addClass(document.body, 'morph-shadow-' + get('morph_ui_shadow', 'soft'));
+
+        if (yes(get('morph_ui_ambient', false))) {
+            addClass(document.body, 'morph-ambient');
+        }
+
+        if (yes(get('morph_ui_low_power', false))) {
+            addClass(document.body, 'morph-low-power');
+        }
 
         if (yes(get('morph_ui_hide_captions', false))) {
             addClass(document.body, 'morph-hide-captions');
@@ -1100,6 +1914,31 @@
         addParam({
             component:'morph_ui',
             param:{
+                name:'morph_ui_quick_preset',
+                type:'select',
+                values:{
+                    custom:'Custom · мои настройки',
+                    theater:'Theater · большой кинотеатр',
+                    lounge:'Lounge · премиальный TV',
+                    oled:'OLED Black · максимальный контраст',
+                    catalog:'Catalog · максимум контента',
+                    family:'Family · яркий и мягкий',
+                    lg_safe:'LG Safe · минимум нагрузки'
+                },
+                'default':'custom'
+            },
+            field:{
+                name:'Быстрый пресет',
+                description:'Одним выбором настраивает сразу весь Morph UI. После этого параметры можно менять вручную.'
+            },
+            onChange:function (value) {
+                applyQuickPreset(value || get('morph_ui_quick_preset', 'custom'));
+            }
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
                 name:'morph_ui_layout',
                 type:'select',
                 values:{
@@ -1125,13 +1964,259 @@
                     binge:'Binge · плотный кинозал',
                     luxe:'Luxe · премиальный минимализм',
                     prime:'Prime · каталог и контент',
-                    family:'Family · мягкий и яркий'
+                    family:'Family · мягкий и яркий',
+                    oled:'OLED Black · чистый чёрный',
+                    aurora:'Aurora · цветной ambient'
                 },
                 'default':'binge'
             },
             field:{
                 name:'Глобальный стиль',
                 description:'Четыре разных визуальных профиля без изменения механики LAMPA.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_rows',
+                type:'select',
+                values:{
+                    classic:'Classic · спокойно',
+                    cinema:'Cinema · активная полка',
+                    gallery:'Gallery · панели рядов',
+                    spotlight:'Spotlight · сильный фокус'
+                },
+                'default':'cinema'
+            },
+            field:{
+                name:'Стиль рядов',
+                description:'Меняет визуальную иерархию рядов, не перестраивая внутреннюю механику LAMPA.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_spacing',
+                type:'select',
+                values:{
+                    tight:'Плотно',
+                    normal:'Нормально',
+                    air:'Воздушно'
+                },
+                'default':'normal'
+            },
+            field:{
+                name:'Воздух между рядами',
+                description:'Регулирует вертикальный ритм главной страницы.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_focus_size',
+                type:'select',
+                values:{
+                    calm:'Спокойный',
+                    normal:'Обычный',
+                    bold:'Крупный'
+                },
+                'default':'normal'
+            },
+            field:{
+                name:'Сила фокуса',
+                description:'Насколько заметно увеличивается выбранная карточка.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{name:'morph_ui_hero_info',type:'trigger','default':true},
+            field:{
+                name:'Данные в Hero',
+                description:'Показывать доступные рейтинг, год, качество и тип рядом с крупным заголовком.'
+            },
+            onChange:scan
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_hero_style',
+                type:'select',
+                values:{
+                    cinema:'Cinema · крупный заголовок',
+                    lounge:'Lounge · легче и воздушнее',
+                    minimal:'Minimal · минимум текста',
+                    poster:'Poster · акцент на изображение'
+                },
+                'default':'cinema'
+            },
+            field:{
+                name:'Стиль Hero',
+                description:'Меняет расположение и масштаб информации в большой верхней зоне.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_hero_shade',
+                type:'select',
+                values:{
+                    soft:'Мягкое затемнение',
+                    balanced:'Сбалансированное',
+                    deep:'Глубокое кино'
+                },
+                'default':'balanced'
+            },
+            field:{
+                name:'Затемнение Hero',
+                description:'Насколько сильно фон приглушается ради читаемости текста.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_menu_style',
+                type:'select',
+                values:{
+                    float:'Floating · плавающая панель',
+                    dock:'Dock · цельная боковая панель',
+                    rail:'Rail · компактная колонка',
+                    minimal:'Minimal · почти штатное'
+                },
+                'default':'float'
+            },
+            field:{
+                name:'Стиль меню',
+                description:'Четыре формы боковой навигации. Работают только в browse-режиме.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_grade',
+                type:'select',
+                values:{
+                    neutral:'Neutral',
+                    cinema:'Cinema',
+                    vivid:'Vivid',
+                    soft:'Soft'
+                },
+                'default':'neutral'
+            },
+            field:{
+                name:'Цветокоррекция изображений',
+                description:'Обработка Hero, постеров и backdrop без изменения самих файлов.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_badges',
+                type:'select',
+                values:{
+                    normal:'Обычные',
+                    compact:'Компактные',
+                    minimal:'Минимальные',
+                    hidden:'Скрыть'
+                },
+                'default':'normal'
+            },
+            field:{
+                name:'Бейджи карточек',
+                description:'Рейтинг, возраст, качество и тип можно сделать компактнее либо полностью скрыть.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_titles',
+                type:'select',
+                values:{
+                    normal:'Обычные',
+                    compact:'Компактные',
+                    bold:'Крупнее и жирнее'
+                },
+                'default':'normal'
+            },
+            field:{
+                name:'Типографика',
+                description:'Размер и вес подписей карточек и заголовков рядов.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_detail_style',
+                type:'select',
+                values:{
+                    classic:'Classic',
+                    cinema:'Cinema',
+                    clean:'Clean'
+                },
+                'default':'classic'
+            },
+            field:{
+                name:'Страница фильма',
+                description:'Отдельная визуальная обработка backdrop, кнопок и информационного блока.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_shadow',
+                type:'select',
+                values:{
+                    flat:'Flat',
+                    soft:'Soft',
+                    deep:'Deep'
+                },
+                'default':'soft'
+            },
+            field:{
+                name:'Глубина карточек',
+                description:'Управляет тенями и ощущением объёма интерфейса.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{name:'morph_ui_ambient',type:'trigger','default':false},
+            field:{
+                name:'Ambient-подсветка',
+                description:'Добавляет очень мягкое цветное свечение в фон интерфейса.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{name:'morph_ui_low_power',type:'trigger','default':false},
+            field:{
+                name:'Режим производительности LG',
+                description:'Убирает тяжёлые тени и эффекты. Полезно для старых webOS.'
             },
             onChange:apply
         });
@@ -1192,7 +2277,8 @@
                 type:'select',
                 values:{
                     clean:'Clean',
-                    lift:'Lift'
+                    lift:'Lift',
+                    halo:'Halo'
                 },
                 'default':'clean'
             },
@@ -1239,6 +2325,22 @@
                 description:'Можно отключить на слабом телевизоре.'
             },
             onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{name:'morph_ui_version_check',type:'trigger'},
+            field:{
+                name:'Morph UI v1.0.1 · Проверить версию',
+                description:'Показывает подтверждение, что телевизор действительно загрузил новую сборку.'
+            },
+            onChange:function () {
+                try {
+                    if (Lampa.Noty && Lampa.Noty.show) {
+                        Lampa.Noty.show('Morph UI ' + VERSION + ' загружен');
+                    }
+                } catch (e) {}
+            }
         });
 
         addParam({
@@ -1298,7 +2400,22 @@
             onChange:function () {
                 set(KEY_ENABLED, true);
                 set('morph_ui_layout', 'streaming');
+                set('morph_ui_quick_preset', 'custom');
                 set('morph_ui_profile', 'binge');
+                set('morph_ui_rows', 'cinema');
+                set('morph_ui_spacing', 'normal');
+                set('morph_ui_focus_size', 'normal');
+                set('morph_ui_hero_info', true);
+                set('morph_ui_hero_style', 'cinema');
+                set('morph_ui_hero_shade', 'balanced');
+                set('morph_ui_menu_style', 'float');
+                set('morph_ui_grade', 'neutral');
+                set('morph_ui_badges', 'normal');
+                set('morph_ui_titles', 'normal');
+                set('morph_ui_detail_style', 'classic');
+                set('morph_ui_shadow', 'soft');
+                set('morph_ui_ambient', false);
+                set('morph_ui_low_power', false);
                 set('morph_ui_hero', true);
                 set('morph_ui_radius', 'soft');
                 set('morph_ui_accent', 'ice');
@@ -1356,6 +2473,7 @@
 
             injectStyle();
             createHero();
+            applyShowcaseOnce();
             apply();
             observe();
 
