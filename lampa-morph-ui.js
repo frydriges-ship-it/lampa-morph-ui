@@ -15,7 +15,7 @@
       - No external loader/files required.
     */
 
-    var VERSION = '0.4.2-confirmed';
+    var VERSION = '0.5.0-stylepacks';
     var STYLE_ID = 'morph-ui-style';
     var HERO_ID = 'morph-ui-hero';
 
@@ -459,6 +459,211 @@
             'body.morph-ui.morph-accent-rose{--m-accent:#ff92b8;}',
             'body.morph-ui.morph-accent-amber{--m-accent:#ffc66d;}',
 
+            '/* ===================================================== */',
+            '/* GLOBAL STYLE PACKS                                      */',
+            '/* ===================================================== */',
+
+            '/* BINGE: dense, cinematic, high-contrast */',
+            'body.morph-ui.morph-profile-binge{',
+            '--m-bg:#08090c;',
+            '--m-panel:#111217;',
+            '--m-accent:#e54b4b;',
+            '--m-radius:.52em;',
+            '--m-focus:1.062;',
+            '}',
+
+            'body.morph-ui.morph-profile-binge.morph-browse .menu{',
+            'background:rgba(8,9,12,.96)!important;',
+            'border-color:rgba(255,255,255,.05);',
+            '}',
+
+            'body.morph-ui.morph-profile-binge .items-line__title{',
+            'font-size:1.12em;',
+            'font-weight:700;',
+            'letter-spacing:.005em;',
+            '}',
+
+            'body.morph-ui.morph-profile-binge .card__view{',
+            'background:#121318!important;',
+            'border-color:rgba(255,255,255,.065);',
+            'box-shadow:0 .5em 1.5em rgba(0,0,0,.30);',
+            '}',
+
+            'body.morph-ui.morph-profile-binge .card.focus .card__view,',
+            'body.morph-ui.morph-profile-binge .card.selector.focus .card__view{',
+            'box-shadow:0 0 0 .12em var(--m-accent),0 1.2em 3.4em rgba(0,0,0,.60);',
+            '}',
+
+            'body.morph-ui.morph-profile-binge #morph-ui-hero .morph-hero-title{',
+            'font-size:3.15em;',
+            'font-weight:800;',
+            'letter-spacing:-.025em;',
+            '}',
+
+            'body.morph-ui.morph-profile-binge #morph-ui-hero .morph-hero-shade{',
+            'background:linear-gradient(90deg,rgba(6,7,10,.98) 0%,rgba(6,7,10,.76) 31%,rgba(6,7,10,.16) 76%),',
+            'linear-gradient(0deg,#08090c 0%,rgba(8,9,12,.94) 8%,rgba(8,9,12,.14) 48%,rgba(8,9,12,0) 72%);',
+            '}',
+
+            '/* LUXE: soft glass, wider air, restrained focus */',
+            'body.morph-ui.morph-profile-luxe{',
+            '--m-bg:#0d1015;',
+            '--m-panel:#171b22;',
+            '--m-accent:#b9d7ff;',
+            '--m-radius:1.18em;',
+            '--m-focus:1.045;',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe.morph-browse .menu{',
+            'background:rgba(22,26,34,.88)!important;',
+            'border-color:rgba(255,255,255,.12);',
+            'box-shadow:0 1.5em 3.6em rgba(0,0,0,.24);',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe .head{',
+            'background:linear-gradient(180deg,rgba(15,18,24,.76),rgba(15,18,24,.16) 72%,rgba(15,18,24,0))!important;',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe .items-line__title{',
+            'font-size:1.08em;',
+            'font-weight:600;',
+            'letter-spacing:.015em;',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe .card__view{',
+            'background:#1a1f27!important;',
+            'border-color:rgba(255,255,255,.13);',
+            'box-shadow:0 .45em 1.2em rgba(0,0,0,.18);',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe .card.focus .card__view,',
+            'body.morph-ui.morph-profile-luxe .card.selector.focus .card__view{',
+            'box-shadow:0 0 0 .09em rgba(255,255,255,.34),0 1em 2.7em rgba(0,0,0,.36);',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe .card__title{',
+            'font-weight:500;',
+            'opacity:.88;',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe #morph-ui-hero .morph-hero-title{',
+            'font-size:3em;',
+            'font-weight:600;',
+            'letter-spacing:-.018em;',
+            '}',
+
+            'body.morph-ui.morph-profile-luxe #morph-ui-hero .morph-hero-shade{',
+            'background:linear-gradient(90deg,rgba(11,14,19,.94) 0%,rgba(11,14,19,.62) 34%,rgba(11,14,19,.10) 78%),',
+            'linear-gradient(0deg,#0d1015 0%,rgba(13,16,21,.88) 8%,rgba(13,16,21,.10) 50%,rgba(13,16,21,0) 73%);',
+            '}',
+
+            '/* PRIME: utility-first, compact catalog */',
+            'body.morph-ui.morph-profile-prime{',
+            '--m-bg:#0b1117;',
+            '--m-panel:#101922;',
+            '--m-accent:#22a7df;',
+            '--m-radius:.32em;',
+            '--m-focus:1.038;',
+            '}',
+
+            'body.morph-ui.morph-profile-prime.morph-browse .menu{',
+            'background:rgba(12,19,26,.96)!important;',
+            'border-color:rgba(69,144,185,.16);',
+            '}',
+
+            'body.morph-ui.morph-profile-prime .items-line__title{',
+            'font-size:1em;',
+            'font-weight:700;',
+            'letter-spacing:.02em;',
+            '}',
+
+            'body.morph-ui.morph-profile-prime .card__view{',
+            'background:#111a23!important;',
+            'border-color:rgba(255,255,255,.07);',
+            'box-shadow:none;',
+            '}',
+
+            'body.morph-ui.morph-profile-prime .card.focus .card__view,',
+            'body.morph-ui.morph-profile-prime .card.selector.focus .card__view{',
+            'box-shadow:0 0 0 .11em var(--m-accent),0 .75em 1.7em rgba(0,0,0,.28);',
+            '}',
+
+            'body.morph-ui.morph-profile-prime .card__title{',
+            'font-size:.96em;',
+            'margin-top:.42em;',
+            '}',
+
+            'body.morph-ui.morph-profile-prime #morph-ui-hero .morph-hero-title{',
+            'font-size:2.7em;',
+            'font-weight:700;',
+            '}',
+
+            '/* FAMILY: softer corners, brighter surfaces */',
+            'body.morph-ui.morph-profile-family{',
+            '--m-bg:#0c1420;',
+            '--m-panel:#172536;',
+            '--m-accent:#58c7ff;',
+            '--m-radius:1.28em;',
+            '--m-focus:1.052;',
+            '}',
+
+            'body.morph-ui.morph-profile-family.morph-browse .menu{',
+            'background:rgba(19,34,50,.94)!important;',
+            'border-color:rgba(112,193,240,.16);',
+            '}',
+
+            'body.morph-ui.morph-profile-family .items-line__title{',
+            'font-size:1.08em;',
+            'font-weight:700;',
+            'letter-spacing:.025em;',
+            '}',
+
+            'body.morph-ui.morph-profile-family .card__view{',
+            'background:#182738!important;',
+            'border-color:rgba(255,255,255,.11);',
+            'box-shadow:0 .42em 1.15em rgba(0,0,0,.18);',
+            '}',
+
+            'body.morph-ui.morph-profile-family .card.focus .card__view,',
+            'body.morph-ui.morph-profile-family .card.selector.focus .card__view{',
+            'box-shadow:0 0 0 .11em var(--m-accent),0 .9em 2.4em rgba(0,68,118,.26);',
+            '}',
+
+            'body.morph-ui.morph-profile-family #morph-ui-hero .morph-hero-title{',
+            'font-size:2.9em;',
+            'font-weight:700;',
+            '}',
+
+            'body.morph-ui.morph-profile-family #morph-ui-hero .morph-hero-shade{',
+            'background:linear-gradient(90deg,rgba(9,17,28,.94) 0%,rgba(9,17,28,.62) 34%,rgba(9,17,28,.10) 78%),',
+            'linear-gradient(0deg,#0c1420 0%,rgba(12,20,32,.90) 8%,rgba(12,20,32,.12) 50%,rgba(12,20,32,0) 74%);',
+            '}',
+
+            '/* Force inner geometry to match outer card exactly */',
+            'body.morph-ui .card__view,',
+            'body.morph-ui .card__img,',
+            'body.morph-ui .card__poster,',
+            'body.morph-ui .card__preview,',
+            'body.morph-ui .card__img img,',
+            'body.morph-ui .card__view img,',
+            'body.morph-ui .card__poster img,',
+            'body.morph-ui .card__preview img{',
+            'border-radius:var(--m-radius)!important;',
+            '-webkit-border-radius:var(--m-radius)!important;',
+            '}',
+
+            'body.morph-ui.morph-radius-square .card__view,',
+            'body.morph-ui.morph-radius-square .card__img,',
+            'body.morph-ui.morph-radius-square .card__poster,',
+            'body.morph-ui.morph-radius-square .card__preview,',
+            'body.morph-ui.morph-radius-square .card__img img,',
+            'body.morph-ui.morph-radius-square .card__view img,',
+            'body.morph-ui.morph-radius-square .card__poster img,',
+            'body.morph-ui.morph-radius-square .card__preview img{',
+            'border-radius:0!important;',
+            '-webkit-border-radius:0!important;',
+            '}',
+
             'body.morph-ui.morph-no-motion *,',
             'body.morph-ui.morph-no-motion *:before,',
             'body.morph-ui.morph-no-motion *:after{',
@@ -808,6 +1013,10 @@
             'morph-focus-lift',
             'morph-topbar-glass',
             'morph-topbar-minimal',
+            'morph-profile-binge',
+            'morph-profile-luxe',
+            'morph-profile-prime',
+            'morph-profile-family',
             'morph-hide-captions',
             'morph-no-motion'
         ];
@@ -832,6 +1041,7 @@
         addClass(document.body, 'morph-accent-' + get('morph_ui_accent', 'ice'));
         addClass(document.body, 'morph-focus-' + get('morph_ui_focus', 'clean'));
         addClass(document.body, 'morph-topbar-' + get('morph_ui_topbar', 'glass'));
+        addClass(document.body, 'morph-profile-' + get('morph_ui_profile', 'binge'));
 
         if (yes(get('morph_ui_hide_captions', false))) {
             addClass(document.body, 'morph-hide-captions');
@@ -902,6 +1112,26 @@
             field:{
                 name:'Компоновка',
                 description:'Streaming — универсально, Cinema — крупнее, Compact — плотнее.'
+            },
+            onChange:apply
+        });
+
+        addParam({
+            component:'morph_ui',
+            param:{
+                name:'morph_ui_profile',
+                type:'select',
+                values:{
+                    binge:'Binge · плотный кинозал',
+                    luxe:'Luxe · премиальный минимализм',
+                    prime:'Prime · каталог и контент',
+                    family:'Family · мягкий и яркий'
+                },
+                'default':'binge'
+            },
+            field:{
+                name:'Глобальный стиль',
+                description:'Четыре разных визуальных профиля без изменения механики LAMPA.'
             },
             onChange:apply
         });
@@ -1068,6 +1298,7 @@
             onChange:function () {
                 set(KEY_ENABLED, true);
                 set('morph_ui_layout', 'streaming');
+                set('morph_ui_profile', 'binge');
                 set('morph_ui_hero', true);
                 set('morph_ui_radius', 'soft');
                 set('morph_ui_accent', 'ice');
