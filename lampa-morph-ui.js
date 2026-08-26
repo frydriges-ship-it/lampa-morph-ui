@@ -1,8 +1,8 @@
-/* Lampa. Morph UI v4.3.0 GLOBAL POLISH */
+/* Lampa. Morph UI v4.3.1 SAFE UI ENGINE */
 (function () {
     'use strict';
 
-    var VERSION = '4.3.0-global-polish';
+    var VERSION = '4.3.1-safe-ui-engine';
     var STYLE_ID = 'morph4-style';
     var FX_ID = 'morph4-fx';
     var LOADER_ID = 'morph4-loader-global';
@@ -479,148 +479,98 @@
             '#morph42-preview .card__view{height:8.5em!important;background:linear-gradient(140deg,rgba(var(--m4-accent-rgb),.30),rgba(var(--m4-panel-rgb),1));}',
             '#morph42-preview .card__quality{position:absolute;right:-.45em;top:.55em;padding:.2em .38em;background:#111;border-radius:.2em;}',
             '#morph42-preview .m42-preview-menu{position:relative;margin-top:.85em;padding:.65em .85em;border-radius:.7em;background:rgba(var(--m4-panel-rgb),.72);}',
+,
 
             '/* ===================================================== */',
-            '/* v4.3 GLOBAL POLISH                                    */',
+            '/* v4.3.1 SAFE UI ENGINE                                */',
             '/* ===================================================== */',
 
-            'body.m4-ui{',
-            '--m43-ui-radius:.65em;',
-            '--m43-control-radius:.45em;',
-            '--m43-motion:.24s;',
-            '--m43-icon:var(--m4-text);',
-            '--m43-icon-focus:#fff;',
-            '}',
+            'body.m4-ui{--m43-ui-radius:.65em;--m43-control-radius:.42em;--m43-motion:.20s;}',
 
-            '/* ICON CONTRAST · fixes black SVG icons */',
-            'body.m43-icons-auto{--m43-icon:var(--m4-text);--m43-icon-focus:#fff;}',
-            'body.m43-icons-white{--m43-icon:#f7f8fb;--m43-icon-focus:#fff;}',
-            'body.m43-icons-accent{--m43-icon:var(--m4-muted);--m43-icon-focus:var(--m4-accent);}',
+            '/* ICON CONTRAST: only exact black fills/strokes are overridden */',
+            'body.m43-icons-auto .menu__ico,body.m43-icons-auto .menu__icon,body.m43-icons-auto .head__action,body.m43-icons-auto .settings-param__ico,body.m43-icons-auto .settings-param__icon{color:var(--m4-text)!important;}',
+            'body.m43-icons-white .menu__ico,body.m43-icons-white .menu__icon,body.m43-icons-white .head__action,body.m43-icons-white .settings-param__ico,body.m43-icons-white .settings-param__icon{color:#f7f8fb!important;}',
+            'body.m43-icons-accent .menu__ico,body.m43-icons-accent .menu__icon,body.m43-icons-accent .head__action,body.m43-icons-accent .settings-param__ico,body.m43-icons-accent .settings-param__icon{color:var(--m4-muted)!important;}',
 
-            'body.m4-ui .menu__ico,body.m4-ui .menu__icon,body.m4-ui .head__action,body.m4-ui .head__actions,',
-            'body.m4-ui .settings-param__ico,body.m4-ui .settings-param__icon,body.m4-ui .selectbox__icon,',
-            'body.m4-ui .simple-button,body.m4-ui .full-start__button,body.m4-ui .full-start-new__button,',
-            'body.m4-ui .player-panel__button,body.m4-ui .player-panel__ico{color:var(--m43-icon)!important;}',
+            'body.m4-ui .menu__item.focus .menu__ico,body.m4-ui .menu__item.focus .menu__icon,body.m4-ui .head__action.focus,body.m4-ui .settings-param.focus .settings-param__ico,body.m4-ui .settings-param.focus .settings-param__icon{color:#fff!important;}',
 
-            'body.m4-ui .menu__item.focus .menu__ico,body.m4-ui .menu__item.focus .menu__icon,',
-            'body.m4-ui .head__action.focus,body.m4-ui .settings-param.focus .settings-param__ico,',
-            'body.m4-ui .settings-param.focus .settings-param__icon,body.m4-ui .simple-button.focus,',
-            'body.m4-ui .full-start__button.focus,body.m4-ui .full-start-new__button.focus,',
-            'body.m4-ui .player-panel__button.focus{color:var(--m43-icon-focus)!important;}',
+            'body.m4-ui svg[fill="#000"],body.m4-ui svg[fill="#000000"],body.m4-ui svg[fill="black"],',
+            'body.m4-ui svg [fill="#000"],body.m4-ui svg [fill="#000000"],body.m4-ui svg [fill="black"]{fill:currentColor!important;}',
+            'body.m4-ui svg[stroke="#000"],body.m4-ui svg[stroke="#000000"],body.m4-ui svg[stroke="black"],',
+            'body.m4-ui svg [stroke="#000"],body.m4-ui svg [stroke="#000000"],body.m4-ui svg [stroke="black"]{stroke:currentColor!important;}',
 
-            'body.m4-ui .menu__ico svg:not([fill="none"]),body.m4-ui .menu__icon svg:not([fill="none"]),',
-            'body.m4-ui .head__action svg:not([fill="none"]),body.m4-ui .settings-param__ico svg:not([fill="none"]),',
-            'body.m4-ui .settings-param__icon svg:not([fill="none"]),body.m4-ui .simple-button svg:not([fill="none"]),',
-            'body.m4-ui .full-start__button svg:not([fill="none"]),body.m4-ui .full-start-new__button svg:not([fill="none"]),',
-            'body.m4-ui .player-panel__button svg:not([fill="none"]){fill:currentColor!important;}',
+            '/* TOP BAR: transparent without touching geometry */',
+            'body.m4-ui .head,body.m4-ui .head__body,body.m4-ui .head__actions{background:transparent!important;border:0!important;box-shadow:none!important;}',
 
-            'body.m4-ui .menu__ico svg [stroke]:not([stroke="none"]),body.m4-ui .menu__icon svg [stroke]:not([stroke="none"]),',
-            'body.m4-ui .head__action svg [stroke]:not([stroke="none"]),body.m4-ui .settings-param__ico svg [stroke]:not([stroke="none"]),',
-            'body.m4-ui .settings-param__icon svg [stroke]:not([stroke="none"]),body.m4-ui .simple-button svg [stroke]:not([stroke="none"]),',
-            'body.m4-ui .full-start__button svg [stroke]:not([stroke="none"]),body.m4-ui .full-start-new__button svg [stroke]:not([stroke="none"]),',
-            'body.m4-ui .player-panel__button svg [stroke]:not([stroke="none"]){stroke:currentColor!important;}',
+            '/* GLOBAL ROUNDING: radius only, NEVER overflow or transform */',
+            'body.m43-radius-square{--m43-ui-radius:0px;--m43-control-radius:0px;}',
+            'body.m43-radius-subtle{--m43-ui-radius:.32em;--m43-control-radius:.22em;}',
+            'body.m43-radius-soft{--m43-ui-radius:.65em;--m43-control-radius:.42em;}',
+            'body.m43-radius-round{--m43-ui-radius:1em;--m43-control-radius:.7em;}',
+            'body.m43-radius-extra{--m43-ui-radius:1.35em;--m43-control-radius:1em;}',
 
-            '/* GLOBAL UI ROUNDING */',
-            'body.m43-uiradius-square{--m43-ui-radius:0px;--m43-control-radius:0px;}',
-            'body.m43-uiradius-subtle{--m43-ui-radius:.32em;--m43-control-radius:.24em;}',
-            'body.m43-uiradius-soft{--m43-ui-radius:.68em;--m43-control-radius:.46em;}',
-            'body.m43-uiradius-round{--m43-ui-radius:1.05em;--m43-control-radius:.72em;}',
-            'body.m43-uiradius-extra{--m43-ui-radius:1.45em;--m43-control-radius:1.05em;}',
+            'body.m4-ui .menu,body.m4-ui .settings__content,body.m4-ui .selectbox__content,body.m4-ui .modal__content,body.m4-ui .modal__body,body.m4-ui .keyboard,body.m4-ui .noty,body.m4-ui .noty__body{border-radius:var(--m43-ui-radius)!important;-webkit-border-radius:var(--m43-ui-radius)!important;}',
+            'body.m4-ui .settings-param,body.m4-ui .selectbox-item,body.m4-ui .selectbox__item,body.m4-ui .simple-button,body.m4-ui input,body.m4-ui .search__input,body.m4-ui .simple-input,body.m4-ui .keyboard__key,body.m4-ui .keyboard__button{border-radius:var(--m43-control-radius)!important;-webkit-border-radius:var(--m43-control-radius)!important;}',
 
-            'body.m4-ui .settings__content,body.m4-ui .selectbox__content,body.m4-ui .modal__content,',
-            'body.m4-ui .modal__body,body.m4-ui .keyboard,body.m4-ui .noty,body.m4-ui .noty__body,',
-            'body.m4-ui .menu{border-radius:var(--m43-ui-radius)!important;-webkit-border-radius:var(--m43-ui-radius)!important;}',
+            '/* SYSTEM FOCUS: one layer only */',
+            'body.m43-sysfocus-line .settings-param.focus,body.m43-sysfocus-line .selectbox-item.focus,body.m43-sysfocus-line .selectbox__item.focus,body.m43-sysfocus-line .simple-button.focus{background:transparent!important;box-shadow:inset .16em 0 0 var(--m4-accent)!important;}',
+            'body.m43-sysfocus-fill .settings-param.focus,body.m43-sysfocus-fill .selectbox-item.focus,body.m43-sysfocus-fill .selectbox__item.focus,body.m43-sysfocus-fill .simple-button.focus{background:rgba(var(--m4-accent-rgb),.12)!important;box-shadow:none!important;}',
+            'body.m43-sysfocus-outline .settings-param.focus,body.m43-sysfocus-outline .selectbox-item.focus,body.m43-sysfocus-outline .selectbox__item.focus,body.m43-sysfocus-outline .simple-button.focus{background:transparent!important;box-shadow:inset 0 0 0 1px var(--m4-accent)!important;}',
+            'body.m43-sysfocus-glow .settings-param.focus,body.m43-sysfocus-glow .selectbox-item.focus,body.m43-sysfocus-glow .selectbox__item.focus,body.m43-sysfocus-glow .simple-button.focus{background:rgba(var(--m4-accent-rgb),.06)!important;box-shadow:0 0 .85em rgba(var(--m4-accent-rgb),.24),inset 0 0 0 1px rgba(var(--m4-accent-rgb),.34)!important;}',
+            'body.m43-sysfocus-minimal .settings-param.focus,body.m43-sysfocus-minimal .selectbox-item.focus,body.m43-sysfocus-minimal .selectbox__item.focus,body.m43-sysfocus-minimal .simple-button.focus{background:transparent!important;box-shadow:none!important;color:var(--m4-accent)!important;}',
 
-            'body.m4-ui .settings-param,body.m4-ui .selectbox-item,body.m4-ui .selectbox__item,',
-            'body.m4-ui .simple-button,body.m4-ui .full-start__button,body.m4-ui .full-start-new__button,',
-            'body.m4-ui input,body.m4-ui .search__input,body.m4-ui .simple-input,body.m4-ui .keyboard__key,',
-            'body.m4-ui .keyboard__button{border-radius:var(--m43-control-radius)!important;-webkit-border-radius:var(--m43-control-radius)!important;}',
+            '/* FOCUS FRAME: drawn INSIDE card so parent clipping cannot hide it */',
+            'body.m43-focus-none .card.focus .card__view,body.m43-focus-none .card.selector.focus .card__view{outline:none!important;}',
+            'body.m43-focus-solid .card.focus .card__view,body.m43-focus-solid .card.selector.focus .card__view{outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:-4px!important;}',
+            'body.m43-focus-white .card.focus .card__view,body.m43-focus-white .card.selector.focus .card__view{outline:var(--m43-focus-width) solid #fff!important;outline-offset:-4px!important;}',
+            'body.m43-focus-dashed .card.focus .card__view,body.m43-focus-dashed .card.selector.focus .card__view{outline:var(--m43-focus-width) dashed var(--m4-accent)!important;outline-offset:-4px!important;}',
+            'body.m43-focus-dotted .card.focus .card__view,body.m43-focus-dotted .card.selector.focus .card__view{outline:var(--m43-focus-width) dotted var(--m4-accent)!important;outline-offset:-4px!important;}',
+            'body.m43-focus-double .card.focus .card__view,body.m43-focus-double .card.selector.focus .card__view{outline:var(--m43-focus-width) double var(--m4-accent)!important;outline-offset:-5px!important;}',
+            'body.m43-focus-neon .card.focus .card__view,body.m43-focus-neon .card.selector.focus .card__view{outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:-4px!important;box-shadow:0 0 1.4em rgba(var(--m4-accent-rgb),.52),0 .8em 2.1em rgba(0,0,0,.35)!important;}',
+            'body.m43-focus-breathe .card.focus .card__view,body.m43-focus-breathe .card.selector.focus .card__view{outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:-4px!important;animation:m431FocusBreath 1.4s ease-in-out infinite;}',
+            'body.m43-focusw-1{--m43-focus-width:1px;}',
+            'body.m43-focusw-2{--m43-focus-width:2px;}',
+            'body.m43-focusw-3{--m43-focus-width:3px;}',
+            'body.m43-focusw-4{--m43-focus-width:4px;}',
+            '@keyframes m431FocusBreath{0%,100%{outline-color:rgba(var(--m4-accent-rgb),.38);}50%{outline-color:var(--m4-accent);}}',
 
-            '/* GLOBAL PANEL DEPTH */',
-            'body.m43-depth-flat .settings__content,body.m43-depth-flat .selectbox__content,body.m43-depth-flat .modal__content,body.m43-depth-flat .menu{box-shadow:none!important;}',
-            'body.m43-depth-soft .settings__content,body.m43-depth-soft .selectbox__content,body.m43-depth-soft .modal__content,body.m43-depth-soft .menu{box-shadow:0 .8em 2.4em rgba(0,0,0,.20)!important;}',
-            'body.m43-depth-deep .settings__content,body.m43-depth-deep .selectbox__content,body.m43-depth-deep .modal__content,body.m43-depth-deep .menu{box-shadow:0 1.3em 4em rgba(0,0,0,.42)!important;}',
+            '/* SINGLE MENU HIGHLIGHT ENGINE */',
+            'body.m4-menuhi-microbar .menu__item.focus,body.m4-menuhi-microbar .menu__item.selector.focus{background:transparent!important;box-shadow:inset .11em 0 0 var(--m4-accent)!important;transform:none!important;}',
+            'body.m4-menuhi-textglow .menu__item.focus,body.m4-menuhi-textglow .menu__item.selector.focus{background:transparent!important;box-shadow:none!important;transform:none!important;}',
+            'body.m4-menuhi-textglow .menu__item.focus .menu__text,body.m4-menuhi-textglow .menu__item.selector.focus .menu__text{color:var(--m4-accent)!important;text-shadow:0 0 .7em rgba(var(--m4-accent-rgb),.65);}',
+            'body.m4-menuhi-chevron .menu__item.focus,body.m4-menuhi-chevron .menu__item.selector.focus{background:transparent!important;box-shadow:none!important;}',
+            'body.m4-menuhi-chevron .menu__item.focus:after,body.m4-menuhi-chevron .menu__item.selector.focus:after{content:"›";position:absolute;right:.45em;top:50%;margin-top:-.65em;font-size:1.35em;color:var(--m4-accent);}',
+            'body.m4-menuhi-corners .menu__item.focus,body.m4-menuhi-corners .menu__item.selector.focus{background:transparent!important;box-shadow:inset .10em .10em 0 var(--m4-accent),inset -.10em -.10em 0 rgba(var(--m4-accent-rgb),.48)!important;transform:none!important;}',
+            'body.m4-menuhi-none .menu__item.focus,body.m4-menuhi-none .menu__item.selector.focus{background:transparent!important;box-shadow:none!important;transform:none!important;}',
 
-            '/* CARD FOCUS FRAME · independent from base border and glow */',
-            'body.m43-focusframe-none .card.focus .card__view,body.m43-focusframe-none .card.selector.focus .card__view{outline:none!important;}',
+            '/* SAFE GLOBAL MOTION: only leaf content, never activity/settings/modal containers */',
+            'body.m43-motion-slow{--m43-motion:.34s;}',
+            'body.m43-motion-normal{--m43-motion:.20s;}',
+            'body.m43-motion-fast{--m43-motion:.11s;}',
 
-            'body.m43-focusframe-solid .card.focus .card__view,body.m43-focusframe-solid .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            '}',
+            'body.m43-anim-soft .items-line,body.m43-anim-soft .full-start__body>* ,body.m43-anim-soft .full-start-new__body>* ,body.m43-anim-soft .settings-param,body.m43-anim-soft .selectbox-item,body.m43-anim-soft .selectbox__item,body.m43-anim-soft .modal__body>* ,body.m43-anim-soft .keyboard__key,body.m43-anim-soft .noty{animation:m431Fade var(--m43-motion) ease-out;}',
+            'body.m43-anim-slide .items-line,body.m43-anim-slide .full-start__body>* ,body.m43-anim-slide .full-start-new__body>* ,body.m43-anim-slide .settings-param,body.m43-anim-slide .selectbox-item,body.m43-anim-slide .selectbox__item,body.m43-anim-slide .modal__body>* ,body.m43-anim-slide .keyboard__key,body.m43-anim-slide .noty{animation:m431Slide var(--m43-motion) ease-out;}',
+            'body.m43-anim-scale .items-line,body.m43-anim-scale .full-start__body>* ,body.m43-anim-scale .full-start-new__body>* ,body.m43-anim-scale .settings-param,body.m43-anim-scale .selectbox-item,body.m43-anim-scale .selectbox__item,body.m43-anim-scale .modal__body>* ,body.m43-anim-scale .keyboard__key,body.m43-anim-scale .noty{animation:m431Scale var(--m43-motion) ease-out;}',
+            'body.m43-anim-cinema .items-line,body.m43-anim-cinema .full-start__body>* ,body.m43-anim-cinema .full-start-new__body>* ,body.m43-anim-cinema .settings-param,body.m43-anim-cinema .selectbox-item,body.m43-anim-cinema .selectbox__item,body.m43-anim-cinema .modal__body>* ,body.m43-anim-cinema .keyboard__key,body.m43-anim-cinema .noty{animation:m431Cinema var(--m43-motion) ease-out;}',
+            'body.m43-anim-snappy .items-line,body.m43-anim-snappy .full-start__body>* ,body.m43-anim-snappy .full-start-new__body>* ,body.m43-anim-snappy .settings-param,body.m43-anim-snappy .selectbox-item,body.m43-anim-snappy .selectbox__item,body.m43-anim-snappy .modal__body>* ,body.m43-anim-snappy .keyboard__key,body.m43-anim-snappy .noty{animation:m431Snap .12s ease-out;}',
 
-            'body.m43-focusframe-white .card.focus .card__view,body.m43-focusframe-white .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) solid #fff!important;outline-offset:var(--m43-focus-offset)!important;',
-            '}',
+            'body.m43-anim-off .items-line,body.m43-anim-off .full-start__body>* ,body.m43-anim-off .full-start-new__body>* ,body.m43-anim-off .settings-param,body.m43-anim-off .selectbox-item,body.m43-anim-off .selectbox__item,body.m43-anim-off .modal__body>* ,body.m43-anim-off .keyboard__key,body.m43-anim-off .noty{animation:none!important;}',
 
-            'body.m43-focusframe-dashed .card.focus .card__view,body.m43-focusframe-dashed .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) dashed var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            '}',
+            'body.m4-ui .menu__item,body.m4-ui .settings-param,body.m4-ui .selectbox-item,body.m4-ui .selectbox__item,body.m4-ui .simple-button,body.m4-ui .card__view{transition-duration:var(--m43-motion)!important;}',
 
-            'body.m43-focusframe-dotted .card.focus .card__view,body.m43-focusframe-dotted .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) dotted var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            '}',
+            '@keyframes m431Fade{0%{opacity:0;}100%{opacity:1;}}',
+            '@keyframes m431Slide{0%{opacity:0;transform:translateY(.35em);}100%{opacity:1;transform:translateY(0);}}',
+            '@keyframes m431Scale{0%{opacity:0;transform:scale(.985);}100%{opacity:1;transform:scale(1);}}',
+            '@keyframes m431Cinema{0%{opacity:0;transform:translateY(.45em) scale(.992);}100%{opacity:1;transform:translateY(0) scale(1);}}',
+            '@keyframes m431Snap{0%{opacity:.35;}100%{opacity:1;}}',
 
-            'body.m43-focusframe-double .card.focus .card__view,body.m43-focusframe-double .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) double var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            '}',
+            '/* STATUS SAFE */',
+            'body.m4-ui .card__vote,body.m4-ui .card__age,body.m4-ui .card__type,body.m4-ui .card__quality,body.m4-ui .card__status,body.m4-ui .card__marker,body.m4-ui .card__favorite,body.m4-ui .card__icons{z-index:30!important;}',
 
-            'body.m43-focusframe-neon .card.focus .card__view,body.m43-focusframe-neon .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            'box-shadow:0 0 1.4em rgba(var(--m4-accent-rgb),.55),0 .8em 2.2em rgba(0,0,0,.38)!important;',
-            '}',
-
-            'body.m43-focusframe-breathe .card.focus .card__view,body.m43-focusframe-breathe .card.selector.focus .card__view{',
-            'outline:var(--m43-focus-width) solid var(--m4-accent)!important;outline-offset:var(--m43-focus-offset)!important;',
-            'animation:m43FocusFrameBreath 1.45s ease-in-out infinite;',
-            '}',
-
-            'body.m43-focuswidth-1{--m43-focus-width:1px;}',
-            'body.m43-focuswidth-2{--m43-focus-width:2px;}',
-            'body.m43-focuswidth-3{--m43-focus-width:3px;}',
-            'body.m43-focuswidth-4{--m43-focus-width:4px;}',
-            'body.m43-focusoffset-0{--m43-focus-offset:0px;}',
-            'body.m43-focusoffset-2{--m43-focus-offset:2px;}',
-            'body.m43-focusoffset-4{--m43-focus-offset:4px;}',
-            'body.m43-focusoffset-6{--m43-focus-offset:6px;}',
-            '@keyframes m43FocusFrameBreath{0%,100%{outline-color:rgba(var(--m4-accent-rgb),.38);outline-offset:var(--m43-focus-offset);}50%{outline-color:var(--m4-accent);outline-offset:6px;}}',
-
-            '/* GLOBAL FOCUS STYLE FOR SETTINGS / BUTTONS / SELECTBOX */',
-            'body.m43-uifocus-line .settings-param.focus,body.m43-uifocus-line .selectbox-item.focus,body.m43-uifocus-line .selectbox__item.focus,body.m43-uifocus-line .simple-button.focus{background:transparent!important;box-shadow:inset .18em 0 0 var(--m4-accent)!important;}',
-            'body.m43-uifocus-pill .settings-param.focus,body.m43-uifocus-pill .selectbox-item.focus,body.m43-uifocus-pill .selectbox__item.focus,body.m43-uifocus-pill .simple-button.focus{background:rgba(var(--m4-accent-rgb),.13)!important;box-shadow:none!important;}',
-            'body.m43-uifocus-outline .settings-param.focus,body.m43-uifocus-outline .selectbox-item.focus,body.m43-uifocus-outline .selectbox__item.focus,body.m43-uifocus-outline .simple-button.focus{background:transparent!important;box-shadow:inset 0 0 0 1px var(--m4-accent)!important;}',
-            'body.m43-uifocus-glow .settings-param.focus,body.m43-uifocus-glow .selectbox-item.focus,body.m43-uifocus-glow .selectbox__item.focus,body.m43-uifocus-glow .simple-button.focus{background:rgba(var(--m4-accent-rgb),.08)!important;box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.26),inset 0 0 0 1px rgba(var(--m4-accent-rgb),.28)!important;}',
-            'body.m43-uifocus-minimal .settings-param.focus,body.m43-uifocus-minimal .selectbox-item.focus,body.m43-uifocus-minimal .selectbox__item.focus,body.m43-uifocus-minimal .simple-button.focus{background:transparent!important;box-shadow:none!important;color:var(--m4-accent)!important;}',
-
-            '/* GLOBAL MOTION ENGINE */',
-            'body.m43-motionspeed-slow{--m43-motion:.38s;}',
-            'body.m43-motionspeed-normal{--m43-motion:.24s;}',
-            'body.m43-motionspeed-fast{--m43-motion:.13s;}',
-
-            'body.m43-motion-soft .activity,body.m43-motion-soft.settings--open .settings__content,body.m43-motion-soft.selectbox--open .selectbox__content,body.m43-motion-soft.modal--open .modal__content,body.m43-motion-soft.keyboard-input--visible .keyboard,body.m43-motion-soft .noty{animation:m43Fade var(--m43-motion) ease-out both;}',
-            'body.m43-motion-slide .activity,body.m43-motion-slide.settings--open .settings__content,body.m43-motion-slide.selectbox--open .selectbox__content,body.m43-motion-slide.modal--open .modal__content,body.m43-motion-slide.keyboard-input--visible .keyboard,body.m43-motion-slide .noty{animation:m43Slide var(--m43-motion) ease-out both;}',
-            'body.m43-motion-scale .activity,body.m43-motion-scale.settings--open .settings__content,body.m43-motion-scale.selectbox--open .selectbox__content,body.m43-motion-scale.modal--open .modal__content,body.m43-motion-scale.keyboard-input--visible .keyboard,body.m43-motion-scale .noty{animation:m43Scale var(--m43-motion) ease-out both;}',
-            'body.m43-motion-cinema .activity,body.m43-motion-cinema.settings--open .settings__content,body.m43-motion-cinema.selectbox--open .selectbox__content,body.m43-motion-cinema.modal--open .modal__content,body.m43-motion-cinema.keyboard-input--visible .keyboard,body.m43-motion-cinema .noty{animation:m43Cinema var(--m43-motion) ease-out both;}',
-            'body.m43-motion-snappy .activity,body.m43-motion-snappy.settings--open .settings__content,body.m43-motion-snappy.selectbox--open .selectbox__content,body.m43-motion-snappy.modal--open .modal__content,body.m43-motion-snappy.keyboard-input--visible .keyboard,body.m43-motion-snappy .noty{animation:m43Snap .14s ease-out both;}',
-
-            'body.m43-motion-soft .menu__item,body.m43-motion-soft .settings-param,body.m43-motion-soft .selectbox-item,body.m43-motion-soft .selectbox__item,body.m43-motion-soft .simple-button,',
-            'body.m43-motion-slide .menu__item,body.m43-motion-slide .settings-param,body.m43-motion-slide .selectbox-item,body.m43-motion-slide .selectbox__item,body.m43-motion-slide .simple-button,',
-            'body.m43-motion-scale .menu__item,body.m43-motion-scale .settings-param,body.m43-motion-scale .selectbox-item,body.m43-motion-scale .selectbox__item,body.m43-motion-scale .simple-button,',
-            'body.m43-motion-cinema .menu__item,body.m43-motion-cinema .settings-param,body.m43-motion-cinema .selectbox-item,body.m43-motion-cinema .selectbox__item,body.m43-motion-cinema .simple-button{transition:transform var(--m43-motion) ease,background var(--m43-motion) ease,box-shadow var(--m43-motion) ease,color var(--m43-motion) ease,opacity var(--m43-motion) ease!important;}',
-
-            'body.m43-motion-slide .settings-param.focus,body.m43-motion-slide .selectbox-item.focus,body.m43-motion-slide .selectbox__item.focus,body.m43-motion-slide .simple-button.focus{transform:translateX(.14em);}',
-            'body.m43-motion-scale .settings-param.focus,body.m43-motion-scale .selectbox-item.focus,body.m43-motion-scale .selectbox__item.focus,body.m43-motion-scale .simple-button.focus{transform:scale(1.012);}',
-            'body.m43-motion-cinema .settings-param.focus,body.m43-motion-cinema .selectbox-item.focus,body.m43-motion-cinema .selectbox__item.focus,body.m43-motion-cinema .simple-button.focus{transform:translateY(-.06em) scale(1.008);}',
-
-            'body.m43-motion-off .activity,body.m43-motion-off .settings__content,body.m43-motion-off .selectbox__content,body.m43-motion-off .modal__content,body.m43-motion-off .keyboard,body.m43-motion-off .noty,body.m43-motion-off .menu__item,body.m43-motion-off .settings-param,body.m43-motion-off .selectbox-item,body.m43-motion-off .simple-button{animation:none!important;transition:none!important;}',
-
-            '@keyframes m43Fade{0%{opacity:0;}100%{opacity:1;}}',
-            '@keyframes m43Slide{0%{opacity:0;transform:translateY(.75em);}100%{opacity:1;transform:translateY(0);}}',
-            '@keyframes m43Scale{0%{opacity:0;transform:scale(.975);}100%{opacity:1;transform:scale(1);}}',
-            '@keyframes m43Cinema{0%{opacity:0;transform:translateY(1em) scale(.988);}100%{opacity:1;transform:translateY(0) scale(1);}}',
-            '@keyframes m43Snap{0%{opacity:.25;transform:scale(.985);}100%{opacity:1;transform:scale(1);}}',
-
-            '/* Keep statuses above every new frame/effect */',
-            'body.m4-ui .card__vote,body.m4-ui .card__age,body.m4-ui .card__type,body.m4-ui .card__quality,body.m4-ui .card__status,body.m4-ui .card__marker,body.m4-ui .card__favorite,body.m4-ui .card__icons{z-index:20!important;}',
+            '/* SAFE PANEL DEPTH */',
+            'body.m43-depth-flat .menu,body.m43-depth-flat .settings__content,body.m43-depth-flat .selectbox__content,body.m43-depth-flat .modal__content{box-shadow:none!important;}',
+            'body.m43-depth-soft .menu,body.m43-depth-soft .settings__content,body.m43-depth-soft .selectbox__content,body.m43-depth-soft .modal__content{box-shadow:0 .75em 2.1em rgba(0,0,0,.20)!important;}',
+            'body.m43-depth-deep .menu,body.m43-depth-deep .settings__content,body.m43-depth-deep .selectbox__content,body.m43-depth-deep .modal__content{box-shadow:0 1em 3.2em rgba(0,0,0,.34)!important;}',
         ].join('');
     }
 
@@ -652,10 +602,10 @@
         addClass(document.body, 'm4-ui');
         addClass(document.body, 'm4-scheme-' + get('m4_scheme', 'graphite'));
         addClass(document.body, 'm4-alpha-' + get('m4_alpha', '90'));
-        addClass(document.body, 'm43-uiradius-' + get('m43_ui_radius', 'soft'));
+        addClass(document.body, 'm43-radius-' + get('m43_ui_radius', 'soft'));
         addClass(document.body, 'm43-depth-' + get('m43_depth', 'soft'));
-        addClass(document.body, 'm43-icons-' + get('m43_icon_color', 'auto'));
-        addClass(document.body, 'm43-uifocus-' + get('m43_ui_focus', 'line'));
+        addClass(document.body, 'm43-icons-' + get('m43_icon_mode', 'auto'));
+        addClass(document.body, 'm43-sysfocus-' + get('m43_system_focus', 'line'));
         addClass(document.body, 'm4-accent-' + get('m4_accent', 'cyan'));
         addClass(document.body, 'm4-font-' + get('m4_font', 'system'));
         addClass(document.body, 'm42-fontsize-' + get('m42_font_size', 'normal'));
@@ -667,30 +617,25 @@
         addClass(document.body, 'm42-bordergap-' + get('m42_border_gap', '0'));
         addClass(document.body, 'm42-borderradius-' + get('m42_border_radius', 'match'));
         addClass(document.body, 'm42-cardspeed-' + get('m42_card_speed', 'normal'));
-        addClass(document.body, 'm43-focusframe-' + get('m43_focus_frame', 'solid'));
-        addClass(document.body, 'm43-focuswidth-' + get('m43_focus_width', '2'));
-        addClass(document.body, 'm43-focusoffset-' + get('m43_focus_offset', '2'));
+        addClass(document.body, 'm43-focus-' + get('m43_focus_frame', 'solid'));
+        addClass(document.body, 'm43-focusw-' + get('m43_focus_width', '2'));
         addClass(document.body, 'm4-borderw-' + get('m4_border_width', '1'));
         addClass(document.body, 'm4-border-' + get('m4_border_color', 'soft'));
         addClass(document.body, 'm4-glow-' + get('m4_glow', 'off'));
-        addClass(document.body, 'm4-menustyle-' + get('m4_menu_style', 'panel'));
+        addClass(document.body, 'm4-menustyle-' + get('m4_menu_style', 'minimal'));
         addClass(document.body, 'm4-menuhi-' + get('m4_menu_highlight', 'pill'));
-        addClass(document.body, 'm42-menuhi-' + get('m42_menu_highlight', 'microbar'));
         addClass(document.body, 'm42-menutext-' + get('m42_menu_text', 'auto'));
-        addClass(document.body, 'm4-menuopacity-' + get('m4_menu_opacity', '90'));
+        addClass(document.body, 'm4-menuopacity-' + get('m4_menu_opacity', '0'));
         addClass(document.body, 'm4-menuwidth-' + get('m4_menu_width', 'normal'));
         addClass(document.body, 'm4-fx-' + get('m4_fx', 'bokeh'));
         addClass(document.body, 'm42-bokeh-' + get('m42_bokeh_intensity', 'medium'));
         addClass(document.body, 'm42-bokeh-' + get('m42_bokeh_size', 'normal'));
         addClass(document.body, 'm42-bokehspeed-' + get('m42_bokeh_speed', 'normal'));
-        addClass(document.body, 'm4-loader-' + get('m4_loader', 'orbit'));
-        addClass(document.body, 'm43-motion-' + get('m43_global_motion', 'soft'));
-        addClass(document.body, 'm43-motionspeed-' + get('m43_motion_speed', 'normal'));
+        addClass(document.body, 'm4-loader-' + get('m4_loader', 'native'));
+        addClass(document.body, 'm43-anim-' + get('m43_global_anim', 'soft'));
+        addClass(document.body, 'm43-motion-' + get('m43_global_speed', 'normal'));
 
-        if (!yes(get('m4_motion', true))) {
-            addClass(document.body, 'm4-reduce-motion');
-            addClass(document.body, 'm43-motion-off');
-        }
+        if (!yes(get('m4_motion', true))) addClass(document.body, 'm4-reduce-motion');
 
         updateFx();
         if (get('m4_loader', 'native') === 'native') hideMorphLoader();
@@ -702,7 +647,7 @@
     }
 
     function loaderMode() {
-        return get('m4_loader', 'orbit');
+        return get('m4_loader', 'native');
     }
 
     function showMorphLoader() {
@@ -817,7 +762,7 @@
         lines.push('Border: ' + get('m42_border_type', 'solid') + ' / ' + get('m4_border_width', '1') + 'px');
         lines.push('Font: ' + get('m4_font', 'system'));
         lines.push('UI Radius: ' + get('m43_ui_radius', 'soft'));
-        lines.push('Global Motion: ' + get('m43_global_motion', 'soft'));
+        lines.push('Global Anim: ' + get('m43_global_anim', 'soft'));
         lines.push('Focus Frame: ' + get('m43_focus_frame', 'solid'));
 
         try {
@@ -836,14 +781,13 @@
     function morphSettingsKeys() {
         return [
             'm4_radius','m4_glow','m4_border_color','m4_border_width','m4_card_anim',
-            'm42_border_type','m42_border_gap','m42_border_radius','m42_card_speed',
-            'm43_focus_frame','m43_focus_width','m43_focus_offset',
-            'm4_scheme','m4_accent','m4_alpha','m43_ui_radius','m43_depth','m43_icon_color','m43_ui_focus',
+            'm42_border_type','m42_border_gap','m42_border_radius','m42_card_speed','m43_focus_frame','m43_focus_width',
+            'm4_scheme','m4_accent','m4_alpha','m43_ui_radius','m43_depth','m43_icon_mode','m43_system_focus',
             'm4_menu_style','m4_menu_highlight','m4_menu_opacity','m4_menu_width',
-            'm42_menu_highlight','m42_menu_text',
+            'm42_menu_text',
             'm4_font','m42_font_size','m42_font_weight','m42_font_spacing',
-            'm4_fx','m42_bokeh_intensity','m42_bokeh_size','m42_bokeh_speed',
-            'm43_global_motion','m43_motion_speed','m4_loader','m4_motion'
+            'm4_fx','m42_bokeh_intensity','m42_bokeh_size','m42_bokeh_speed','m43_global_anim','m43_global_speed',
+            'm4_loader','m4_motion'
         ];
     }
 
@@ -916,8 +860,8 @@
     }
 
     function registerSettings() {
-        if (!Lampa.SettingsApi || window.__morph4_settings_430) return;
-        window.__morph4_settings_430 = true;
+        if (!Lampa.SettingsApi || window.__morph4_settings_431) return;
+        window.__morph4_settings_431 = true;
 
         var iconCards = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/></svg>';
         var iconUi = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/></svg>';
@@ -926,7 +870,7 @@
         var iconAnim = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 28C14 12 22 36 28 19C32 8 36 18 39 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="35" r="3" fill="currentColor"/><circle cx="29" cy="34" r="2" fill="currentColor"/></svg>';
         var iconSystem = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/><path d="M24 7V12M24 36V41M7 24H12M36 24H41M12 12L16 16M32 32L36 36M36 12L32 16M16 32L12 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
-        addComponent('m4_root', 'Morph UI · v4.3', iconSystem);
+        addComponent('m4_root', 'Morph UI · v4.3.1', iconSystem);
         addComponent('m4_cards', 'Morph UI · Карточки', iconCards);
         addComponent('m4_interface', 'Morph UI · Интерфейс', iconUi);
         addComponent('m4_menu', 'Morph UI · Меню', iconMenu);
@@ -939,7 +883,7 @@
             param:{name:'m4_root_status',type:'trigger'},
             field:{
                 name:'Morph UI работает',
-                description:'Версия 4.3 Global Polish. Этот раздел должен оставаться видимым даже после ошибки визуальной части.'
+                description:'Версия 4.3.1 Safe UI Engine. Этот раздел должен оставаться видимым даже после ошибки визуальной части.'
             },
             onChange:function(){
                 try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI ' + VERSION); } catch(e){}
@@ -974,28 +918,26 @@
         addParam({component:'m4_cards',param:{name:'m42_border_gap',type:'select',values:{'0':'0 px','1':'1 px','2':'2 px','4':'4 px','6':'6 px'},'default':'0'},field:{name:'Отступ обводки',description:'Вынос рамки наружу от края изображения.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m42_border_radius',type:'select',values:{match:'Как у карточки',square:'Square',soft:'Soft',round:'Round'},'default':'match'},field:{name:'Радиус обводки',description:'Форма рамки может отличаться от карточки.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m42_card_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast',instant:'Instant'},'default':'normal'},field:{name:'Скорость переключения',description:'Скорость анимации при переходе между карточками.'},onChange:apply});
-        addParam({component:'m4_cards',param:{name:'m43_focus_frame',type:'select',values:{none:'None',solid:'Accent Solid',white:'White Solid',dashed:'Dashed',dotted:'Dotted',double:'Double',neon:'Neon',breathe:'Breathing'},'default':'solid'},field:{name:'Рамка выделенной карточки',description:'Отдельная рамка только при фокусе. Она не зависит от обычной обводки всех карточек.'},onChange:apply});
-        addParam({component:'m4_cards',param:{name:'m43_focus_width',type:'select',values:{'1':'1 px','2':'2 px','3':'3 px','4':'4 px'},'default':'2'},field:{name:'Толщина рамки фокуса',description:'Толщина линии выбранной карточки.'},onChange:apply});
-        addParam({component:'m4_cards',param:{name:'m43_focus_offset',type:'select',values:{'0':'0 px','2':'2 px','4':'4 px','6':'6 px'},'default':'2'},field:{name:'Отступ рамки фокуса',description:'Выносит рамку выделенной карточки наружу.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m43_focus_frame',type:'select',values:{none:'None',solid:'Accent Solid',white:'White Solid',dashed:'Dashed',dotted:'Dotted',double:'Double',neon:'Neon',breathe:'Breathing'},'default':'solid'},field:{name:'Рамка выделенной карточки',description:'Рисуется внутри карточки, поэтому линии не должны исчезать из-за обрезки родительским рядом.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m43_focus_width',type:'select',values:{'1':'1 px','2':'2 px','3':'3 px','4':'4 px'},'default':'2'},field:{name:'Толщина рамки выделения',description:'Толщина отдельной рамки только выбранной карточки.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m42_card_preview',type:'trigger'},field:{name:'Предпросмотр карточки',description:'На несколько секунд показывает тестовую карточку и статус 4K HDR.'},onChange:showStudioPreview});
-        addParam({component:'m4_cards',param:{name:'m42_reset_cards',type:'trigger'},field:{name:'Сбросить карточки',description:'Сбрасывает только раздел карточек.'},onChange:function(){set('m4_radius','12');set('m4_glow','off');set('m4_border_color','soft');set('m4_border_width','1');set('m4_card_anim','zoom');set('m42_border_type','solid');set('m42_border_gap','0');set('m42_border_radius','match');set('m42_card_speed','normal');set('m43_focus_frame','solid');set('m43_focus_width','2');set('m43_focus_offset','2');apply();}});
+        addParam({component:'m4_cards',param:{name:'m42_reset_cards',type:'trigger'},field:{name:'Сбросить карточки',description:'Сбрасывает только раздел карточек.'},onChange:function(){set('m4_radius','12');set('m4_glow','off');set('m4_border_color','soft');set('m4_border_width','1');set('m4_card_anim','zoom');set('m42_border_type','solid');set('m42_border_gap','0');set('m42_border_radius','match');set('m42_card_speed','normal');set('m43_focus_frame','solid');set('m43_focus_width','2');apply();}});
 
         addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark',slate:'Slate',ocean:'Ocean',cobalt:'Cobalt',plum:'Plum',emerald:'Emerald',forest:'Forest',crimson:'Crimson',sand:'Sand',arctic:'Arctic',coffee:'Coffee',night:'Night',neonpurple:'Neon Purple',teal:'Teal',rose:'Rose',bronze:'Bronze',ice:'Ice'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_accent',type:'select',values:{cyan:'Cyan',violet:'Violet',red:'Red',green:'Green',amber:'Amber',pink:'Pink',white:'White'},'default':'cyan'},field:{name:'Акцентный цвет',description:'Используется для свечения, фокуса и декоративных эффектов.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_alpha',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','60':'60%'},'default':'90'},field:{name:'Прозрачность интерфейса',description:'Прозрачность панелей, настроек, модальных окон и selectbox.'},onChange:apply});
-        addParam({component:'m4_interface',param:{name:'m43_ui_radius',type:'select',values:{square:'Square',subtle:'Subtle',soft:'Soft',round:'Round',extra:'Extra Round'},'default':'soft'},field:{name:'Закругление всего интерфейса',description:'Меню, настройки, модалки, selectbox, клавиатура, кнопки и поля ввода. Радиус карточек остаётся отдельным.'},onChange:apply});
-        addParam({component:'m4_interface',param:{name:'m43_depth',type:'select',values:{flat:'Flat',soft:'Soft Shadow',deep:'Deep Shadow'},'default':'soft'},field:{name:'Глубина панелей',description:'Общая тень меню, настроек и всплывающих окон.'},onChange:apply});
-        addParam({component:'m4_interface',param:{name:'m43_icon_color',type:'select',values:{auto:'Auto Contrast',white:'White',accent:'Accent Focus'},'default':'auto'},field:{name:'Цвет иконок',description:'Исправляет чёрные SVG-иконки и задаёт цвет при фокусе.'},onChange:apply});
-        addParam({component:'m4_interface',param:{name:'m43_ui_focus',type:'select',values:{line:'Thin Line',pill:'Soft Fill',outline:'Outline',glow:'Glow',minimal:'Minimal'},'default':'line'},field:{name:'Выделение системного интерфейса',description:'Настройки, selectbox и кнопки используют единый стиль фокуса по всему приложению.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m43_ui_radius',type:'select',values:{square:'Square',subtle:'Subtle',soft:'Soft',round:'Round',extra:'Extra Round'},'default':'soft'},field:{name:'Закругление всего интерфейса',description:'Меняет только border-radius, не трогая размеры, overflow и позиционирование.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m43_depth',type:'select',values:{flat:'Flat',soft:'Soft',deep:'Deep'},'default':'soft'},field:{name:'Глубина панелей',description:'Тени меню, настроек и окон без изменения геометрии.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m43_icon_mode',type:'select',values:{auto:'Auto Contrast',white:'White',accent:'Accent Focus'},'default':'auto'},field:{name:'Иконки интерфейса',description:'Исправляет именно чёрные SVG fill/stroke, не перекрашивая прозрачные части иконок.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m43_system_focus',type:'select',values:{line:'Thin Line',fill:'Soft Fill',outline:'Outline',glow:'Glow',minimal:'Minimal'},'default':'line'},field:{name:'Выделение настроек и кнопок',description:'Один безопасный слой фокуса для настроек, selectbox и кнопок.'},onChange:apply});
 
         addParam({component:'m4_menu',param:{name:'m4_menu_style',type:'select',values:{classic:'Classic',panel:'Panel',glass:'Glass',minimal:'Transparent',rail:'Rail'},'default':'minimal'},field:{name:'Вид меню',description:'Геометрия и фон бокового меню.'},onChange:apply});
-        addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{pill:'Soft Pill',dot:'Accent Dot',edge:'Edge Gradient',glasspill:'Glass Pill',bracket:'Brackets',underline:'Underline',spotlight:'Spotlight'},'default':'pill'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{microbar:'Micro Bar',textglow:'Text Glow',chevron:'Chevron',corners:'Corner Marks',pill:'Soft Pill',dot:'Accent Dot',edge:'Edge Gradient',glasspill:'Glass Pill',bracket:'Brackets',underline:'Underline',spotlight:'Spotlight',none:'None'},'default':'microbar'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m4_menu_opacity',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','50':'50%','0':'0%'},'default':'0'},field:{name:'Прозрачность меню',description:'Отдельная прозрачность боковой панели.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m4_menu_width',type:'select',values:{compact:'Компактное',normal:'Обычное',wide:'Широкое'},'default':'normal'},field:{name:'Ширина меню',description:'Подходит для разных размеров ТВ и длинных переводов.'},onChange:apply});
-        addParam({component:'m4_menu',param:{name:'m42_menu_highlight',type:'select',values:{microbar:'Micro Bar',textglow:'Text Glow',chevron:'Chevron',corners:'Corner Marks',none:'Не добавлять'},'default':'microbar'},field:{name:'Дополнительное выделение',description:'Второй лёгкий слой выделения без стандартной большой плашки.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m42_menu_text',type:'select',values:{auto:'Auto Contrast',white:'White',muted:'Muted',accent:'Accent Focus'},'default':'auto'},field:{name:'Цвет текста меню',description:'Гарантирует читаемый текст на выделенном пункте.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m42_menu_preview',type:'trigger'},field:{name:'Предпросмотр меню',description:'Показывает тестовый выделенный пункт меню.'},onChange:showStudioPreview});
-        addParam({component:'m4_menu',param:{name:'m42_reset_menu',type:'trigger'},field:{name:'Сбросить меню',description:'Сбрасывает только оформление меню.'},onChange:function(){set('m4_menu_style','minimal');set('m4_menu_highlight','pill');set('m4_menu_opacity','0');set('m4_menu_width','normal');set('m42_menu_highlight','microbar');set('m42_menu_text','auto');apply();}});
+        addParam({component:'m4_menu',param:{name:'m42_reset_menu',type:'trigger'},field:{name:'Сбросить меню',description:'Сбрасывает только оформление меню.'},onChange:function(){set('m4_menu_style','minimal');set('m4_menu_highlight','microbar');set('m4_menu_opacity','0');set('m4_menu_width','normal');set('m42_menu_text','auto');apply();}});
 
         addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto Multilingual',humanist:'Humanist',rounded:'Rounded',compact:'Compact',wide:'Wide',serif:'Serif',mono:'Mono'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Мультиязычные fallback-стэки плюс заметные различия в ширине и межбуквенном интервале для LG.'},onChange:apply});
         addParam({component:'m4_fonts',param:{name:'m42_font_size',type:'select',values:{small:'Small',normal:'Normal',large:'Large'},'default':'normal'},field:{name:'Размер текста',description:'Гарантированно меняет размер даже если выбранный font-family отсутствует на LG.'},onChange:apply});
@@ -1007,15 +949,15 @@
         addParam({component:'m4_animation',param:{name:'m42_bokeh_intensity',type:'select',values:{low:'Low',medium:'Medium',high:'High'},'default':'medium'},field:{name:'Интенсивность Bokeh',description:'Яркость эффекта позади карточек.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m42_bokeh_size',type:'select',values:{small:'Small',normal:'Normal',large:'Large'},'default':'normal'},field:{name:'Размер Bokeh',description:'Размер и размытие световых пятен.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m42_bokeh_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast'},'default':'normal'},field:{name:'Скорость Bokeh',description:'Скорость движения эффекта.'},onChange:apply});
-        addParam({component:'m4_animation',param:{name:'m43_global_motion',type:'select',values:{off:'Off',soft:'Soft Fade',slide:'Slide',scale:'Scale',cinema:'Cinematic',snappy:'Snappy'},'default':'soft'},field:{name:'Анимация всего интерфейса',description:'Работает не только на главной: activity-экраны, настройки, selectbox, модалки, клавиатура, уведомления и элементы фокуса.'},onChange:apply});
-        addParam({component:'m4_animation',param:{name:'m43_motion_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast'},'default':'normal'},field:{name:'Скорость глобальных анимаций',description:'Единая скорость переходов всего интерфейса.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m43_global_anim',type:'select',values:{off:'Off',soft:'Soft Fade',slide:'Slide',scale:'Scale',cinema:'Cinematic',snappy:'Snappy'},'default':'soft'},field:{name:'Анимации всего интерфейса',description:'Анимируются внутренние элементы всех экранов, но не сами структурные контейнеры LAMPA.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m43_global_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast'},'default':'normal'},field:{name:'Скорость глобальных анимаций',description:'Скорость появления строк, настроек, selectbox, modal-контента, клавиатуры и уведомлений.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Dots',pulse:'Pulse',orbit:'Orbit',bars:'Bars',ripple:'Ripple',equalizer:'Equalizer',film:'Film Frame',shimmer:'Shimmer'},'default':'native'},field:{name:'Анимация загрузки',description:'Перехватывает Lampa.Loading и показывает выбранную реальную анимацию поверх штатного загрузчика.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m42_loader_preview',type:'trigger'},field:{name:'Предпросмотр загрузчика',description:'Показывает выбранный loader примерно на две секунды.'},onChange:previewLoader});
-        addParam({component:'m4_animation',param:{name:'m42_reset_animation',type:'trigger'},field:{name:'Сбросить анимации',description:'Сбрасывает только эффекты и loader.'},onChange:function(){set('m4_fx','bokeh');set('m42_bokeh_intensity','medium');set('m42_bokeh_size','normal');set('m42_bokeh_speed','normal');set('m43_global_motion','soft');set('m43_motion_speed','normal');set('m4_loader','native');set('m4_motion',true);apply();}});
+        addParam({component:'m4_animation',param:{name:'m42_reset_animation',type:'trigger'},field:{name:'Сбросить анимации',description:'Сбрасывает только эффекты и loader.'},onChange:function(){set('m4_fx','bokeh');set('m42_bokeh_intensity','medium');set('m42_bokeh_size','normal');set('m42_bokeh_speed','normal');set('m43_global_anim','soft');set('m43_global_speed','normal');set('m4_loader','native');set('m4_motion',true);apply();}});
         addParam({component:'m4_animation',param:{name:'m4_motion',type:'trigger','default':true},field:{name:'Анимации интерфейса',description:'Можно отключить все дополнительные переходы.'},onChange:apply});
 
         addParam({component:'m4_system',param:{name:'m4_open_collections',type:'trigger'},field:{name:'Открыть коллекции',description:'Папки, подпапки и сохранённые тайтлы.'},onChange:function(){openCollections(null);}});
-        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.3.0-global-polish.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.3.1-safe-ui-engine.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
         addParam({component:'m4_system',param:{name:'m42_diagnostics',type:'trigger'},field:{name:'Диагностика',description:'Показывает состояние Safe Mode, Loading API, FX и коллекций.'},onChange:showDiagnostics});
         addParam({component:'m4_system',param:{name:'m42_export',type:'trigger'},field:{name:'Экспорт настроек',description:'Копирует JSON, если clipboard доступен, либо сохраняет в window.MorphUIExport.'},onChange:exportSettings});
         addParam({component:'m4_system',param:{name:'m42_import',type:'trigger'},field:{name:'Импорт настроек',description:'Вставка ранее экспортированного JSON через системный prompt.'},onChange:importSettings});
@@ -1037,19 +979,17 @@
         set('m42_card_speed', 'normal');
         set('m43_focus_frame', 'solid');
         set('m43_focus_width', '2');
-        set('m43_focus_offset', '2');
         set('m4_scheme', 'graphite');
         set('m4_accent', 'cyan');
         set('m4_alpha', '90');
         set('m43_ui_radius', 'soft');
         set('m43_depth', 'soft');
-        set('m43_icon_color', 'auto');
-        set('m43_ui_focus', 'line');
+        set('m43_icon_mode', 'auto');
+        set('m43_system_focus', 'line');
         set('m4_menu_style', 'minimal');
         set('m4_menu_highlight', 'pill');
         set('m4_menu_opacity', '0');
         set('m4_menu_width', 'normal');
-        set('m42_menu_highlight', 'microbar');
         set('m42_menu_text', 'auto');
         set('m4_font', 'system');
         set('m42_font_size', 'normal');
@@ -1059,8 +999,8 @@
         set('m42_bokeh_intensity', 'medium');
         set('m42_bokeh_size', 'normal');
         set('m42_bokeh_speed', 'normal');
-        set('m43_global_motion', 'soft');
-        set('m43_motion_speed', 'normal');
+        set('m43_global_anim', 'soft');
+        set('m43_global_speed', 'normal');
         set('m4_loader', 'native');
         set('m4_motion', true);
         lsRemove(KEY_SAFE);
@@ -1508,7 +1448,7 @@
                 }
             } catch (e) {}
 
-            if (window.__morph4_settings_430 || attempts > 20) {
+            if (window.__morph4_settings_431 || attempts > 20) {
                 clearInterval(timer);
             }
         }, 500);
