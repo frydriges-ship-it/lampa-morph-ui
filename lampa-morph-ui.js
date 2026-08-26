@@ -1,10 +1,11 @@
-/* Lampa. Morph UI v4.0.0 CLEAN CORE */
+/* Lampa. Morph UI v4.1.1 STABILITY & MOTION */
 (function () {
     'use strict';
 
-    var VERSION = '4.0.0-clean-core';
+    var VERSION = '4.1.1-stability-motion';
     var STYLE_ID = 'morph4-style';
     var FX_ID = 'morph4-fx';
+    var LOADER_ID = 'morph4-loader-global';
     var KEY_BOOT = 'm4_boot_state';
     var KEY_SAFE = 'm4_safe_mode';
     var KEY_ENABLED = 'm4_enabled';
@@ -18,7 +19,11 @@
         cardMenuPatched: false,
         cardMenuOriginal: null,
         started: false,
-        searchTarget: null
+        searchTarget: null,
+        loadingPatched: false,
+        loadingStartOriginal: null,
+        loadingStopOriginal: null,
+        loadingDepth: 0
     };
 
     function log(message) {
@@ -78,7 +83,7 @@
     function purgeLegacy() {
         var ids = [
             'morph-ui-style', 'morph-ui-hero', 'morph-ui-splash', 'morph-ui-fx',
-            'morph4-style', 'morph4-fx'
+            'morph4-style', 'morph4-fx', 'morph4-loader-global'
         ];
         var i;
         for (i = 0; i < ids.length; i++) removeNode(document.getElementById(ids[i]));
@@ -123,6 +128,7 @@
             '--m4-glow-size:0em;',
             '--m4-menu-alpha:.94;',
             '--m4-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;',
+            '--m4-font-letter:0em;',
             'background:var(--m4-bg)!important;',
             'color:var(--m4-text)!important;',
             'font-family:var(--m4-font)!important;',
@@ -134,9 +140,10 @@
             'font-family:var(--m4-font)!important;',
             '}',
 
-            'body.m4-ui *{font-family:var(--m4-font)!important;}',
             'body.m4-ui .activity,body.m4-ui .activity__body{background:transparent!important;}',
-            'body.m4-ui .head{background:rgba(var(--m4-panel-rgb),var(--m4-alpha))!important;border-bottom:1px solid rgba(255,255,255,.06);}',
+            'body.m4-ui .head,body.m4-ui .head__body,body.m4-ui .head__actions{background:transparent!important;border:0!important;box-shadow:none!important;}',
+            'body.m4-ui .head:before,body.m4-ui .head:after{background:transparent!important;box-shadow:none!important;}',
+            'body.m4-ui .menu__text,body.m4-ui .card__title,body.m4-ui .items-line__title,body.m4-ui .settings-param,body.m4-ui .settings__title,body.m4-ui .selectbox-item,body.m4-ui .selectbox__item,body.m4-ui .full-start__title,body.m4-ui .full-start-new__title,body.m4-ui .full-start__tagline,body.m4-ui .full-start-new__tagline,body.m4-ui .search__input,body.m4-ui .simple-input,body.m4-ui input,body.m4-ui .noty,body.m4-ui .noty__body{font-family:var(--m4-font)!important;letter-spacing:var(--m4-font-letter)!important;}',
             'body.m4-ui .items-line__title{color:var(--m4-text)!important;font-weight:700!important;}',
             'body.m4-ui .card__title{color:var(--m4-text)!important;}',
             'body.m4-ui .full-start__body,body.m4-ui .full-start-new__body{color:var(--m4-text)!important;}',
@@ -150,6 +157,17 @@
             'body.m4-scheme-oled{--m4-bg:#000000;--m4-panel-rgb:8,8,10;--m4-text:#ffffff;--m4-muted:#a7a7ad;}',
             'body.m4-scheme-warm{--m4-bg:#16120f;--m4-panel-rgb:37,30,25;--m4-text:#fff7ef;--m4-muted:#c1aea0;}',
             'body.m4-scheme-glass{--m4-bg:#10131a;--m4-panel-rgb:28,34,45;--m4-text:#f7fbff;--m4-muted:#aebacc;}',
+            'body.m4-scheme-slate{--m4-bg:#111318;--m4-panel-rgb:35,38,47;--m4-text:#f4f5f7;--m4-muted:#a9adb7;}',
+            'body.m4-scheme-ocean{--m4-bg:#06141b;--m4-panel-rgb:10,35,45;--m4-text:#effcff;--m4-muted:#94bcc6;}',
+            'body.m4-scheme-cobalt{--m4-bg:#071126;--m4-panel-rgb:13,31,66;--m4-text:#f0f5ff;--m4-muted:#9cb1d9;}',
+            'body.m4-scheme-plum{--m4-bg:#150d1b;--m4-panel-rgb:43,25,53;--m4-text:#fff2ff;--m4-muted:#c2a8c9;}',
+            'body.m4-scheme-emerald{--m4-bg:#071713;--m4-panel-rgb:13,44,36;--m4-text:#effff9;--m4-muted:#9bc5b7;}',
+            'body.m4-scheme-forest{--m4-bg:#0d150d;--m4-panel-rgb:27,43,28;--m4-text:#f4fff1;--m4-muted:#aabc9f;}',
+            'body.m4-scheme-crimson{--m4-bg:#18090c;--m4-panel-rgb:48,18,24;--m4-text:#fff3f5;--m4-muted:#c9a2a8;}',
+            'body.m4-scheme-sand{--m4-bg:#171510;--m4-panel-rgb:44,39,29;--m4-text:#fffaf0;--m4-muted:#c5b99e;}',
+            'body.m4-scheme-arctic{--m4-bg:#0d151b;--m4-panel-rgb:25,41,52;--m4-text:#f5fbff;--m4-muted:#aac0ce;}',
+            'body.m4-scheme-coffee{--m4-bg:#160f0c;--m4-panel-rgb:46,31,25;--m4-text:#fff5ed;--m4-muted:#c3ab9b;}',
+            'body.m4-scheme-night{--m4-bg:#08090d;--m4-panel-rgb:19,20,29;--m4-text:#f7f7fb;--m4-muted:#9d9eaa;}',
 
             '/* PANEL TRANSPARENCY */',
             'body.m4-alpha-100{--m4-alpha:1;}',
@@ -168,13 +186,14 @@
             'body.m4-accent-white{--m4-accent:#ffffff;--m4-accent-rgb:255,255,255;}',
 
             '/* FONT STACKS */',
-            'body.m4-font-system{--m4-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;}',
-            'body.m4-font-noto{--m4-font:"Noto Sans","Noto Sans CJK SC","Noto Sans Arabic","Segoe UI",Arial,sans-serif;}',
-            'body.m4-font-arial{--m4-font:Arial,"Arial Unicode MS","Segoe UI",sans-serif;}',
-            'body.m4-font-tahoma{--m4-font:Tahoma,"Segoe UI",Arial,sans-serif;}',
-            'body.m4-font-verdana{--m4-font:Verdana,"Segoe UI",Arial,sans-serif;}',
-            'body.m4-font-trebuchet{--m4-font:"Trebuchet MS","Segoe UI",Arial,sans-serif;}',
-            'body.m4-font-serif{--m4-font:Georgia,"Times New Roman",serif;}',
+            'body.m4-font-system{--m4-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--m4-font-letter:0em;}',
+            'body.m4-font-noto{--m4-font:"Noto Sans","Noto Sans CJK SC","Noto Sans Arabic","Segoe UI",Arial,sans-serif;--m4-font-letter:.006em;}',
+            'body.m4-font-humanist{--m4-font:"Trebuchet MS","Segoe UI",Arial,sans-serif;--m4-font-letter:.008em;}',
+            'body.m4-font-rounded{--m4-font:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;--m4-font-letter:.025em;}',
+            'body.m4-font-compact{--m4-font:"Arial Narrow","Roboto Condensed",Arial,sans-serif;--m4-font-letter:-.045em;}',
+            'body.m4-font-wide{--m4-font:Verdana,"DejaVu Sans","Segoe UI",sans-serif;--m4-font-letter:.055em;}',
+            'body.m4-font-serif{--m4-font:Georgia,"Times New Roman","Noto Serif",serif;--m4-font-letter:.008em;}',
+            'body.m4-font-mono{--m4-font:Consolas,"Courier New","DejaVu Sans Mono",monospace;--m4-font-letter:.018em;}',
 
             '/* GLOBAL PANELS */',
             'body.m4-ui .settings__content,',
@@ -203,28 +222,31 @@
             'box-shadow:inset .18em 0 0 var(--m4-accent)!important;',
             '}',
 
-            '/* CARDS */',
+            '/* CARDS · STATUS SAFE */',
+            'body.m4-ui .card{position:relative!important;overflow:visible!important;z-index:1;}',
             'body.m4-ui .card__view{',
-            'position:relative;',
-            'overflow:hidden!important;',
-            'border-radius:var(--m4-radius)!important;',
-            '-webkit-border-radius:var(--m4-radius)!important;',
-            'border:var(--m4-border-w) solid var(--m4-border)!important;',
-            'box-shadow:0 0 var(--m4-glow-size) rgba(var(--m4-accent-rgb),var(--m4-glow-alpha));',
-            'transition:transform .17s ease,border-color .17s ease,box-shadow .17s ease!important;',
+            'position:relative;overflow:visible!important;',
+            'border-radius:var(--m4-radius)!important;-webkit-border-radius:var(--m4-radius)!important;',
+            'border:0!important;',
+            'box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border);',
+            'transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease!important;',
+            'z-index:2;',
             '}',
+            'body.m4-ui .card__img,body.m4-ui .card__poster,body.m4-ui .card__preview{',
+            'overflow:visible!important;border-radius:var(--m4-radius)!important;-webkit-border-radius:var(--m4-radius)!important;',
+            '}',
+            'body.m4-ui .card__img img,body.m4-ui .card__view img,body.m4-ui .card__poster img,body.m4-ui .card__preview img{',
+            'border-radius:var(--m4-radius)!important;-webkit-border-radius:var(--m4-radius)!important;',
+            '}',
+            'body.m4-ui .card__vote,body.m4-ui .card__age,body.m4-ui .card__type,body.m4-ui .card__quality,body.m4-ui .card__status,body.m4-ui .card__marker,body.m4-ui .card__favorite,body.m4-ui .card__icons{overflow:visible!important;z-index:8!important;}',
+            'body.m4-ui .card.focus,body.m4-ui .card.selector.focus{z-index:12!important;}',
+            'body.m4-ui .card.focus .card__view,body.m4-ui .card.selector.focus .card__view{box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border),0 .72em 2em rgba(0,0,0,.34);}',
 
-            'body.m4-ui .card__img,body.m4-ui .card__poster,body.m4-ui .card__preview,',
-            'body.m4-ui .card__img img,body.m4-ui .card__view img,body.m4-ui .card__poster img,body.m4-ui .card__preview img,',
-            'body.m4-ui .card__view>div,body.m4-ui .card__img>div{',
-            'border-radius:var(--m4-radius)!important;',
-            '-webkit-border-radius:var(--m4-radius)!important;',
-            '}',
-
-            'body.m4-ui .card.focus .card__view,body.m4-ui .card.selector.focus .card__view{',
-            'transform:scale(1.055);',
-            'box-shadow:0 0 1.35em rgba(var(--m4-accent-rgb),.36),0 .8em 2.2em rgba(0,0,0,.38);',
-            '}',
+            '/* GLOW IS FOCUS-ONLY */',
+            'body.m4-glow-off .card.focus .card__view,body.m4-glow-off .card.selector.focus .card__view{box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border),0 .72em 2em rgba(0,0,0,.34)!important;}',
+            'body.m4-glow-low .card.focus .card__view,body.m4-glow-low .card.selector.focus .card__view{box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border),0 0 1em rgba(var(--m4-accent-rgb),.30),0 .8em 2.2em rgba(0,0,0,.38)!important;}',
+            'body.m4-glow-medium .card.focus .card__view,body.m4-glow-medium .card.selector.focus .card__view{box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border),0 0 1.7em rgba(var(--m4-accent-rgb),.46),0 .9em 2.5em rgba(0,0,0,.42)!important;}',
+            'body.m4-glow-high .card.focus .card__view,body.m4-glow-high .card.selector.focus .card__view{box-shadow:inset 0 0 0 var(--m4-border-w) var(--m4-border),0 0 2.5em rgba(var(--m4-accent-rgb),.62),0 1em 2.8em rgba(0,0,0,.46)!important;}',
 
             '/* RADIUS */',
             'body.m4-radius-0{--m4-radius:0;}',
@@ -248,89 +270,87 @@
             'body.m4-border-soft{--m4-border:rgba(255,255,255,.14);}',
             'body.m4-border-dark{--m4-border:rgba(0,0,0,.72);}',
 
-            '/* CARD GLOW */',
-            'body.m4-glow-off{--m4-glow-alpha:0;--m4-glow-size:0em;}',
-            'body.m4-glow-low{--m4-glow-alpha:.18;--m4-glow-size:.65em;}',
-            'body.m4-glow-medium{--m4-glow-alpha:.32;--m4-glow-size:1.15em;}',
-            'body.m4-glow-high{--m4-glow-alpha:.48;--m4-glow-size:1.85em;}',
-            'body.m4-glow-low .card.focus .card__view,body.m4-glow-low .card.selector.focus .card__view{box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.30),0 .8em 2.2em rgba(0,0,0,.38)!important;}',
-            'body.m4-glow-medium .card.focus .card__view,body.m4-glow-medium .card.selector.focus .card__view{box-shadow:0 0 1.7em rgba(var(--m4-accent-rgb),.46),0 .9em 2.5em rgba(0,0,0,.42)!important;}',
-            'body.m4-glow-high .card.focus .card__view,body.m4-glow-high .card.selector.focus .card__view{box-shadow:0 0 2.5em rgba(var(--m4-accent-rgb),.62),0 1em 2.8em rgba(0,0,0,.46)!important;}',
-
-            '/* MENU BASE */',
-            'body.m4-ui .menu{',
-            'background:rgba(var(--m4-panel-rgb),var(--m4-menu-alpha))!important;',
-            'border:1px solid rgba(255,255,255,.08)!important;',
-            'transition:background .16s ease,transform .16s ease,opacity .16s ease!important;',
-            '}',
+            '/* SIDE MENU · TOP BAR STAYS TRANSPARENT */',
+            'body.m4-ui .menu{background:rgba(var(--m4-panel-rgb),var(--m4-menu-alpha))!important;border:1px solid rgba(255,255,255,.07)!important;transition:background .16s ease,transform .16s ease,opacity .16s ease!important;}',
             'body.m4-menuopacity-100{--m4-menu-alpha:1;}',
             'body.m4-menuopacity-90{--m4-menu-alpha:.90;}',
             'body.m4-menuopacity-80{--m4-menu-alpha:.80;}',
             'body.m4-menuopacity-70{--m4-menu-alpha:.70;}',
+            'body.m4-menuopacity-50{--m4-menu-alpha:.50;}',
+            'body.m4-menuopacity-0{--m4-menu-alpha:0;}',
 
             'body.m4-menustyle-classic .menu{border-radius:0!important;box-shadow:none!important;}',
-            'body.m4-menustyle-panel .menu{margin:.55em!important;border-radius:1em!important;box-shadow:0 1em 3em rgba(0,0,0,.28)!important;}',
-            'body.m4-menustyle-glass .menu{margin:.6em!important;border-radius:1.25em!important;background:rgba(var(--m4-panel-rgb),.72)!important;box-shadow:0 1em 3.4em rgba(0,0,0,.26)!important;}',
-            'body.m4-menustyle-minimal .menu{background:rgba(var(--m4-panel-rgb),.40)!important;border-color:transparent!important;box-shadow:none!important;}',
+            'body.m4-menustyle-panel .menu{margin:.55em!important;border-radius:1em!important;box-shadow:0 1em 3em rgba(0,0,0,.24)!important;}',
+            'body.m4-menustyle-glass .menu{margin:.6em!important;border-radius:1.2em!important;background:rgba(var(--m4-panel-rgb),.58)!important;box-shadow:0 1em 3em rgba(0,0,0,.20)!important;}',
+            'body.m4-menustyle-minimal .menu{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}',
             'body.m4-menustyle-rail .menu{margin:.8em .2em!important;border-radius:1.3em!important;}',
-            'body.m4-menustyle-rail .menu__text{opacity:.35;}',
-            'body.m4-menustyle-rail .menu__item.focus .menu__text{opacity:1;}',
+            'body.m4-menustyle-rail .menu__text{opacity:.32;}',
+            'body.m4-menustyle-rail .menu__item.focus .menu__text,body.m4-menustyle-rail .menu__item.selector.focus .menu__text{opacity:1;}',
 
-            '/* MENU HIGHLIGHT */',
-            'body.m4-ui .menu__item{transition:background .14s ease,box-shadow .14s ease,transform .14s ease!important;}',
-            'body.m4-menuhi-block .menu__item.focus,body.m4-menuhi-block .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.16)!important;border-radius:.55em!important;}',
-            'body.m4-menuhi-line .menu__item.focus,body.m4-menuhi-line .menu__item.selector.focus{background:rgba(255,255,255,.05)!important;box-shadow:inset .20em 0 0 var(--m4-accent)!important;}',
-            'body.m4-menuhi-glow .menu__item.focus,body.m4-menuhi-glow .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.11)!important;box-shadow:0 0 1.1em rgba(var(--m4-accent-rgb),.34),inset 0 0 0 1px rgba(var(--m4-accent-rgb),.44)!important;border-radius:.65em!important;}',
-            'body.m4-menuhi-scale .menu__item.focus,body.m4-menuhi-scale .menu__item.selector.focus{background:rgba(255,255,255,.07)!important;transform:scale(1.045) translateX(.10em);border-radius:.55em!important;}',
-            'body.m4-menuhi-outline .menu__item.focus,body.m4-menuhi-outline .menu__item.selector.focus{background:transparent!important;box-shadow:inset 0 0 0 2px var(--m4-accent)!important;border-radius:.55em!important;}',
+            '/* MENU HIGHLIGHT · MODERN VARIANTS */',
+            'body.m4-ui .menu__item{position:relative;transition:background .14s ease,box-shadow .14s ease,transform .14s ease,opacity .14s ease!important;}',
+            'body.m4-ui .menu__item:before,body.m4-ui .menu__item:after{pointer-events:none;}',
+            'body.m4-menuhi-pill .menu__item.focus,body.m4-menuhi-pill .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.15)!important;border-radius:1.1em!important;box-shadow:inset 0 0 0 1px rgba(var(--m4-accent-rgb),.18)!important;}',
+            'body.m4-menuhi-dot .menu__item.focus,body.m4-menuhi-dot .menu__item.selector.focus{background:transparent!important;transform:translateX(.16em);}',
+            'body.m4-menuhi-dot .menu__item.focus:before,body.m4-menuhi-dot .menu__item.selector.focus:before{content:"";position:absolute;left:.12em;top:50%;width:.34em;height:.34em;margin-top:-.17em;border-radius:50%;background:var(--m4-accent);box-shadow:0 0 .8em rgba(var(--m4-accent-rgb),.58);}',
+            'body.m4-menuhi-edge .menu__item.focus,body.m4-menuhi-edge .menu__item.selector.focus{background:linear-gradient(90deg,rgba(var(--m4-accent-rgb),.20),rgba(var(--m4-accent-rgb),.03))!important;box-shadow:inset .22em 0 0 var(--m4-accent)!important;border-radius:.32em!important;}',
+            'body.m4-menuhi-glasspill .menu__item.focus,body.m4-menuhi-glasspill .menu__item.selector.focus{background:rgba(255,255,255,.085)!important;border-radius:1.2em!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 .35em 1em rgba(0,0,0,.14)!important;transform:translateX(.10em);}',
+            'body.m4-menuhi-bracket .menu__item.focus,body.m4-menuhi-bracket .menu__item.selector.focus{background:transparent!important;box-shadow:inset .12em 0 0 var(--m4-accent),inset -.12em 0 0 rgba(var(--m4-accent-rgb),.45)!important;transform:scale(1.018);}',
+            'body.m4-menuhi-underline .menu__item.focus,body.m4-menuhi-underline .menu__item.selector.focus{background:transparent!important;box-shadow:inset 0 -.15em 0 var(--m4-accent)!important;}',
+            'body.m4-menuhi-spotlight .menu__item.focus,body.m4-menuhi-spotlight .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.09)!important;border-radius:.65em!important;transform:translateX(.18em) scale(1.025);box-shadow:0 0 1.25em rgba(var(--m4-accent-rgb),.18)!important;}',
 
             '/* MENU WIDTH */',
             'body.m4-menuwidth-compact .menu{max-width:10.5em!important;}',
             'body.m4-menuwidth-normal .menu{max-width:14em!important;}',
             'body.m4-menuwidth-wide .menu{max-width:18em!important;}',
 
-            '/* FX BACKGROUND */',
-            '#morph4-fx{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:0;background:var(--m4-bg);}',
-            'body.m4-ui #app,body.m4-ui .app{position:relative;z-index:1;}',
-            '#morph4-fx .m4-orb{position:absolute;border-radius:50%;background:rgba(var(--m4-accent-rgb),.18);filter:blur(10px);-webkit-filter:blur(10px);}',
-            '#morph4-fx .m4-dot{position:absolute;width:.36em;height:.36em;border-radius:50%;background:rgba(var(--m4-accent-rgb),.42);box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.45);}',
-            '#morph4-fx .m4-wave{position:absolute;border:1px solid rgba(var(--m4-accent-rgb),.18);border-radius:50%;}',
-            '#morph4-fx .m4-aurora{position:absolute;border-radius:50%;filter:blur(52px);-webkit-filter:blur(52px);background:rgba(var(--m4-accent-rgb),.16);}',
+            '/* CARD-BACK FX · NEVER FULL-SCREEN */',
+            '#morph4-fx{display:none!important;}',
+            'body.m4-ui .card:before{content:"";position:absolute;left:-9%;top:-8%;right:-9%;bottom:8%;z-index:0;pointer-events:none;opacity:0;border-radius:1.4em;transform:translateZ(0);}',
+            'body.m4-fx-bokeh .card:before{opacity:.58;background:radial-gradient(circle at 22% 32%,rgba(var(--m4-accent-rgb),.34) 0%,rgba(var(--m4-accent-rgb),0) 18%),radial-gradient(circle at 74% 66%,rgba(255,255,255,.17) 0%,rgba(255,255,255,0) 15%),radial-gradient(circle at 52% 18%,rgba(var(--m4-accent-rgb),.22) 0%,rgba(var(--m4-accent-rgb),0) 14%);filter:blur(9px);-webkit-filter:blur(9px);animation:m41BokehCard 5.8s ease-in-out infinite alternate;}',
+            'body.m4-fx-aurora .card:before{opacity:.48;background:linear-gradient(120deg,rgba(var(--m4-accent-rgb),.30),rgba(255,255,255,.02) 45%,rgba(var(--m4-accent-rgb),.15));filter:blur(13px);-webkit-filter:blur(13px);animation:m41AuroraCard 6.5s ease-in-out infinite alternate;}',
+            'body.m4-fx-pulse .card:before{opacity:.46;background:radial-gradient(circle at 50% 50%,rgba(var(--m4-accent-rgb),.34),rgba(var(--m4-accent-rgb),0) 58%);filter:blur(6px);-webkit-filter:blur(6px);animation:m41PulseBack 2.2s ease-in-out infinite;}',
+            'body.m4-fx-sweep .card:before{opacity:.42;background:linear-gradient(110deg,rgba(var(--m4-accent-rgb),0) 10%,rgba(var(--m4-accent-rgb),.34) 45%,rgba(255,255,255,.12) 52%,rgba(var(--m4-accent-rgb),0) 78%);filter:blur(8px);-webkit-filter:blur(8px);animation:m41SweepBack 4.2s ease-in-out infinite;}',
+            'body.m4-fx-mist .card:before{opacity:.34;background:radial-gradient(ellipse at 25% 55%,rgba(var(--m4-accent-rgb),.28),rgba(var(--m4-accent-rgb),0) 42%),radial-gradient(ellipse at 80% 34%,rgba(255,255,255,.12),rgba(255,255,255,0) 34%);filter:blur(15px);-webkit-filter:blur(15px);animation:m41MistBack 7.5s ease-in-out infinite alternate;}',
+            '@keyframes m41BokehCard{0%{transform:translate3d(-.35em,.24em,0) scale(.94);opacity:.34;}100%{transform:translate3d(.42em,-.30em,0) scale(1.10);opacity:.66;}}',
+            '@keyframes m41AuroraCard{0%{transform:translateX(-.45em) scale(.96);}100%{transform:translateX(.48em) scale(1.08);}}',
+            '@keyframes m41PulseBack{0%,100%{transform:scale(.88);opacity:.22;}50%{transform:scale(1.10);opacity:.58;}}',
+            '@keyframes m41SweepBack{0%{transform:translateX(-1.3em);opacity:.14;}50%{opacity:.52;}100%{transform:translateX(1.3em);opacity:.14;}}',
+            '@keyframes m41MistBack{0%{transform:translate3d(-.4em,.25em,0) scale(.96);}100%{transform:translate3d(.55em,-.2em,0) scale(1.06);}}',
 
-            'body.m4-fx-bokeh #morph4-fx .m4-orb{animation:m4Bokeh 10s ease-in-out infinite alternate;}',
-            'body.m4-fx-particles #morph4-fx .m4-dot{animation:m4Float 8s linear infinite;}',
-            'body.m4-fx-waves #morph4-fx .m4-wave{animation:m4Wave 8s ease-out infinite;}',
-            'body.m4-fx-aurora #morph4-fx .m4-aurora{animation:m4Aurora 10s ease-in-out infinite alternate;}',
+            '/* CARD FOCUS MOTION */',
+            'body.m4-cardanim-none .card.focus .card__view,body.m4-cardanim-none .card.selector.focus .card__view{transform:none!important;animation:none!important;}',
+            'body.m4-cardanim-zoom .card.focus .card__view,body.m4-cardanim-zoom .card.selector.focus .card__view{transform:scale(1.058);}',
+            'body.m4-cardanim-lift .card.focus .card__view,body.m4-cardanim-lift .card.selector.focus .card__view{transform:translateY(-.34em) scale(1.045);}',
+            'body.m4-cardanim-tilt .card.focus .card__view,body.m4-cardanim-tilt .card.selector.focus .card__view{transform:translateY(-.14em) scale(1.045) rotate(-.55deg);}',
+            'body.m4-cardanim-snap .card.focus .card__view,body.m4-cardanim-snap .card.selector.focus .card__view{animation:m41FocusSnap .24s ease-out both;}',
+            'body.m4-cardanim-float .card.focus .card__view,body.m4-cardanim-float .card.selector.focus .card__view{animation:m41FocusFloat 1.9s ease-in-out infinite;}',
+            'body.m4-cardanim-pulse .card.focus .card__view,body.m4-cardanim-pulse .card.selector.focus .card__view{animation:m41FocusPulse 1.5s ease-in-out infinite;}',
+            '@keyframes m41FocusSnap{0%{transform:scale(.97);}72%{transform:scale(1.072);}100%{transform:scale(1.052);}}',
+            '@keyframes m41FocusFloat{0%,100%{transform:translateY(-.18em) scale(1.045);}50%{transform:translateY(-.42em) scale(1.055);}}',
+            '@keyframes m41FocusPulse{0%,100%{transform:scale(1.035);}50%{transform:scale(1.065);}}',
 
-            '@keyframes m4Bokeh{0%{transform:translate3d(-1.2em,1em,0) scale(.92);opacity:.36;}100%{transform:translate3d(2em,-1.2em,0) scale(1.16);opacity:.82;}}',
-            '@keyframes m4Float{0%{transform:translateY(7vh) translateX(0);opacity:0;}12%{opacity:.7;}88%{opacity:.45;}100%{transform:translateY(-105vh) translateX(4em);opacity:0;}}',
-            '@keyframes m4Wave{0%{transform:scale(.35);opacity:.48;}100%{transform:scale(2.8);opacity:0;}}',
-            '@keyframes m4Aurora{0%{transform:translate3d(-3em,2em,0) scale(.9);}100%{transform:translate3d(5em,-3em,0) scale(1.2);}}',
-
-            '/* LOADER REPLACEMENTS */',
-            'body.m4-loader-dots .loader,body.m4-loader-dots .activity__loader,body.m4-loader-dots .card__loader,',
-            'body.m4-loader-pulse .loader,body.m4-loader-pulse .activity__loader,body.m4-loader-pulse .card__loader,',
-            'body.m4-loader-orbit .loader,body.m4-loader-orbit .activity__loader,body.m4-loader-orbit .card__loader,',
-            'body.m4-loader-bars .loader,body.m4-loader-bars .activity__loader,body.m4-loader-bars .card__loader,',
-            'body.m4-loader-shimmer .loader,body.m4-loader-shimmer .activity__loader,body.m4-loader-shimmer .card__loader{',
-            'position:relative!important;background-image:none!important;min-width:2.6em;min-height:2.6em;',
-            '}',
-            'body.m4-ui[class*="m4-loader-"] .loader>img,body.m4-ui[class*="m4-loader-"] .activity__loader>img,body.m4-ui[class*="m4-loader-"] .card__loader>img{opacity:0!important;}',
-
-            'body.m4-loader-dots .loader:after,body.m4-loader-dots .activity__loader:after,body.m4-loader-dots .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:.42em;height:.42em;margin:-.21em;border-radius:50%;background:var(--m4-accent);box-shadow:-.9em 0 0 rgba(var(--m4-accent-rgb),.25),.9em 0 0 rgba(var(--m4-accent-rgb),.65);animation:m4Dots .75s ease-in-out infinite alternate;}',
-            '@keyframes m4Dots{0%{transform:scale(.75);opacity:.45;}100%{transform:scale(1.25);opacity:1;}}',
-
-            'body.m4-loader-pulse .loader:after,body.m4-loader-pulse .activity__loader:after,body.m4-loader-pulse .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:1.55em;height:1.55em;margin:-.78em;border-radius:50%;background:rgba(var(--m4-accent-rgb),.22);box-shadow:0 0 0 .16em rgba(var(--m4-accent-rgb),.38);animation:m4Pulse .9s ease-in-out infinite;}',
-            '@keyframes m4Pulse{0%,100%{transform:scale(.68);opacity:.38;}50%{transform:scale(1.08);opacity:1;}}',
-
-            'body.m4-loader-orbit .loader:after,body.m4-loader-orbit .activity__loader:after,body.m4-loader-orbit .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:1.7em;height:1.7em;margin:-.85em;border-radius:50%;border:.16em solid rgba(var(--m4-accent-rgb),.18);border-top-color:var(--m4-accent);animation:m4Orbit .72s linear infinite;}',
-            '@keyframes m4Orbit{to{transform:rotate(360deg);}}',
-
-            'body.m4-loader-bars .loader:after,body.m4-loader-bars .activity__loader:after,body.m4-loader-bars .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:.26em;height:1.35em;margin:-.68em -.13em;background:var(--m4-accent);box-shadow:-.55em 0 0 rgba(var(--m4-accent-rgb),.38),.55em 0 0 rgba(var(--m4-accent-rgb),.62);animation:m4Bars .7s ease-in-out infinite alternate;}',
-            '@keyframes m4Bars{0%{transform:scaleY(.45);}100%{transform:scaleY(1.08);}}',
-
-            'body.m4-loader-shimmer .loader:after,body.m4-loader-shimmer .activity__loader:after,body.m4-loader-shimmer .card__loader:after{content:"";position:absolute;left:10%;top:35%;width:80%;height:30%;border-radius:.35em;background:linear-gradient(90deg,rgba(var(--m4-accent-rgb),.08),rgba(var(--m4-accent-rgb),.55),rgba(var(--m4-accent-rgb),.08));background-size:200% 100%;animation:m4Shimmer .95s linear infinite;}',
-            '@keyframes m4Shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}',
+            '/* LOADER ENGINE · GLOBAL + ACTIVITY TARGETS */',
+            '#morph4-loader-global{position:fixed;left:50%;top:50%;width:4.4em;height:4.4em;margin-left:-2.2em;margin-top:-2.2em;z-index:9999;pointer-events:none;}',
+            '#morph4-loader-global:before,#morph4-loader-global:after{content:"";position:absolute;left:50%;top:50%;}',
+            'body.m4-ui:not(.m4-loader-native) .loading svg,body.m4-ui:not(.m4-loader-native) .loading img,body.m4-ui:not(.m4-loader-native) .loader svg,body.m4-ui:not(.m4-loader-native) .loader img,body.m4-ui:not(.m4-loader-native) .activity__loader svg,body.m4-ui:not(.m4-loader-native) .activity__loader img,body.m4-ui:not(.m4-loader-native) .card__loader svg,body.m4-ui:not(.m4-loader-native) .card__loader img,body.m4-ui:not(.m4-loader-native) .loading__anim{opacity:0!important;}',
+            'body.m4-loader-dots #morph4-loader-global:after{width:.48em;height:.48em;margin:-.24em;border-radius:50%;background:var(--m4-accent);box-shadow:-1em 0 0 rgba(var(--m4-accent-rgb),.28),1em 0 0 rgba(var(--m4-accent-rgb),.72);animation:m41Dots .72s ease-in-out infinite alternate;}',
+            '@keyframes m41Dots{0%{transform:scale(.72);opacity:.42;}100%{transform:scale(1.24);opacity:1;}}',
+            'body.m4-loader-pulse #morph4-loader-global:after{width:1.7em;height:1.7em;margin:-.85em;border-radius:50%;background:rgba(var(--m4-accent-rgb),.18);box-shadow:0 0 0 .17em rgba(var(--m4-accent-rgb),.42);animation:m41LoaderPulse .88s ease-in-out infinite;}',
+            '@keyframes m41LoaderPulse{0%,100%{transform:scale(.7);opacity:.35;}50%{transform:scale(1.16);opacity:1;}}',
+            'body.m4-loader-orbit #morph4-loader-global:after{width:2em;height:2em;margin:-1em;border-radius:50%;border:.17em solid rgba(var(--m4-accent-rgb),.17);border-top-color:var(--m4-accent);animation:m41Orbit .68s linear infinite;}',
+            '@keyframes m41Orbit{to{transform:rotate(360deg);}}',
+            'body.m4-loader-bars #morph4-loader-global:after{width:.30em;height:1.55em;margin:-.78em -.15em;background:var(--m4-accent);box-shadow:-.64em 0 0 rgba(var(--m4-accent-rgb),.35),.64em 0 0 rgba(var(--m4-accent-rgb),.64);animation:m41Bars .64s ease-in-out infinite alternate;}',
+            '@keyframes m41Bars{0%{transform:scaleY(.55);}100%{transform:scaleY(1.18);}}',
+            'body.m4-loader-ripple #morph4-loader-global:after{width:1em;height:1em;margin:-.5em;border-radius:50%;border:.13em solid var(--m4-accent);animation:m41Ripple 1.05s ease-out infinite;}',
+            'body.m4-loader-ripple #morph4-loader-global:before{width:.6em;height:.6em;margin:-.3em;border-radius:50%;background:var(--m4-accent);opacity:.72;}',
+            '@keyframes m41Ripple{0%{transform:scale(.5);opacity:.9;}100%{transform:scale(2.5);opacity:0;}}',
+            'body.m4-loader-equalizer #morph4-loader-global:after{width:.24em;height:1.25em;margin:-.63em -.12em;background:var(--m4-accent);box-shadow:-.48em 0 0 rgba(var(--m4-accent-rgb),.52),.48em 0 0 rgba(var(--m4-accent-rgb),.72),.96em 0 0 rgba(var(--m4-accent-rgb),.30);animation:m41Eq .52s ease-in-out infinite alternate;}',
+            '@keyframes m41Eq{0%{transform:scaleY(.38);}100%{transform:scaleY(1.15);}}',
+            'body.m4-loader-film #morph4-loader-global:after{width:2.1em;height:1.38em;margin:-.69em -1.05em;border:.12em solid var(--m4-accent);border-radius:.16em;box-shadow:inset .35em 0 0 rgba(var(--m4-accent-rgb),.22),inset -.35em 0 0 rgba(var(--m4-accent-rgb),.22);animation:m41Film .85s ease-in-out infinite alternate;}',
+            '@keyframes m41Film{0%{transform:translateY(-.16em);opacity:.55;}100%{transform:translateY(.16em);opacity:1;}}',
+            'body.m4-loader-shimmer #morph4-loader-global:after{left:0;top:1.55em;width:4.4em;height:1.15em;border-radius:.28em;background:linear-gradient(90deg,rgba(var(--m4-accent-rgb),.07),rgba(var(--m4-accent-rgb),.62),rgba(var(--m4-accent-rgb),.07));background-size:200% 100%;animation:m41Shimmer .9s linear infinite;}',
+            '@keyframes m41Shimmer{0%{background-position:190% 0;}100%{background-position:-90% 0;}}',
 
             '/* COLLECTIONS SELECT UI */',
             'body.m4-ui .m4-collection-count{float:right;color:var(--m4-muted);font-size:.82em;}',
@@ -371,11 +391,12 @@
         addClass(document.body, 'm4-accent-' + get('m4_accent', 'cyan'));
         addClass(document.body, 'm4-font-' + get('m4_font', 'system'));
         addClass(document.body, 'm4-radius-' + get('m4_radius', '12'));
+        addClass(document.body, 'm4-cardanim-' + get('m4_card_anim', 'zoom'));
         addClass(document.body, 'm4-borderw-' + get('m4_border_width', '1'));
         addClass(document.body, 'm4-border-' + get('m4_border_color', 'soft'));
         addClass(document.body, 'm4-glow-' + get('m4_glow', 'off'));
         addClass(document.body, 'm4-menustyle-' + get('m4_menu_style', 'panel'));
-        addClass(document.body, 'm4-menuhi-' + get('m4_menu_highlight', 'line'));
+        addClass(document.body, 'm4-menuhi-' + get('m4_menu_highlight', 'pill'));
         addClass(document.body, 'm4-menuopacity-' + get('m4_menu_opacity', '90'));
         addClass(document.body, 'm4-menuwidth-' + get('m4_menu_width', 'normal'));
         addClass(document.body, 'm4-fx-' + get('m4_fx', 'bokeh'));
@@ -384,65 +405,79 @@
         if (!yes(get('m4_motion', true))) addClass(document.body, 'm4-reduce-motion');
 
         updateFx();
-    }
-
-    function fxNode(className, left, top, size, delay, duration) {
-        var node = document.createElement('div');
-        node.className = className;
-        node.style.left = left + '%';
-        node.style.top = top + '%';
-        if (size) {
-            node.style.width = size + 'em';
-            node.style.height = size + 'em';
-        }
-        if (delay !== null) node.style.animationDelay = delay + 's';
-        if (duration) node.style.animationDuration = duration + 's';
-        return node;
+        if (get('m4_loader', 'orbit') === 'native') hideMorphLoader();
+        else if (runtime.loadingDepth > 0) showMorphLoader();
     }
 
     function updateFx() {
         removeNode(document.getElementById(FX_ID));
+    }
+
+    function loaderMode() {
+        return get('m4_loader', 'orbit');
+    }
+
+    function showMorphLoader() {
         if (!document.body || lsGet(KEY_SAFE) === '1' || !yes(get(KEY_ENABLED, true))) return;
+        if (loaderMode() === 'native') return;
 
-        var mode = get('m4_fx', 'bokeh');
-        if (mode === 'off') return;
+        var node = document.getElementById(LOADER_ID);
+        if (!node) {
+            node = document.createElement('div');
+            node.id = LOADER_ID;
+            document.body.appendChild(node);
+        }
+        node.style.display = 'block';
+    }
 
-        var layer = document.createElement('div');
-        layer.id = FX_ID;
-        var i, node;
+    function hideMorphLoader() {
+        removeNode(document.getElementById(LOADER_ID));
+    }
 
-        if (mode === 'bokeh') {
-            var bokeh = [
-                [7,18,5.8,-1.1,10],[18,72,3.6,-4.0,12],[33,30,7.2,-2.3,13],[47,82,4.2,-6.1,11],
-                [59,14,6.4,-3.5,14],[70,61,3.2,-7.0,10],[83,25,5.0,-5.0,12],[92,77,7.5,-2.0,15],
-                [12,48,2.8,-8.0,9],[40,57,3.4,-1.8,12],[66,39,4.8,-6.5,13],[88,49,2.7,-3.7,9]
-            ];
-            for (i = 0; i < bokeh.length; i++) {
-                node = fxNode('m4-orb', bokeh[i][0], bokeh[i][1], bokeh[i][2], bokeh[i][3], bokeh[i][4]);
-                layer.appendChild(node);
-            }
-        } else if (mode === 'particles') {
-            for (i = 0; i < 18; i++) {
-                node = fxNode('m4-dot', 5 + (i * 17) % 91, 100 + (i % 5) * 8, null, -(i * .55), 7 + (i % 6));
-                layer.appendChild(node);
-            }
-        } else if (mode === 'waves') {
-            for (i = 0; i < 5; i++) {
-                node = fxNode('m4-wave', 48, 48, 8 + i * 2, -(i * 1.55), 8);
-                node.style.marginLeft = -(4 + i) + 'em';
-                node.style.marginTop = -(4 + i) + 'em';
-                layer.appendChild(node);
-            }
-        } else if (mode === 'aurora') {
-            var aurora = [[5,15,22,-2,10],[42,55,30,-5,13],[73,8,25,-7,11]];
-            for (i = 0; i < aurora.length; i++) {
-                node = fxNode('m4-aurora', aurora[i][0], aurora[i][1], aurora[i][2], aurora[i][3], aurora[i][4]);
-                layer.appendChild(node);
-            }
+    function patchLoading() {
+        if (runtime.loadingPatched) return;
+        if (!window.Lampa || !Lampa.Loading ||
+            typeof Lampa.Loading.start !== 'function' ||
+            typeof Lampa.Loading.stop !== 'function') return;
+
+        runtime.loadingStartOriginal = Lampa.Loading.start;
+        runtime.loadingStopOriginal = Lampa.Loading.stop;
+
+        Lampa.Loading.start = function () {
+            var result = runtime.loadingStartOriginal.apply(this, arguments);
+            runtime.loadingDepth++;
+            setTimeout(showMorphLoader, 0);
+            return result;
+        };
+
+        Lampa.Loading.stop = function () {
+            var result = runtime.loadingStopOriginal.apply(this, arguments);
+            runtime.loadingDepth--;
+            if (runtime.loadingDepth < 0) runtime.loadingDepth = 0;
+            if (!runtime.loadingDepth) hideMorphLoader();
+            return result;
+        };
+
+        runtime.loadingPatched = true;
+        log('Lampa.Loading patched');
+    }
+
+    function unpatchLoading() {
+        if (!runtime.loadingPatched || !window.Lampa || !Lampa.Loading) {
+            hideMorphLoader();
+            return;
         }
 
-        if (document.body.firstChild) document.body.insertBefore(layer, document.body.firstChild);
-        else document.body.appendChild(layer);
+        try {
+            if (runtime.loadingStartOriginal) Lampa.Loading.start = runtime.loadingStartOriginal;
+            if (runtime.loadingStopOriginal) Lampa.Loading.stop = runtime.loadingStopOriginal;
+        } catch (e) {}
+
+        runtime.loadingPatched = false;
+        runtime.loadingStartOriginal = null;
+        runtime.loadingStopOriginal = null;
+        runtime.loadingDepth = 0;
+        hideMorphLoader();
     }
 
     function addParam(config) {
@@ -479,24 +514,25 @@
         addParam({component:'m4_cards',param:{name:'m4_glow',type:'select',values:{off:'Выключено',low:'Слабое',medium:'Среднее',high:'Сильное'},'default':'off'},field:{name:'Свечение карточек',description:'Цвет свечения берётся из акцентного цвета интерфейса.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m4_border_color',type:'select',values:{none:'Без обводки',soft:'Мягкая',accent:'Акцентная',white:'Белая',dark:'Тёмная'},'default':'soft'},field:{name:'Цвет обводки',description:'Отдельно от свечения и фокуса.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m4_border_width',type:'select',values:{'0':'0 px','1':'1 px','2':'2 px','3':'3 px','4':'4 px'},'default':'1'},field:{name:'Толщина обводки',description:'Толщина рамки всех карточек.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m4_card_anim',type:'select',values:{none:'Без движения',zoom:'Zoom',lift:'Lift',tilt:'Tilt',snap:'Snap',float:'Float',pulse:'Pulse'},'default':'zoom'},field:{name:'Анимация выделенной карточки',description:'Как карточка реагирует при переключении фокуса.'},onChange:apply});
 
-        addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark',slate:'Slate',ocean:'Ocean',cobalt:'Cobalt',plum:'Plum',emerald:'Emerald',forest:'Forest',crimson:'Crimson',sand:'Sand',arctic:'Arctic',coffee:'Coffee',night:'Night'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_accent',type:'select',values:{cyan:'Cyan',violet:'Violet',red:'Red',green:'Green',amber:'Amber',pink:'Pink',white:'White'},'default':'cyan'},field:{name:'Акцентный цвет',description:'Используется для свечения, фокуса и декоративных эффектов.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_alpha',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','60':'60%'},'default':'90'},field:{name:'Прозрачность интерфейса',description:'Прозрачность панелей, настроек, модальных окон и selectbox.'},onChange:apply});
 
-        addParam({component:'m4_menu',param:{name:'m4_menu_style',type:'select',values:{classic:'Classic',panel:'Panel',glass:'Glass',minimal:'Minimal',rail:'Rail'},'default':'panel'},field:{name:'Вид меню',description:'Геометрия и фон бокового меню.'},onChange:apply});
-        addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{block:'Block',line:'Line',glow:'Glow',scale:'Scale',outline:'Outline'},'default':'line'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
-        addParam({component:'m4_menu',param:{name:'m4_menu_opacity',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%'},'default':'90'},field:{name:'Прозрачность меню',description:'Отдельная прозрачность боковой панели.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_style',type:'select',values:{classic:'Classic',panel:'Panel',glass:'Glass',minimal:'Transparent',rail:'Rail'},'default':'minimal'},field:{name:'Вид меню',description:'Геометрия и фон бокового меню.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{pill:'Soft Pill',dot:'Accent Dot',edge:'Edge Gradient',glasspill:'Glass Pill',bracket:'Brackets',underline:'Underline',spotlight:'Spotlight'},'default':'pill'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_opacity',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','50':'50%','0':'0%'},'default':'0'},field:{name:'Прозрачность меню',description:'Отдельная прозрачность боковой панели.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m4_menu_width',type:'select',values:{compact:'Компактное',normal:'Обычное',wide:'Широкое'},'default':'normal'},field:{name:'Ширина меню',description:'Подходит для разных размеров ТВ и длинных переводов.'},onChange:apply});
 
-        addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto / Unicode fallback',arial:'Arial / Unicode',tahoma:'Tahoma',verdana:'Verdana',trebuchet:'Trebuchet',serif:'Serif'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Стэки подобраны с fallback для кириллицы, латиницы и других письменностей.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto Multilingual',humanist:'Humanist',rounded:'Rounded',compact:'Compact',wide:'Wide',serif:'Serif',mono:'Mono'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Мультиязычные fallback-стэки плюс заметные различия в ширине и межбуквенном интервале для LG.'},onChange:apply});
 
-        addParam({component:'m4_animation',param:{name:'m4_fx',type:'select',values:{off:'Выключено',bokeh:'Плавающее боке',aurora:'Aurora',particles:'Частицы',waves:'Волны'},'default':'bokeh'},field:{name:'Анимация позади карточек',description:'Фоновая анимация не перехватывает управление.'},onChange:apply});
-        addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Точки',pulse:'Pulse',orbit:'Orbit',bars:'Bars',shimmer:'Shimmer'},'default':'orbit'},field:{name:'Анимация загрузки',description:'Подменяет визуальный вид стандартных loader-элементов.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m4_fx',type:'select',values:{off:'Выключено',bokeh:'Плавающее боке',aurora:'Aurora',pulse:'Pulse Aura',sweep:'Light Sweep',mist:'Soft Mist'},'default':'bokeh'},field:{name:'Анимация позади карточек',description:'Эффект существует только вокруг карточек и больше не рисуется на фоне всего приложения.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Dots',pulse:'Pulse',orbit:'Orbit',bars:'Bars',ripple:'Ripple',equalizer:'Equalizer',film:'Film Frame',shimmer:'Shimmer'},'default':'orbit'},field:{name:'Анимация загрузки',description:'Перехватывает Lampa.Loading и показывает выбранную реальную анимацию поверх штатного загрузчика.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m4_motion',type:'trigger','default':true},field:{name:'Анимации интерфейса',description:'Можно отключить все дополнительные переходы.'},onChange:apply});
 
         addParam({component:'m4_system',param:{name:'m4_open_collections',type:'trigger'},field:{name:'Открыть коллекции',description:'Папки, подпапки и сохранённые тайтлы.'},onChange:function(){openCollections(null);}});
-        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.0.0-clean-core.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.1.1-stability-motion.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
         addParam({component:'m4_system',param:{name:'m4_reset',type:'trigger'},field:{name:'Сбросить Morph UI',description:'Сбрасывает только настройки этой чистой версии.'},onChange:resetSettings});
         addParam({component:'m4_system',param:{name:'m4_safe',type:'trigger'},field:{name:'Safe Mode',description:'Немедленно отключает стили и эффекты, оставляя настройки доступными.'},onChange:function(){enterSafeMode('manual');}});
         addParam({component:'m4_system',param:{name:'m4_exit_safe',type:'trigger'},field:{name:'Выйти из Safe Mode',description:'Повторно включает чистое ядро Morph UI.'},onChange:exitSafeMode});
@@ -508,12 +544,13 @@
         set('m4_glow', 'off');
         set('m4_border_color', 'soft');
         set('m4_border_width', '1');
+        set('m4_card_anim', 'zoom');
         set('m4_scheme', 'graphite');
         set('m4_accent', 'cyan');
         set('m4_alpha', '90');
-        set('m4_menu_style', 'panel');
-        set('m4_menu_highlight', 'line');
-        set('m4_menu_opacity', '90');
+        set('m4_menu_style', 'minimal');
+        set('m4_menu_highlight', 'pill');
+        set('m4_menu_opacity', '0');
         set('m4_menu_width', 'normal');
         set('m4_font', 'system');
         set('m4_fx', 'bokeh');
@@ -529,6 +566,7 @@
     function enterSafeMode(reason) {
         lsSet(KEY_SAFE, '1');
         lsSet(KEY_BOOT, 'safe');
+        unpatchLoading();
         purgeLegacy();
         log('safe mode: ' + reason);
         try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI: Safe Mode'); } catch (e) {}
@@ -539,6 +577,7 @@
         lsRemove(KEY_BOOT);
         set(KEY_ENABLED, true);
         injectStyle();
+        patchLoading();
         apply();
         try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI включён'); } catch (e) {}
     }
@@ -925,7 +964,6 @@
                     runtime.applyTimer = null;
                     if (document.body && yes(get(KEY_ENABLED, true)) && lsGet(KEY_SAFE) !== '1') {
                         if (!document.getElementById(STYLE_ID)) injectStyle();
-                        if (get('m4_fx', 'bokeh') !== 'off' && !document.getElementById(FX_ID)) updateFx();
                     }
                 }, 150);
             });
@@ -958,7 +996,7 @@
         addCollectionsMainMenu();
         patchCardCollectionsMenu();
 
-        if (previous.indexOf('booting:4.0.0-clean-core') === 0) {
+        if (previous.indexOf('booting:') === 0) {
             lsSet(KEY_SAFE, '1');
             lsSet(KEY_BOOT, 'safe');
             try { Lampa.Noty.show('Morph UI запущен в Safe Mode после незавершённого старта'); } catch (e0) {}
@@ -978,6 +1016,7 @@
         try {
             lsSet(KEY_BOOT, 'booting:' + VERSION + ':' + new Date().getTime());
             injectStyle();
+            patchLoading();
             apply();
             observeDom();
             setTimeout(markHealthy, 3500);
