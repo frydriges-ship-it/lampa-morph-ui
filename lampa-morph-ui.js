@@ -1,8 +1,8 @@
-/* Lampa. Morph UI v4.1.2 RESCUE */
+/* Lampa. Morph UI v4.2.0 CARD & MENU STUDIO */
 (function () {
     'use strict';
 
-    var VERSION = '4.1.2-rescue';
+    var VERSION = '4.2.0-card-menu-studio';
     var STYLE_ID = 'morph4-style';
     var FX_ID = 'morph4-fx';
     var LOADER_ID = 'morph4-loader-global';
@@ -83,7 +83,8 @@
     function purgeLegacy() {
         var ids = [
             'morph-ui-style', 'morph-ui-hero', 'morph-ui-splash', 'morph-ui-fx',
-            'morph4-style', 'morph4-fx', 'morph4-loader-global'
+            'morph4-style', 'morph4-fx', 'morph4-loader-global',
+            'morph42-preview'
         ];
         var i;
         for (i = 0; i < ids.length; i++) removeNode(document.getElementById(ids[i]));
@@ -373,7 +374,109 @@
             '/* LOW MOTION */',
             'body.m4-reduce-motion *,body.m4-reduce-motion *:before,body.m4-reduce-motion *:after{animation-duration:.001ms!important;transition-duration:.001ms!important;}',
 
-            '@media (max-height:760px){body.m4-ui .menu{font-size:.94em;}body.m4-ui .card__title{font-size:.92em!important;}}'
+            '@media (max-height:760px){body.m4-ui .menu{font-size:.94em;}body.m4-ui .card__title{font-size:.92em!important;}}',
+
+            '/* ===================================================== */',
+            '/* v4.2 CARD & MENU STUDIO OVERRIDES                      */',
+            '/* ===================================================== */',
+
+            '/* MENU TEXT: never fall back to unreadable black */',
+            'body.m4-ui .menu__text{color:var(--m4-text)!important;}',
+            'body.m4-ui .menu__item.focus .menu__text,body.m4-ui .menu__item.selector.focus .menu__text{color:#fff!important;}',
+            'body.m42-menutext-white .menu__text{color:#f7f8fb!important;}',
+            'body.m42-menutext-white .menu__item.focus .menu__text,body.m42-menutext-white .menu__item.selector.focus .menu__text{color:#fff!important;}',
+            'body.m42-menutext-muted .menu__text{color:var(--m4-muted)!important;}',
+            'body.m42-menutext-muted .menu__item.focus .menu__text,body.m42-menutext-muted .menu__item.selector.focus .menu__text{color:#fff!important;}',
+            'body.m42-menutext-accent .menu__item.focus .menu__text,body.m42-menutext-accent .menu__item.selector.focus .menu__text{color:var(--m4-accent)!important;}',
+
+            '/* TOP BAR: always transparent */',
+            'body.m4-ui .head,body.m4-ui .head__body,body.m4-ui .head__actions,body.m4-ui .head__action{background:transparent!important;}',
+            'body.m4-ui .head{border:0!important;box-shadow:none!important;}',
+
+            '/* TRUE BORDER LAYER: separate from glow */',
+            'body.m4-ui .card__view:after{',
+            'content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none;',
+            'border-width:var(--m4-border-w);border-color:var(--m4-border);border-style:solid;',
+            'border-radius:var(--m4-radius);',
+            '}',
+
+            'body.m42-bordergap-1 .card__view:after{left:-1px;top:-1px;right:-1px;bottom:-1px;}',
+            'body.m42-bordergap-2 .card__view:after{left:-2px;top:-2px;right:-2px;bottom:-2px;}',
+            'body.m42-bordergap-4 .card__view:after{left:-4px;top:-4px;right:-4px;bottom:-4px;}',
+            'body.m42-bordergap-6 .card__view:after{left:-6px;top:-6px;right:-6px;bottom:-6px;}',
+
+            'body.m42-borderradius-square .card__view:after{border-radius:0!important;}',
+            'body.m42-borderradius-soft .card__view:after{border-radius:10px!important;}',
+            'body.m42-borderradius-round .card__view:after{border-radius:18px!important;}',
+
+            'body.m42-bordertype-none .card__view:after{display:none!important;}',
+            'body.m42-bordertype-solid .card__view:after{border-style:solid;}',
+            'body.m42-bordertype-dashed .card__view:after{border-style:dashed;}',
+            'body.m42-bordertype-dotted .card__view:after{border-style:dotted;}',
+            'body.m42-bordertype-double .card__view:after{border-style:double;}',
+            'body.m42-bordertype-soft .card__view:after{border-style:solid;opacity:.46;}',
+            'body.m42-bordertype-neon .card__view:after{border-style:solid;box-shadow:0 0 .7em rgba(var(--m4-accent-rgb),.28),inset 0 0 .55em rgba(var(--m4-accent-rgb),.12);}',
+
+            'body.m42-bordertype-corners .card__view:after{display:none;}',
+            'body.m42-bordertype-corners .card__view:before{content:"";position:absolute;left:0;top:0;width:1.25em;height:1.25em;z-index:7;pointer-events:none;border-left:var(--m4-border-w) solid var(--m4-border);border-top:var(--m4-border-w) solid var(--m4-border);border-top-left-radius:.55em;}',
+            'body.m42-bordertype-corners .card.focus .card__view:before,body.m42-bordertype-corners .card.selector.focus .card__view:before{width:1.5em;height:1.5em;}',
+
+            '/* Remove legacy inset border. Border now lives in :after. */',
+            'body.m4-ui .card:not(.focus) .card__view{box-shadow:none!important;}',
+            'body.m4-glow-off .card.focus .card__view,body.m4-glow-off .card.selector.focus .card__view{box-shadow:0 .72em 2em rgba(0,0,0,.34)!important;}',
+            'body.m4-glow-low .card.focus .card__view,body.m4-glow-low .card.selector.focus .card__view{box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.30),0 .8em 2.2em rgba(0,0,0,.38)!important;}',
+            'body.m4-glow-medium .card.focus .card__view,body.m4-glow-medium .card.selector.focus .card__view{box-shadow:0 0 1.7em rgba(var(--m4-accent-rgb),.46),0 .9em 2.5em rgba(0,0,0,.42)!important;}',
+            'body.m4-glow-high .card.focus .card__view,body.m4-glow-high .card.selector.focus .card__view{box-shadow:0 0 2.5em rgba(var(--m4-accent-rgb),.62),0 1em 2.8em rgba(0,0,0,.46)!important;}',
+
+            '/* CARD MOTION SPEED */',
+            'body.m42-cardspeed-slow .card__view{transition-duration:.34s!important;}',
+            'body.m42-cardspeed-normal .card__view{transition-duration:.18s!important;}',
+            'body.m42-cardspeed-fast .card__view{transition-duration:.10s!important;}',
+            'body.m42-cardspeed-instant .card__view{transition-duration:.01s!important;}',
+
+            '/* MORE MENU HIGHLIGHTS */',
+            'body.m42-menuhi-microbar .menu__item.focus,body.m42-menuhi-microbar .menu__item.selector.focus{background:transparent!important;box-shadow:inset .10em 0 0 var(--m4-accent)!important;transform:translateX(.12em);}',
+            'body.m42-menuhi-textglow .menu__item.focus,body.m42-menuhi-textglow .menu__item.selector.focus{background:transparent!important;box-shadow:none!important;}',
+            'body.m42-menuhi-textglow .menu__item.focus .menu__text,body.m42-menuhi-textglow .menu__item.selector.focus .menu__text{text-shadow:0 0 .75em rgba(var(--m4-accent-rgb),.70);color:var(--m4-accent)!important;}',
+            'body.m42-menuhi-chevron .menu__item.focus:after,body.m42-menuhi-chevron .menu__item.selector.focus:after{content:"›";position:absolute;right:.55em;top:50%;margin-top:-.62em;font-size:1.35em;color:var(--m4-accent);}',
+            'body.m42-menuhi-corners .menu__item.focus,body.m42-menuhi-corners .menu__item.selector.focus{background:transparent!important;box-shadow:inset .10em .10em 0 var(--m4-accent),inset -.10em -.10em 0 rgba(var(--m4-accent-rgb),.55)!important;}',
+
+            '/* TYPOGRAPHY THAT VISIBLY CHANGES EVEN WHEN LG LACKS A NAMED FONT */',
+            'body.m42-fontsize-small .menu__text,body.m42-fontsize-small .card__title,body.m42-fontsize-small .settings-param{font-size:.92em!important;}',
+            'body.m42-fontsize-normal .menu__text,body.m42-fontsize-normal .card__title,body.m42-fontsize-normal .settings-param{font-size:1em!important;}',
+            'body.m42-fontsize-large .menu__text,body.m42-fontsize-large .card__title,body.m42-fontsize-large .settings-param{font-size:1.08em!important;}',
+            'body.m42-fontweight-normal .menu__text,body.m42-fontweight-normal .card__title{font-weight:400!important;}',
+            'body.m42-fontweight-medium .menu__text,body.m42-fontweight-medium .card__title{font-weight:600!important;}',
+            'body.m42-fontweight-bold .menu__text,body.m42-fontweight-bold .card__title{font-weight:750!important;}',
+            'body.m42-fontspace-tight .menu__text,body.m42-fontspace-tight .card__title{letter-spacing:-.03em!important;}',
+            'body.m42-fontspace-normal .menu__text,body.m42-fontspace-normal .card__title{letter-spacing:0!important;}',
+            'body.m42-fontspace-wide .menu__text,body.m42-fontspace-wide .card__title{letter-spacing:.045em!important;}',
+
+            '/* BOKEH TUNING */',
+            'body.m42-bokeh-low.m4-fx-bokeh .card:before{opacity:.25!important;}',
+            'body.m42-bokeh-medium.m4-fx-bokeh .card:before{opacity:.56!important;}',
+            'body.m42-bokeh-high.m4-fx-bokeh .card:before{opacity:.82!important;}',
+            'body.m42-bokeh-small.m4-fx-bokeh .card:before{filter:blur(5px)!important;-webkit-filter:blur(5px)!important;}',
+            'body.m42-bokeh-normal.m4-fx-bokeh .card:before{filter:blur(9px)!important;-webkit-filter:blur(9px)!important;}',
+            'body.m42-bokeh-large.m4-fx-bokeh .card:before{filter:blur(15px)!important;-webkit-filter:blur(15px)!important;}',
+            'body.m42-bokehspeed-slow.m4-fx-bokeh .card:before{animation-duration:8.5s!important;}',
+            'body.m42-bokehspeed-normal.m4-fx-bokeh .card:before{animation-duration:5.8s!important;}',
+            'body.m42-bokehspeed-fast.m4-fx-bokeh .card:before{animation-duration:3.2s!important;}',
+
+            '/* EXTRA COLOR SCHEMES */',
+            'body.m4-scheme-neonpurple{--m4-bg:#10091b;--m4-panel-rgb:35,20,55;--m4-text:#fbf5ff;--m4-muted:#bca6ca;}',
+            'body.m4-scheme-teal{--m4-bg:#061615;--m4-panel-rgb:12,43,41;--m4-text:#f1fffd;--m4-muted:#9bc8c3;}',
+            'body.m4-scheme-rose{--m4-bg:#190d14;--m4-panel-rgb:48,25,38;--m4-text:#fff5fa;--m4-muted:#c9a6b7;}',
+            'body.m4-scheme-bronze{--m4-bg:#18120b;--m4-panel-rgb:49,37,21;--m4-text:#fff8e9;--m4-muted:#c8b28e;}',
+            'body.m4-scheme-ice{--m4-bg:#0b151b;--m4-panel-rgb:19,41,53;--m4-text:#f5fcff;--m4-muted:#a9c2ce;}',
+
+            '/* LIVE PREVIEW */',
+            '#morph42-preview{position:fixed;right:2em;bottom:2em;width:18em;padding:1em;z-index:9998;background:rgba(var(--m4-panel-rgb),.97);border:1px solid rgba(255,255,255,.13);border-radius:1em;box-shadow:0 1em 3em rgba(0,0,0,.45);color:var(--m4-text);font-family:var(--m4-font);}',
+            '#morph42-preview .m42-preview-title{font-size:.88em;font-weight:700;margin-bottom:.7em;color:var(--m4-muted);}',
+            '#morph42-preview .card{width:100%!important;margin:0!important;}',
+            '#morph42-preview .card__view{height:8.5em!important;background:linear-gradient(140deg,rgba(var(--m4-accent-rgb),.30),rgba(var(--m4-panel-rgb),1));}',
+            '#morph42-preview .card__quality{position:absolute;right:-.45em;top:.55em;padding:.2em .38em;background:#111;border-radius:.2em;}',
+            '#morph42-preview .m42-preview-menu{position:relative;margin-top:.85em;padding:.65em .85em;border-radius:.7em;background:rgba(var(--m4-panel-rgb),.72);}',
         ].join('');
     }
 
@@ -405,16 +508,28 @@
         addClass(document.body, 'm4-alpha-' + get('m4_alpha', '90'));
         addClass(document.body, 'm4-accent-' + get('m4_accent', 'cyan'));
         addClass(document.body, 'm4-font-' + get('m4_font', 'system'));
+        addClass(document.body, 'm42-fontsize-' + get('m42_font_size', 'normal'));
+        addClass(document.body, 'm42-fontweight-' + get('m42_font_weight', 'medium'));
+        addClass(document.body, 'm42-fontspace-' + get('m42_font_spacing', 'normal'));
         addClass(document.body, 'm4-radius-' + get('m4_radius', '12'));
         addClass(document.body, 'm4-cardanim-' + get('m4_card_anim', 'zoom'));
+        addClass(document.body, 'm42-bordertype-' + get('m42_border_type', 'solid'));
+        addClass(document.body, 'm42-bordergap-' + get('m42_border_gap', '0'));
+        addClass(document.body, 'm42-borderradius-' + get('m42_border_radius', 'match'));
+        addClass(document.body, 'm42-cardspeed-' + get('m42_card_speed', 'normal'));
         addClass(document.body, 'm4-borderw-' + get('m4_border_width', '1'));
         addClass(document.body, 'm4-border-' + get('m4_border_color', 'soft'));
         addClass(document.body, 'm4-glow-' + get('m4_glow', 'off'));
         addClass(document.body, 'm4-menustyle-' + get('m4_menu_style', 'panel'));
         addClass(document.body, 'm4-menuhi-' + get('m4_menu_highlight', 'pill'));
+        addClass(document.body, 'm42-menuhi-' + get('m42_menu_highlight', 'microbar'));
+        addClass(document.body, 'm42-menutext-' + get('m42_menu_text', 'auto'));
         addClass(document.body, 'm4-menuopacity-' + get('m4_menu_opacity', '90'));
         addClass(document.body, 'm4-menuwidth-' + get('m4_menu_width', 'normal'));
         addClass(document.body, 'm4-fx-' + get('m4_fx', 'bokeh'));
+        addClass(document.body, 'm42-bokeh-' + get('m42_bokeh_intensity', 'medium'));
+        addClass(document.body, 'm42-bokeh-' + get('m42_bokeh_size', 'normal'));
+        addClass(document.body, 'm42-bokehspeed-' + get('m42_bokeh_speed', 'normal'));
         addClass(document.body, 'm4-loader-' + get('m4_loader', 'orbit'));
 
         if (!yes(get('m4_motion', true))) addClass(document.body, 'm4-reduce-motion');
@@ -495,6 +610,137 @@
         hideMorphLoader();
     }
 
+    function removeStudioPreview() {
+        removeNode(document.getElementById('morph42-preview'));
+    }
+
+    function showStudioPreview() {
+        removeStudioPreview();
+
+        if (!document.body) return;
+
+        var box = document.createElement('div');
+        box.id = 'morph42-preview';
+        box.innerHTML =
+            '<div class="m42-preview-title">Morph UI · Live Preview</div>' +
+            '<div class="card focus"><div class="card__view"><div class="card__img"><div class="card__quality">4K HDR</div></div></div><div class="card__title">Тестовая карточка</div></div>' +
+            '<div class="menu__item focus m42-preview-menu"><div class="menu__text">Выделенный пункт меню</div></div>';
+
+        document.body.appendChild(box);
+
+        setTimeout(function () {
+            removeStudioPreview();
+        }, 4500);
+    }
+
+    function previewLoader() {
+        hideMorphLoader();
+
+        if (get('m4_loader', 'native') === 'native') {
+            try {
+                if (Lampa.Noty && Lampa.Noty.show) {
+                    Lampa.Noty.show('Сейчас выбран стандартный loader LAMPA');
+                }
+            } catch (e) {}
+            return;
+        }
+
+        showMorphLoader();
+        setTimeout(hideMorphLoader, 2200);
+    }
+
+    function showDiagnostics() {
+        var lines = [];
+        lines.push('Morph UI ' + VERSION);
+        lines.push('Safe Mode: ' + (lsGet(KEY_SAFE) === '1' ? 'ON' : 'OFF'));
+        lines.push('Loading patch: ' + (runtime.loadingPatched ? 'ON' : 'OFF'));
+        lines.push('Loader: ' + get('m4_loader', 'native'));
+        lines.push('FX: ' + get('m4_fx', 'bokeh'));
+        lines.push('Border: ' + get('m42_border_type', 'solid') + ' / ' + get('m4_border_width', '1') + 'px');
+        lines.push('Font: ' + get('m4_font', 'system'));
+
+        try {
+            lines.push('Maker API: ' + (Lampa.Maker ? 'OK' : 'нет'));
+            lines.push('Menu API: ' + (Lampa.Menu && Lampa.Menu.addButton ? 'OK' : 'нет'));
+            lines.push('Loading API: ' + (Lampa.Loading && Lampa.Loading.start && Lampa.Loading.stop ? 'OK' : 'нет'));
+        } catch (e) {}
+
+        try {
+            if (Lampa.Noty && Lampa.Noty.show) {
+                Lampa.Noty.show(lines.join(' · '));
+            }
+        } catch (e2) {}
+    }
+
+    function morphSettingsKeys() {
+        return [
+            'm4_radius','m4_glow','m4_border_color','m4_border_width','m4_card_anim',
+            'm42_border_type','m42_border_gap','m42_border_radius','m42_card_speed',
+            'm4_scheme','m4_accent','m4_alpha',
+            'm4_menu_style','m4_menu_highlight','m4_menu_opacity','m4_menu_width',
+            'm42_menu_highlight','m42_menu_text',
+            'm4_font','m42_font_size','m42_font_weight','m42_font_spacing',
+            'm4_fx','m42_bokeh_intensity','m42_bokeh_size','m42_bokeh_speed',
+            'm4_loader','m4_motion'
+        ];
+    }
+
+    function exportSettings() {
+        var keys = morphSettingsKeys();
+        var data = {};
+        var i;
+        var json = '';
+
+        for (i = 0; i < keys.length; i++) data[keys[i]] = get(keys[i], null);
+
+        try { json = JSON.stringify(data); } catch (e) {}
+
+        window.MorphUIExport = json;
+
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(json);
+                if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('JSON Morph UI скопирован');
+                return;
+            }
+        } catch (e2) {}
+
+        try {
+            if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('JSON сохранён в window.MorphUIExport');
+        } catch (e3) {}
+    }
+
+    function importSettings() {
+        var raw = '';
+        var data;
+        var keys;
+        var i;
+
+        try {
+            if (window.prompt) raw = window.prompt('Вставьте JSON Morph UI', '') || '';
+        } catch (e) {}
+
+        if (!raw) {
+            try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Импорт отменён или prompt недоступен'); } catch (e2) {}
+            return;
+        }
+
+        try { data = JSON.parse(raw); } catch (e3) {
+            try { Lampa.Noty.show('Некорректный JSON'); } catch (e4) {}
+            return;
+        }
+
+        keys = morphSettingsKeys();
+        for (i = 0; i < keys.length; i++) {
+            if (typeof data[keys[i]] !== 'undefined' && data[keys[i]] !== null) {
+                set(keys[i], data[keys[i]]);
+            }
+        }
+
+        apply();
+        try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Настройки импортированы'); } catch (e5) {}
+    }
+
     function addParam(config) {
         try { if (Lampa.SettingsApi && Lampa.SettingsApi.addParam) Lampa.SettingsApi.addParam(config); } catch (e) {}
     }
@@ -508,8 +754,8 @@
     }
 
     function registerSettings() {
-        if (!Lampa.SettingsApi || window.__morph4_settings_412) return;
-        window.__morph4_settings_412 = true;
+        if (!Lampa.SettingsApi || window.__morph4_settings_420) return;
+        window.__morph4_settings_420 = true;
 
         var iconCards = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/></svg>';
         var iconUi = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/></svg>';
@@ -518,7 +764,7 @@
         var iconAnim = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 28C14 12 22 36 28 19C32 8 36 18 39 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="35" r="3" fill="currentColor"/><circle cx="29" cy="34" r="2" fill="currentColor"/></svg>';
         var iconSystem = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/><path d="M24 7V12M24 36V41M7 24H12M36 24H41M12 12L16 16M32 32L36 36M36 12L32 16M16 32L12 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
-        addComponent('m4_root', 'Morph UI · v4.1.2', iconSystem);
+        addComponent('m4_root', 'Morph UI · v4.2', iconSystem);
         addComponent('m4_cards', 'Morph UI · Карточки', iconCards);
         addComponent('m4_interface', 'Morph UI · Интерфейс', iconUi);
         addComponent('m4_menu', 'Morph UI · Меню', iconMenu);
@@ -531,7 +777,7 @@
             param:{name:'m4_root_status',type:'trigger'},
             field:{
                 name:'Morph UI работает',
-                description:'Версия 4.1.2 Rescue. Этот раздел должен оставаться видимым даже после ошибки визуальной части.'
+                description:'Версия 4.2 Card & Menu Studio. Этот раздел должен оставаться видимым даже после ошибки визуальной части.'
             },
             onChange:function(){
                 try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI ' + VERSION); } catch(e){}
@@ -562,8 +808,14 @@
         addParam({component:'m4_cards',param:{name:'m4_border_color',type:'select',values:{none:'Без обводки',soft:'Мягкая',accent:'Акцентная',white:'Белая',dark:'Тёмная'},'default':'soft'},field:{name:'Цвет обводки',description:'Отдельно от свечения и фокуса.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m4_border_width',type:'select',values:{'0':'0 px','1':'1 px','2':'2 px','3':'3 px','4':'4 px'},'default':'1'},field:{name:'Толщина обводки',description:'Толщина рамки всех карточек.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m4_card_anim',type:'select',values:{none:'Без движения',zoom:'Zoom',lift:'Lift',tilt:'Tilt',snap:'Snap',float:'Float',pulse:'Pulse'},'default':'zoom'},field:{name:'Анимация выделенной карточки',description:'Как карточка реагирует при переключении фокуса.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m42_border_type',type:'select',values:{none:'None',solid:'Solid',dashed:'Dashed',dotted:'Dotted',double:'Double',soft:'Soft',corners:'Corners',neon:'Neon'},'default':'solid'},field:{name:'Вид обводки',description:'Настоящий отдельный border-слой, независимый от свечения.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m42_border_gap',type:'select',values:{'0':'0 px','1':'1 px','2':'2 px','4':'4 px','6':'6 px'},'default':'0'},field:{name:'Отступ обводки',description:'Вынос рамки наружу от края изображения.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m42_border_radius',type:'select',values:{match:'Как у карточки',square:'Square',soft:'Soft',round:'Round'},'default':'match'},field:{name:'Радиус обводки',description:'Форма рамки может отличаться от карточки.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m42_card_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast',instant:'Instant'},'default':'normal'},field:{name:'Скорость переключения',description:'Скорость анимации при переходе между карточками.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m42_card_preview',type:'trigger'},field:{name:'Предпросмотр карточки',description:'На несколько секунд показывает тестовую карточку и статус 4K HDR.'},onChange:showStudioPreview});
+        addParam({component:'m4_cards',param:{name:'m42_reset_cards',type:'trigger'},field:{name:'Сбросить карточки',description:'Сбрасывает только раздел карточек.'},onChange:function(){set('m4_radius','12');set('m4_glow','off');set('m4_border_color','soft');set('m4_border_width','1');set('m4_card_anim','zoom');set('m42_border_type','solid');set('m42_border_gap','0');set('m42_border_radius','match');set('m42_card_speed','normal');apply();}});
 
-        addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark',slate:'Slate',ocean:'Ocean',cobalt:'Cobalt',plum:'Plum',emerald:'Emerald',forest:'Forest',crimson:'Crimson',sand:'Sand',arctic:'Arctic',coffee:'Coffee',night:'Night'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark',slate:'Slate',ocean:'Ocean',cobalt:'Cobalt',plum:'Plum',emerald:'Emerald',forest:'Forest',crimson:'Crimson',sand:'Sand',arctic:'Arctic',coffee:'Coffee',night:'Night',neonpurple:'Neon Purple',teal:'Teal',rose:'Rose',bronze:'Bronze',ice:'Ice'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_accent',type:'select',values:{cyan:'Cyan',violet:'Violet',red:'Red',green:'Green',amber:'Amber',pink:'Pink',white:'White'},'default':'cyan'},field:{name:'Акцентный цвет',description:'Используется для свечения, фокуса и декоративных эффектов.'},onChange:apply});
         addParam({component:'m4_interface',param:{name:'m4_alpha',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','60':'60%'},'default':'90'},field:{name:'Прозрачность интерфейса',description:'Прозрачность панелей, настроек, модальных окон и selectbox.'},onChange:apply});
 
@@ -571,15 +823,31 @@
         addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{pill:'Soft Pill',dot:'Accent Dot',edge:'Edge Gradient',glasspill:'Glass Pill',bracket:'Brackets',underline:'Underline',spotlight:'Spotlight'},'default':'pill'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m4_menu_opacity',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','50':'50%','0':'0%'},'default':'0'},field:{name:'Прозрачность меню',description:'Отдельная прозрачность боковой панели.'},onChange:apply});
         addParam({component:'m4_menu',param:{name:'m4_menu_width',type:'select',values:{compact:'Компактное',normal:'Обычное',wide:'Широкое'},'default':'normal'},field:{name:'Ширина меню',description:'Подходит для разных размеров ТВ и длинных переводов.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m42_menu_highlight',type:'select',values:{microbar:'Micro Bar',textglow:'Text Glow',chevron:'Chevron',corners:'Corner Marks',none:'Не добавлять'},'default':'microbar'},field:{name:'Дополнительное выделение',description:'Второй лёгкий слой выделения без стандартной большой плашки.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m42_menu_text',type:'select',values:{auto:'Auto Contrast',white:'White',muted:'Muted',accent:'Accent Focus'},'default':'auto'},field:{name:'Цвет текста меню',description:'Гарантирует читаемый текст на выделенном пункте.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m42_menu_preview',type:'trigger'},field:{name:'Предпросмотр меню',description:'Показывает тестовый выделенный пункт меню.'},onChange:showStudioPreview});
+        addParam({component:'m4_menu',param:{name:'m42_reset_menu',type:'trigger'},field:{name:'Сбросить меню',description:'Сбрасывает только оформление меню.'},onChange:function(){set('m4_menu_style','minimal');set('m4_menu_highlight','pill');set('m4_menu_opacity','0');set('m4_menu_width','normal');set('m42_menu_highlight','microbar');set('m42_menu_text','auto');apply();}});
 
         addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto Multilingual',humanist:'Humanist',rounded:'Rounded',compact:'Compact',wide:'Wide',serif:'Serif',mono:'Mono'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Мультиязычные fallback-стэки плюс заметные различия в ширине и межбуквенном интервале для LG.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m42_font_size',type:'select',values:{small:'Small',normal:'Normal',large:'Large'},'default':'normal'},field:{name:'Размер текста',description:'Гарантированно меняет размер даже если выбранный font-family отсутствует на LG.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m42_font_weight',type:'select',values:{normal:'Normal',medium:'Medium',bold:'Bold'},'default':'medium'},field:{name:'Толщина текста',description:'Отдельный вес подписей карточек и меню.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m42_font_spacing',type:'select',values:{tight:'Tight',normal:'Normal',wide:'Wide'},'default':'normal'},field:{name:'Межбуквенный интервал',description:'Позволяет сделать шрифт компактнее или воздушнее.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m42_reset_fonts',type:'trigger'},field:{name:'Сбросить шрифты',description:'Сбрасывает только типографику.'},onChange:function(){set('m4_font','system');set('m42_font_size','normal');set('m42_font_weight','medium');set('m42_font_spacing','normal');apply();}});
 
         addParam({component:'m4_animation',param:{name:'m4_fx',type:'select',values:{off:'Выключено',bokeh:'Плавающее боке',aurora:'Aurora',pulse:'Pulse Aura',sweep:'Light Sweep',mist:'Soft Mist'},'default':'bokeh'},field:{name:'Анимация позади карточек',description:'Эффект существует только вокруг карточек и больше не рисуется на фоне всего приложения.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m42_bokeh_intensity',type:'select',values:{low:'Low',medium:'Medium',high:'High'},'default':'medium'},field:{name:'Интенсивность Bokeh',description:'Яркость эффекта позади карточек.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m42_bokeh_size',type:'select',values:{small:'Small',normal:'Normal',large:'Large'},'default':'normal'},field:{name:'Размер Bokeh',description:'Размер и размытие световых пятен.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m42_bokeh_speed',type:'select',values:{slow:'Slow',normal:'Normal',fast:'Fast'},'default':'normal'},field:{name:'Скорость Bokeh',description:'Скорость движения эффекта.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Dots',pulse:'Pulse',orbit:'Orbit',bars:'Bars',ripple:'Ripple',equalizer:'Equalizer',film:'Film Frame',shimmer:'Shimmer'},'default':'native'},field:{name:'Анимация загрузки',description:'Перехватывает Lampa.Loading и показывает выбранную реальную анимацию поверх штатного загрузчика.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m42_loader_preview',type:'trigger'},field:{name:'Предпросмотр загрузчика',description:'Показывает выбранный loader примерно на две секунды.'},onChange:previewLoader});
+        addParam({component:'m4_animation',param:{name:'m42_reset_animation',type:'trigger'},field:{name:'Сбросить анимации',description:'Сбрасывает только эффекты и loader.'},onChange:function(){set('m4_fx','bokeh');set('m42_bokeh_intensity','medium');set('m42_bokeh_size','normal');set('m42_bokeh_speed','normal');set('m4_loader','native');set('m4_motion',true);apply();}});
         addParam({component:'m4_animation',param:{name:'m4_motion',type:'trigger','default':true},field:{name:'Анимации интерфейса',description:'Можно отключить все дополнительные переходы.'},onChange:apply});
 
         addParam({component:'m4_system',param:{name:'m4_open_collections',type:'trigger'},field:{name:'Открыть коллекции',description:'Папки, подпапки и сохранённые тайтлы.'},onChange:function(){openCollections(null);}});
-        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.1.2-rescue.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.2.0-card-menu-studio.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m42_diagnostics',type:'trigger'},field:{name:'Диагностика',description:'Показывает состояние Safe Mode, Loading API, FX и коллекций.'},onChange:showDiagnostics});
+        addParam({component:'m4_system',param:{name:'m42_export',type:'trigger'},field:{name:'Экспорт настроек',description:'Копирует JSON, если clipboard доступен, либо сохраняет в window.MorphUIExport.'},onChange:exportSettings});
+        addParam({component:'m4_system',param:{name:'m42_import',type:'trigger'},field:{name:'Импорт настроек',description:'Вставка ранее экспортированного JSON через системный prompt.'},onChange:importSettings});
         addParam({component:'m4_system',param:{name:'m4_reset',type:'trigger'},field:{name:'Сбросить Morph UI',description:'Сбрасывает только настройки этой чистой версии.'},onChange:resetSettings});
         addParam({component:'m4_system',param:{name:'m4_safe',type:'trigger'},field:{name:'Safe Mode',description:'Немедленно отключает стили и эффекты, оставляя настройки доступными.'},onChange:function(){enterSafeMode('manual');}});
         addParam({component:'m4_system',param:{name:'m4_exit_safe',type:'trigger'},field:{name:'Выйти из Safe Mode',description:'Повторно включает чистое ядро Morph UI.'},onChange:exitSafeMode});
@@ -592,6 +860,10 @@
         set('m4_border_color', 'soft');
         set('m4_border_width', '1');
         set('m4_card_anim', 'zoom');
+        set('m42_border_type', 'solid');
+        set('m42_border_gap', '0');
+        set('m42_border_radius', 'match');
+        set('m42_card_speed', 'normal');
         set('m4_scheme', 'graphite');
         set('m4_accent', 'cyan');
         set('m4_alpha', '90');
@@ -599,8 +871,16 @@
         set('m4_menu_highlight', 'pill');
         set('m4_menu_opacity', '0');
         set('m4_menu_width', 'normal');
+        set('m42_menu_highlight', 'microbar');
+        set('m42_menu_text', 'auto');
         set('m4_font', 'system');
+        set('m42_font_size', 'normal');
+        set('m42_font_weight', 'medium');
+        set('m42_font_spacing', 'normal');
         set('m4_fx', 'bokeh');
+        set('m42_bokeh_intensity', 'medium');
+        set('m42_bokeh_size', 'normal');
+        set('m42_bokeh_speed', 'normal');
         set('m4_loader', 'native');
         set('m4_motion', true);
         lsRemove(KEY_SAFE);
@@ -1048,7 +1328,7 @@
                 }
             } catch (e) {}
 
-            if (window.__morph4_settings_412 || attempts > 20) {
+            if (window.__morph4_settings_420 || attempts > 20) {
                 clearInterval(timer);
             }
         }, 500);
