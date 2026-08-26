@@ -1,8 +1,8 @@
-/* Lampa. Morph UI v4.1.1 STABILITY & MOTION */
+/* Lampa. Morph UI v4.1.2 RESCUE */
 (function () {
     'use strict';
 
-    var VERSION = '4.1.1-stability-motion';
+    var VERSION = '4.1.2-rescue';
     var STYLE_ID = 'morph4-style';
     var FX_ID = 'morph4-fx';
     var LOADER_ID = 'morph4-loader-global';
@@ -94,19 +94,34 @@
     }
 
     function ready(callback) {
-        if (window.Lampa && Lampa.Storage) {
+        var attempts = 0;
+        var timer = null;
+
+        function apiReady() {
+            return !!(
+                window.Lampa &&
+                Lampa.Storage &&
+                Lampa.SettingsApi &&
+                typeof Lampa.SettingsApi.addComponent === 'function' &&
+                typeof Lampa.SettingsApi.addParam === 'function' &&
+                document.body
+            );
+        }
+
+        if (apiReady()) {
             callback();
             return;
         }
-        var attempts = 0;
-        var timer = setInterval(function () {
+
+        timer = setInterval(function () {
             attempts++;
-            if (window.Lampa && Lampa.Storage) {
+
+            if (apiReady()) {
                 clearInterval(timer);
                 callback();
-            } else if (attempts > 120) {
+            } else if (attempts > 180) {
                 clearInterval(timer);
-                log('Lampa API timeout');
+                log('Lampa Settings API timeout');
             }
         }, 200);
     }
@@ -405,7 +420,7 @@
         if (!yes(get('m4_motion', true))) addClass(document.body, 'm4-reduce-motion');
 
         updateFx();
-        if (get('m4_loader', 'orbit') === 'native') hideMorphLoader();
+        if (get('m4_loader', 'native') === 'native') hideMorphLoader();
         else if (runtime.loadingDepth > 0) showMorphLoader();
     }
 
@@ -493,8 +508,8 @@
     }
 
     function registerSettings() {
-        if (!Lampa.SettingsApi || window.__morph4_settings) return;
-        window.__morph4_settings = true;
+        if (!Lampa.SettingsApi || window.__morph4_settings_412) return;
+        window.__morph4_settings_412 = true;
 
         var iconCards = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/></svg>';
         var iconUi = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/></svg>';
@@ -503,12 +518,44 @@
         var iconAnim = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 28C14 12 22 36 28 19C32 8 36 18 39 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="35" r="3" fill="currentColor"/><circle cx="29" cy="34" r="2" fill="currentColor"/></svg>';
         var iconSystem = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/><path d="M24 7V12M24 36V41M7 24H12M36 24H41M12 12L16 16M32 32L36 36M36 12L32 16M16 32L12 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
+        addComponent('m4_root', 'Morph UI · v4.1.2', iconSystem);
         addComponent('m4_cards', 'Morph UI · Карточки', iconCards);
         addComponent('m4_interface', 'Morph UI · Интерфейс', iconUi);
         addComponent('m4_menu', 'Morph UI · Меню', iconMenu);
         addComponent('m4_fonts', 'Morph UI · Шрифты', iconFont);
         addComponent('m4_animation', 'Morph UI · Анимации', iconAnim);
         addComponent('m4_system', 'Morph UI · Система', iconSystem);
+
+        addParam({
+            component:'m4_root',
+            param:{name:'m4_root_status',type:'trigger'},
+            field:{
+                name:'Morph UI работает',
+                description:'Версия 4.1.2 Rescue. Этот раздел должен оставаться видимым даже после ошибки визуальной части.'
+            },
+            onChange:function(){
+                try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI ' + VERSION); } catch(e){}
+            }
+        });
+
+        addParam({
+            component:'m4_root',
+            param:{name:'m4_root_reapply',type:'trigger'},
+            field:{
+                name:'Повторно применить оформление',
+                description:'Пересоздаёт CSS без перезапуска LAMPA.'
+            },
+            onChange:function(){
+                try {
+                    lsRemove(KEY_SAFE);
+                    injectStyle();
+                    apply();
+                    if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI применён');
+                } catch(e) {
+                    log('reapply failed: ' + (e && e.message ? e.message : e));
+                }
+            }
+        });
 
         addParam({component:'m4_cards',param:{name:'m4_radius',type:'select',values:{'0':'0 · квадрат','4':'4','8':'8','12':'12','18':'18','26':'26'},'default':'12'},field:{name:'Закругление карточек',description:'Радиус применяется к контейнеру и внутренним изображениям.'},onChange:apply});
         addParam({component:'m4_cards',param:{name:'m4_glow',type:'select',values:{off:'Выключено',low:'Слабое',medium:'Среднее',high:'Сильное'},'default':'off'},field:{name:'Свечение карточек',description:'Цвет свечения берётся из акцентного цвета интерфейса.'},onChange:apply});
@@ -528,11 +575,11 @@
         addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto Multilingual',humanist:'Humanist',rounded:'Rounded',compact:'Compact',wide:'Wide',serif:'Serif',mono:'Mono'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Мультиязычные fallback-стэки плюс заметные различия в ширине и межбуквенном интервале для LG.'},onChange:apply});
 
         addParam({component:'m4_animation',param:{name:'m4_fx',type:'select',values:{off:'Выключено',bokeh:'Плавающее боке',aurora:'Aurora',pulse:'Pulse Aura',sweep:'Light Sweep',mist:'Soft Mist'},'default':'bokeh'},field:{name:'Анимация позади карточек',description:'Эффект существует только вокруг карточек и больше не рисуется на фоне всего приложения.'},onChange:apply});
-        addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Dots',pulse:'Pulse',orbit:'Orbit',bars:'Bars',ripple:'Ripple',equalizer:'Equalizer',film:'Film Frame',shimmer:'Shimmer'},'default':'orbit'},field:{name:'Анимация загрузки',description:'Перехватывает Lampa.Loading и показывает выбранную реальную анимацию поверх штатного загрузчика.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Dots',pulse:'Pulse',orbit:'Orbit',bars:'Bars',ripple:'Ripple',equalizer:'Equalizer',film:'Film Frame',shimmer:'Shimmer'},'default':'native'},field:{name:'Анимация загрузки',description:'Перехватывает Lampa.Loading и показывает выбранную реальную анимацию поверх штатного загрузчика.'},onChange:apply});
         addParam({component:'m4_animation',param:{name:'m4_motion',type:'trigger','default':true},field:{name:'Анимации интерфейса',description:'Можно отключить все дополнительные переходы.'},onChange:apply});
 
         addParam({component:'m4_system',param:{name:'m4_open_collections',type:'trigger'},field:{name:'Открыть коллекции',description:'Папки, подпапки и сохранённые тайтлы.'},onChange:function(){openCollections(null);}});
-        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.1.1-stability-motion.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.1.2-rescue.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
         addParam({component:'m4_system',param:{name:'m4_reset',type:'trigger'},field:{name:'Сбросить Morph UI',description:'Сбрасывает только настройки этой чистой версии.'},onChange:resetSettings});
         addParam({component:'m4_system',param:{name:'m4_safe',type:'trigger'},field:{name:'Safe Mode',description:'Немедленно отключает стили и эффекты, оставляя настройки доступными.'},onChange:function(){enterSafeMode('manual');}});
         addParam({component:'m4_system',param:{name:'m4_exit_safe',type:'trigger'},field:{name:'Выйти из Safe Mode',description:'Повторно включает чистое ядро Morph UI.'},onChange:exitSafeMode});
@@ -554,7 +601,7 @@
         set('m4_menu_width', 'normal');
         set('m4_font', 'system');
         set('m4_fx', 'bokeh');
-        set('m4_loader', 'orbit');
+        set('m4_loader', 'native');
         set('m4_motion', true);
         lsRemove(KEY_SAFE);
         lsRemove(KEY_BOOT);
@@ -988,23 +1035,69 @@
         log('healthy');
     }
 
+    function retryRegisterSettings() {
+        var attempts = 0;
+        var timer = setInterval(function () {
+            attempts++;
+
+            try {
+                if (window.Lampa && Lampa.SettingsApi &&
+                    typeof Lampa.SettingsApi.addComponent === 'function' &&
+                    typeof Lampa.SettingsApi.addParam === 'function') {
+                    registerSettings();
+                }
+            } catch (e) {}
+
+            if (window.__morph4_settings_412 || attempts > 20) {
+                clearInterval(timer);
+            }
+        }, 500);
+    }
+
+    function delayedLoadingPatch() {
+        setTimeout(function () {
+            try {
+                if (lsGet(KEY_SAFE) !== '1' &&
+                    yes(get(KEY_ENABLED, true)) &&
+                    get('m4_loader', 'native') !== 'native') {
+                    patchLoading();
+                }
+            } catch (e) {
+                log('Loading patch skipped: ' + (e && e.message ? e.message : e));
+            }
+        }, 2500);
+    }
+
     function start() {
         var previous = lsGet(KEY_BOOT) || '';
-        purgeLegacy();
-        registerLanguage();
-        registerSettings();
-        addCollectionsMainMenu();
-        patchCardCollectionsMenu();
 
+        /*
+          Rescue principle:
+          settings registration comes first and is never tied to visual startup.
+        */
+        try { registerLanguage(); } catch (e0) {}
+        try { registerSettings(); } catch (e1) {}
+        retryRegisterSettings();
+
+        /*
+          Old unfinished boots no longer force persistent Safe Mode.
+          We only clean visual residue and continue.
+        */
         if (previous.indexOf('booting:') === 0) {
-            lsSet(KEY_SAFE, '1');
-            lsSet(KEY_BOOT, 'safe');
-            try { Lampa.Noty.show('Morph UI запущен в Safe Mode после незавершённого старта'); } catch (e0) {}
-            return;
+            try { unpatchLoading(); } catch (e2) {}
+            try { purgeLegacy(); } catch (e3) {}
+            lsRemove(KEY_SAFE);
+            lsSet(KEY_BOOT, 'recovered:' + VERSION);
+            log('recovered from unfinished boot');
+        } else {
+            try { purgeLegacy(); } catch (e4) {}
         }
 
+        try { addCollectionsMainMenu(); } catch (e5) { log('collections menu skipped'); }
+        try { patchCardCollectionsMenu(); } catch (e6) { log('card collections patch skipped'); }
+
         if (lsGet(KEY_SAFE) === '1') {
-            log('safe mode active');
+            log('manual safe mode active');
             return;
         }
 
@@ -1015,18 +1108,41 @@
 
         try {
             lsSet(KEY_BOOT, 'booting:' + VERSION + ':' + new Date().getTime());
+
             injectStyle();
-            patchLoading();
             apply();
-            observeDom();
-            setTimeout(markHealthy, 3500);
+
+            /*
+              Mark the visual core healthy before optional integrations.
+              This prevents one optional hook from making Morph UI disappear.
+            */
+            setTimeout(markHealthy, 1200);
+
+            try { observeDom(); } catch (e7) { log('observer skipped'); }
+            delayedLoadingPatch();
+
             log('started');
         } catch (e) {
-            lsSet(KEY_SAFE, '1');
-            lsSet(KEY_BOOT, 'safe');
-            purgeLegacy();
-            log('startup exception: ' + (e && e.message ? e.message : e));
-            try { Lampa.Noty.show('Morph UI: Safe Mode после ошибки'); } catch (e2) {}
+            /*
+              Runtime visual failure: remove only visual residue.
+              DO NOT persist Safe Mode and DO NOT remove registered settings.
+            */
+            try { unpatchLoading(); } catch (e8) {}
+            try { removeNode(document.getElementById(STYLE_ID)); } catch (e9) {}
+            try { removeNode(document.getElementById(FX_ID)); } catch (e10) {}
+            try { removeNode(document.getElementById(LOADER_ID)); } catch (e11) {}
+            try { clearClasses(); } catch (e12) {}
+
+            lsRemove(KEY_SAFE);
+            lsSet(KEY_BOOT, 'visual-error:' + VERSION);
+
+            log('visual startup exception: ' + (e && e.message ? e.message : e));
+
+            try {
+                if (Lampa.Noty && Lampa.Noty.show) {
+                    Lampa.Noty.show('Morph UI: оформление отключено, настройки сохранены');
+                }
+            } catch (e13) {}
         }
     }
 
