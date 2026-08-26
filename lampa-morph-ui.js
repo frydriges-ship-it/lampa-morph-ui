@@ -1,49 +1,32 @@
-/* Lampa. Morph UI v3 Lioness Global - verification marker */
+/* Lampa. Morph UI v4.0.0 CLEAN CORE */
 (function () {
     'use strict';
 
-    /*
-      MORPH UI v3.0.0 LIONESS GLOBAL
-      Single-file build for LAMPA / LG webOS.
+    var VERSION = '4.0.0-clean-core';
+    var STYLE_ID = 'morph4-style';
+    var FX_ID = 'morph4-fx';
+    var KEY_BOOT = 'm4_boot_state';
+    var KEY_SAFE = 'm4_safe_mode';
+    var KEY_ENABLED = 'm4_enabled';
+    var KEY_COLLECTIONS = 'm4_collections';
 
-      Architecture:
-      - one active global theme at a time;
-      - theme switching never writes manual tuning values;
-      - previous morph-* classes and theme artifacts are removed before apply;
-      - Safe Mode inherited from the proven 0.4.x core;
-      - ES5-compatible JavaScript;
-      - avoids modern CSS selector/functions unsupported by older webOS.
-    */
-
-    var VERSION = '3.0.0-lioness-global';
-    var STYLE_ID = 'morph-ui-style';
-    var HERO_ID = 'morph-ui-hero';
-    var SPLASH_ID = 'morph-ui-splash';
-    var THEME_ARTIFACT_ID = 'morph-ui-theme-artifact';
-
-    var KEY_ENABLED = 'morph_ui_enabled';
-    var KEY_BOOT = 'morph_ui_boot_state';
-    var KEY_RECOVERY = 'morph_ui_recovery_disabled';
-    var KEY_MIGRATION = 'morph_ui_v3_migrated';
-    var KEY_SPLASH_SEEN = 'morph_ui_v3_splash_seen';
-
-    var state = {
+    var runtime = {
         observer: null,
-        timer: null,
-        splashTimer: null,
-        hero: null,
-        lastCard: null,
-        activeRow: null,
-        started: false
+        applyTimer: null,
+        fxTimer: null,
+        menuButton: null,
+        cardMenuPatched: false,
+        cardMenuOriginal: null,
+        started: false,
+        searchTarget: null
     };
 
-    function log(msg) {
-        try { console.log('[Morph UI ' + VERSION + '] ' + msg); } catch (e) {}
+    function log(message) {
+        try { console.log('[Morph UI ' + VERSION + '] ' + message); } catch (e) {}
     }
 
     function lsGet(key) {
-        try { if (window.localStorage) return localStorage.getItem(key); } catch (e) {}
-        return null;
+        try { return window.localStorage ? localStorage.getItem(key) : null; } catch (e) { return null; }
     }
 
     function lsSet(key, value) {
@@ -54,52 +37,10 @@
         try { if (window.localStorage) localStorage.removeItem(key); } catch (e) {}
     }
 
-    function removeNode(node) {
-        try { if (node && node.parentNode) node.parentNode.removeChild(node); } catch (e) {}
-    }
-
-    function addClass(el, cls) {
-        try { if (el && el.classList) el.classList.add(cls); } catch (e) {}
-    }
-
-    function removeClass(el, cls) {
-        try { if (el && el.classList) el.classList.remove(cls); } catch (e) {}
-    }
-
-    function hasClass(el, cls) {
-        try { return !!(el && el.classList && el.classList.contains(cls)); } catch (e) { return false; }
-    }
-
-    function yes(value) {
-        return value === true || value === 'true' || value === 1 || value === '1';
-    }
-
-    function ready(fn) {
-        if (window.Lampa && Lampa.Storage) {
-            fn();
-            return;
-        }
-
-        var count = 0;
-        var timer = setInterval(function () {
-            count++;
-            if (window.Lampa && Lampa.Storage) {
-                clearInterval(timer);
-                fn();
-                return;
-            }
-            if (count > 100) {
-                clearInterval(timer);
-                log('Lampa API not found');
-            }
-        }, 200);
-    }
-
     function get(name, fallback) {
         try {
             var value = Lampa.Storage.get(name, fallback);
-            if (typeof value === 'undefined' || value === null) return fallback;
-            return value;
+            return typeof value === 'undefined' || value === null || value === '' ? fallback : value;
         } catch (e) {
             return fallback;
         }
@@ -109,339 +50,295 @@
         try { Lampa.Storage.set(name, value); } catch (e) {}
     }
 
-    function clearMorphClasses() {
-        if (!document.body || !document.body.className) return;
+    function yes(value) {
+        return value === true || value === 'true' || value === 1 || value === '1';
+    }
+
+    function addClass(el, name) {
+        try { if (el && el.classList) el.classList.add(name); } catch (e) {}
+    }
+
+    function removeNode(node) {
+        try { if (node && node.parentNode) node.parentNode.removeChild(node); } catch (e) {}
+    }
+
+    function removeClassesByPrefix(el, prefix) {
+        if (!el || !el.className) return;
         try {
-            var list = String(document.body.className).split(/\s+/);
+            var list = String(el.className).split(/\s+/);
             var keep = [];
             var i;
             for (i = 0; i < list.length; i++) {
-                if (list[i].indexOf('morph-') !== 0) keep.push(list[i]);
+                if (list[i].indexOf(prefix) !== 0) keep.push(list[i]);
             }
-            document.body.className = keep.join(' ');
+            el.className = keep.join(' ');
         } catch (e) {}
     }
 
-    function clearRowClasses() {
-        var rows, i;
-        try { rows = document.querySelectorAll('.items-line.morph-row-active,.items-line.morph-row-featured'); }
-        catch (e) { rows = []; }
-        for (i = 0; i < rows.length; i++) {
-            removeClass(rows[i], 'morph-row-active');
-            removeClass(rows[i], 'morph-row-featured');
+    function purgeLegacy() {
+        var ids = [
+            'morph-ui-style', 'morph-ui-hero', 'morph-ui-splash', 'morph-ui-fx',
+            'morph4-style', 'morph4-fx'
+        ];
+        var i;
+        for (i = 0; i < ids.length; i++) removeNode(document.getElementById(ids[i]));
+        if (document.body) {
+            removeClassesByPrefix(document.body, 'morph-');
+            removeClassesByPrefix(document.body, 'm4-');
         }
-        state.activeRow = null;
     }
 
-    function removeThemeArtifacts() {
-        removeNode(document.getElementById(THEME_ARTIFACT_ID));
-    }
-
-    function clean() {
-        try {
-            if (state.observer) {
-                state.observer.disconnect();
-                state.observer = null;
-            }
-            if (state.timer) {
-                clearTimeout(state.timer);
-                state.timer = null;
-            }
-            if (state.splashTimer) {
-                clearTimeout(state.splashTimer);
-                state.splashTimer = null;
-            }
-            removeNode(document.getElementById(STYLE_ID));
-            removeNode(document.getElementById(HERO_ID));
-            removeNode(document.getElementById(SPLASH_ID));
-            removeThemeArtifacts();
-            clearRowClasses();
-            clearMorphClasses();
-            state.hero = null;
-            state.lastCard = null;
-            state.started = false;
-        } catch (e) {}
-    }
-
-    function disableRecovery(reason) {
-        clean();
-        lsSet(KEY_RECOVERY, '1');
-        lsSet(KEY_BOOT, 'safe-mode');
-        log('safe mode: ' + reason);
-    }
-
-    window.MorphUI = {
-        disable: function () {
-            disableRecovery('manual');
-            try {
-                if (window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI: Safe Mode');
-            } catch (e) {}
-        },
-        enable: function () {
-            lsRemove(KEY_RECOVERY);
-            lsRemove(KEY_BOOT);
-            startInSafeMode = false;
-            try { set(KEY_ENABLED, true); } catch (e) {}
-            log('safe mode cleared');
-        },
-        version: VERSION
-    };
-
-    var previousBoot = lsGet(KEY_BOOT) || '';
-    var startInSafeMode = false;
-
-    if (previousBoot.indexOf('booting:') === 0) {
-        startInSafeMode = true;
-        lsSet(KEY_RECOVERY, '1');
-        lsSet(KEY_BOOT, 'safe-mode');
-        log('previous startup incomplete; entering safe mode');
-    }
-
-    if (lsGet(KEY_RECOVERY) === '1') {
-        startInSafeMode = true;
-        log('safe mode requested');
-    }
-
-    try {
-        if (window.localStorage && localStorage.getItem(KEY_MIGRATION) !== '1') {
-            localStorage.removeItem(KEY_RECOVERY);
-            localStorage.removeItem(KEY_BOOT);
-            localStorage.setItem(KEY_MIGRATION, '1');
-            startInSafeMode = false;
+    function ready(callback) {
+        if (window.Lampa && Lampa.Storage) {
+            callback();
+            return;
         }
-    } catch (e) {}
+        var attempts = 0;
+        var timer = setInterval(function () {
+            attempts++;
+            if (window.Lampa && Lampa.Storage) {
+                clearInterval(timer);
+                callback();
+            } else if (attempts > 120) {
+                clearInterval(timer);
+                log('Lampa API timeout');
+            }
+        }, 200);
+    }
 
     function css() {
         return [
-            'body.morph-ui{',
-            '--m-bg:#0b0d11;',
-            '--m-surface:#14171d;',
-            '--m-surface2:#1d2129;',
-            '--m-text:#ffffff;',
-            '--m-muted:rgba(255,255,255,.66);',
-            '--m-line:rgba(255,255,255,.10);',
-            '--m-accent:#e50914;',
-            '--m-accent-soft:rgba(229,9,20,.22);',
-            '--m-radius:.62em;',
-            '--m-focus:1.065;',
-            '--m-ui-font:1em;',
-            '--m-card-font:1em;',
-            '--m-text-font:1em;',
-            '--m-menu-font:1em;',
-            '--m-hero-font:3em;',
-            '--m-speed:.18s;',
-            '--m-ease:ease;',
-            '--m-hero-h:63vh;',
-            '--m-content-top:65vh;',
-            'background:var(--m-bg)!important;',
-            'color:var(--m-text)!important;',
+            'body.m4-ui{',
+            '--m4-bg:#0e1116;',
+            '--m4-panel-rgb:25,29,36;',
+            '--m4-alpha:.92;',
+            '--m4-text:#f5f7fb;',
+            '--m4-muted:#aab2c0;',
+            '--m4-accent-rgb:93,202,255;',
+            '--m4-accent:#5dcaff;',
+            '--m4-radius:.72em;',
+            '--m4-border-w:1px;',
+            '--m4-border:rgba(255,255,255,.12);',
+            '--m4-glow-alpha:0;',
+            '--m4-glow-size:0em;',
+            '--m4-menu-alpha:.94;',
+            '--m4-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;',
+            'background:var(--m4-bg)!important;',
+            'color:var(--m4-text)!important;',
+            'font-family:var(--m4-font)!important;',
             '}',
 
-            'body.morph-ui,body.morph-ui #app,body.morph-ui .app{background:var(--m-bg)!important;color:var(--m-text)!important;}',
+            'body.m4-ui #app,body.m4-ui .app{',
+            'background:transparent!important;',
+            'color:var(--m4-text)!important;',
+            'font-family:var(--m4-font)!important;',
+            '}',
 
-            '/* SCALE ENGINE */',
-            'body.morph-ui.morph-scale-85{--m-ui-font:.85em;}',
-            'body.morph-ui.morph-scale-95{--m-ui-font:.95em;}',
-            'body.morph-ui.morph-scale-100{--m-ui-font:1em;}',
-            'body.morph-ui.morph-scale-110{--m-ui-font:1.10em;}',
-            'body.morph-ui.morph-scale-120{--m-ui-font:1.20em;}',
-            'body.morph-ui.morph-cardscale-90{--m-card-font:.90em;}',
-            'body.morph-ui.morph-cardscale-100{--m-card-font:1em;}',
-            'body.morph-ui.morph-cardscale-110{--m-card-font:1.10em;}',
-            'body.morph-ui.morph-cardscale-120{--m-card-font:1.20em;}',
-            'body.morph-ui.morph-textscale-90{--m-text-font:.90em;}',
-            'body.morph-ui.morph-textscale-100{--m-text-font:1em;}',
-            'body.morph-ui.morph-textscale-110{--m-text-font:1.10em;}',
-            'body.morph-ui.morph-textscale-120{--m-text-font:1.20em;}',
-            'body.morph-ui.morph-menuscale-90{--m-menu-font:.90em;}',
-            'body.morph-ui.morph-menuscale-100{--m-menu-font:1em;}',
-            'body.morph-ui.morph-menuscale-110{--m-menu-font:1.10em;}',
-            'body.morph-ui .menu{font-size:var(--m-menu-font);}',
-            'body.morph-ui .card{font-size:var(--m-card-font);}',
-            'body.morph-ui .card__title,body.morph-ui .items-line__title,body.morph-ui .settings-param{font-size:var(--m-text-font);}',
-            'body.morph-ui .head,body.morph-ui .activity{font-size:var(--m-ui-font);}',
+            'body.m4-ui *{font-family:var(--m4-font)!important;}',
+            'body.m4-ui .activity,body.m4-ui .activity__body{background:transparent!important;}',
+            'body.m4-ui .head{background:rgba(var(--m4-panel-rgb),var(--m4-alpha))!important;border-bottom:1px solid rgba(255,255,255,.06);}',
+            'body.m4-ui .items-line__title{color:var(--m4-text)!important;font-weight:700!important;}',
+            'body.m4-ui .card__title{color:var(--m4-text)!important;}',
+            'body.m4-ui .full-start__body,body.m4-ui .full-start-new__body{color:var(--m4-text)!important;}',
+            'body.m4-ui .simple-button,body.m4-ui .full-start__button,body.m4-ui .full-start-new__button{border-radius:.48em!important;border:1px solid rgba(255,255,255,.10)!important;background:rgba(var(--m4-panel-rgb),.82)!important;color:var(--m4-text)!important;}',
+            'body.m4-ui .simple-button.focus,body.m4-ui .full-start__button.focus,body.m4-ui .full-start-new__button.focus{background:rgba(var(--m4-accent-rgb),.18)!important;border-color:var(--m4-accent)!important;box-shadow:0 0 .9em rgba(var(--m4-accent-rgb),.22)!important;}',
+            'body.m4-ui input,body.m4-ui .search__input,body.m4-ui .simple-input{background:rgba(var(--m4-panel-rgb),.88)!important;color:var(--m4-text)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:.45em!important;}',
 
-            '/* ACCENT */',
-            'body.morph-ui.morph-accent-red{--m-accent:#e50914;--m-accent-soft:rgba(229,9,20,.22);}',
-            'body.morph-ui.morph-accent-ice{--m-accent:#82cfff;--m-accent-soft:rgba(130,207,255,.21);}',
-            'body.morph-ui.morph-accent-violet{--m-accent:#9b87ff;--m-accent-soft:rgba(155,135,255,.22);}',
-            'body.morph-ui.morph-accent-cyan{--m-accent:#45e1dc;--m-accent-soft:rgba(69,225,220,.20);}',
-            'body.morph-ui.morph-accent-amber{--m-accent:#ffbf55;--m-accent-soft:rgba(255,191,85,.20);}',
-            'body.morph-ui.morph-accent-rose{--m-accent:#ff6f9c;--m-accent-soft:rgba(255,111,156,.21);}',
+            '/* COLOR SCHEMES */',
+            'body.m4-scheme-graphite{--m4-bg:#0e1116;--m4-panel-rgb:25,29,36;--m4-text:#f5f7fb;--m4-muted:#aab2c0;}',
+            'body.m4-scheme-midnight{--m4-bg:#07101d;--m4-panel-rgb:13,25,41;--m4-text:#f1f7ff;--m4-muted:#9eafc5;}',
+            'body.m4-scheme-oled{--m4-bg:#000000;--m4-panel-rgb:8,8,10;--m4-text:#ffffff;--m4-muted:#a7a7ad;}',
+            'body.m4-scheme-warm{--m4-bg:#16120f;--m4-panel-rgb:37,30,25;--m4-text:#fff7ef;--m4-muted:#c1aea0;}',
+            'body.m4-scheme-glass{--m4-bg:#10131a;--m4-panel-rgb:28,34,45;--m4-text:#f7fbff;--m4-muted:#aebacc;}',
 
-            '/* ANIMATION ENGINE */',
-            'body.morph-ui.morph-anim-soft{--m-speed:.24s;--m-ease:ease;}',
-            'body.morph-ui.morph-anim-snappy{--m-speed:.11s;--m-ease:ease-out;}',
-            'body.morph-ui.morph-anim-cinema{--m-speed:.32s;--m-ease:cubic-bezier(.2,.72,.18,1);}',
-            'body.morph-ui.morph-anim-minimal{--m-speed:.08s;--m-ease:linear;}',
-            'body.morph-ui.morph-anim-off{--m-speed:.001ms;--m-ease:linear;}',
-            'body.morph-ui .card,body.morph-ui .card__view,body.morph-ui .menu__item,body.morph-ui .settings-param,body.morph-ui .head__action{transition-duration:var(--m-speed)!important;transition-timing-function:var(--m-ease)!important;}',
-            'body.morph-ui.morph-anim-off *,body.morph-ui.morph-anim-off *:before,body.morph-ui.morph-anim-off *:after{transition-duration:.001ms!important;animation-duration:.001ms!important;}',
+            '/* PANEL TRANSPARENCY */',
+            'body.m4-alpha-100{--m4-alpha:1;}',
+            'body.m4-alpha-90{--m4-alpha:.90;}',
+            'body.m4-alpha-80{--m4-alpha:.80;}',
+            'body.m4-alpha-70{--m4-alpha:.70;}',
+            'body.m4-alpha-60{--m4-alpha:.60;}',
 
-            '/* MENU ANIMATIONS */',
-            'body.morph-ui.morph-menuanim-slide .menu__item.focus{transform:translateX(.22em);}',
-            'body.morph-ui.morph-menuanim-fade .menu__item{opacity:.64;}body.morph-ui.morph-menuanim-fade .menu__item.focus{opacity:1;}',
-            'body.morph-ui.morph-menuanim-zoom .menu__item.focus{transform:scale(1.045);}',
-            'body.morph-ui.morph-menuanim-lift .menu__item.focus{transform:translateY(-.10em);}',
-            'body.morph-ui.morph-menuanim-rail .menu__text{opacity:.32;}body.morph-ui.morph-menuanim-rail .menu__item.focus .menu__text{opacity:1;}',
+            '/* ACCENTS */',
+            'body.m4-accent-cyan{--m4-accent:#5dcaff;--m4-accent-rgb:93,202,255;}',
+            'body.m4-accent-violet{--m4-accent:#aa8cff;--m4-accent-rgb:170,140,255;}',
+            'body.m4-accent-red{--m4-accent:#ff5d67;--m4-accent-rgb:255,93,103;}',
+            'body.m4-accent-green{--m4-accent:#62e6a6;--m4-accent-rgb:98,230,166;}',
+            'body.m4-accent-amber{--m4-accent:#ffc66d;--m4-accent-rgb:255,198,109;}',
+            'body.m4-accent-pink{--m4-accent:#ff8fd4;--m4-accent-rgb:255,143,212;}',
+            'body.m4-accent-white{--m4-accent:#ffffff;--m4-accent-rgb:255,255,255;}',
 
-            '/* COMMON FRAME */',
-            'body.morph-ui .head{background:linear-gradient(180deg,rgba(5,7,10,.92),rgba(5,7,10,.22) 72%,rgba(5,7,10,0))!important;color:var(--m-text)!important;}',
-            'body.morph-ui .head__action.focus,body.morph-ui .head__action.selector.focus{color:#fff!important;transform:scale(1.06);}',
-            'body.morph-ui.morph-browse .menu{background:rgba(12,14,18,.94)!important;border:1px solid var(--m-line)!important;box-shadow:0 1.1em 3em rgba(0,0,0,.30);overflow:hidden;}',
-            'body.morph-ui.morph-browse .menu__item{border-radius:.42em!important;margin:.06em .30em;}',
-            'body.morph-ui.morph-browse .menu__item.focus,body.morph-ui.morph-browse .menu__item.selector.focus{background:rgba(255,255,255,.10)!important;box-shadow:inset .22em 0 0 var(--m-accent);color:#fff!important;}',
+            '/* FONT STACKS */',
+            'body.m4-font-system{--m4-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;}',
+            'body.m4-font-noto{--m4-font:"Noto Sans","Noto Sans CJK SC","Noto Sans Arabic","Segoe UI",Arial,sans-serif;}',
+            'body.m4-font-arial{--m4-font:Arial,"Arial Unicode MS","Segoe UI",sans-serif;}',
+            'body.m4-font-tahoma{--m4-font:Tahoma,"Segoe UI",Arial,sans-serif;}',
+            'body.m4-font-verdana{--m4-font:Verdana,"Segoe UI",Arial,sans-serif;}',
+            'body.m4-font-trebuchet{--m4-font:"Trebuchet MS","Segoe UI",Arial,sans-serif;}',
+            'body.m4-font-serif{--m4-font:Georgia,"Times New Roman",serif;}',
 
-            '/* HERO CORE */',
-            '#morph-ui-hero{position:fixed;z-index:0;left:0;top:0;width:100%;height:var(--m-hero-h);overflow:hidden;pointer-events:none;opacity:0;background:var(--m-bg);transition:opacity var(--m-speed) var(--m-ease);}',
-            'body.morph-ui.morph-browse.morph-hero-active #morph-ui-hero{opacity:1;}',
-            'body.morph-ui.morph-browse.morph-hero-active #app,body.morph-ui.morph-browse.morph-hero-active .app{background:transparent!important;}',
-            '#morph-ui-hero .morph-global-backdrop{position:fixed;left:-4%;top:-4%;width:108%;height:108%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;pointer-events:none;}',
-            '#morph-ui-hero .morph-hero-image{position:absolute;left:-1%;top:-1%;width:102%;height:102%;background-position:center 22%;background-size:cover;background-repeat:no-repeat;}',
-            '#morph-ui-hero .morph-hero-shade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(6,8,11,.96),rgba(6,8,11,.62) 38%,rgba(6,8,11,.08) 78%),linear-gradient(0deg,var(--m-bg) 0%,rgba(8,10,14,.86) 12%,rgba(8,10,14,0) 67%);}',
-            '#morph-ui-hero .morph-hero-info{position:absolute;left:6.5em;bottom:8.2vh;width:48%;color:#fff;text-shadow:0 .12em .6em rgba(0,0,0,.58);}',
-            '#morph-ui-hero .morph-hero-label{font-size:.75em;font-weight:800;letter-spacing:.16em;color:var(--m-accent);margin-bottom:.62em;}',
-            '#morph-ui-hero .morph-hero-title{font-size:var(--m-hero-font);font-weight:800;line-height:1.0;letter-spacing:-.027em;max-height:2.05em;overflow:hidden;}',
-            '#morph-ui-hero .morph-hero-details{margin-top:.68em;color:rgba(255,255,255,.74);font-weight:600;}',
-            '#morph-ui-hero .morph-hero-meta{margin-top:.85em;color:rgba(255,255,255,.74);font-weight:600;}',
-            'body.morph-ui.morph-browse.morph-hero-active .activity__body{padding-top:var(--m-content-top);}',
-            'body.morph-ui.morph-heroscale-compact{--m-hero-font:2.45em;--m-hero-h:49vh;--m-content-top:50vh;}',
-            'body.morph-ui.morph-heroscale-normal{--m-hero-font:3em;--m-hero-h:63vh;--m-content-top:65vh;}',
-            'body.morph-ui.morph-heroscale-large{--m-hero-font:3.45em;--m-hero-h:72vh;--m-content-top:74vh;}',
-            'body.morph-ui.morph-hero-off #morph-ui-hero{display:none!important;}body.morph-ui.morph-hero-off .activity__body{padding-top:0!important;}',
+            '/* GLOBAL PANELS */',
+            'body.m4-ui .settings__content,',
+            'body.m4-ui .selectbox__content,',
+            'body.m4-ui .modal__content,',
+            'body.m4-ui .modal__body,',
+            'body.m4-ui .keyboard,',
+            'body.m4-ui .noty,',
+            'body.m4-ui .noty__body{',
+            'background:rgba(var(--m4-panel-rgb),var(--m4-alpha))!important;',
+            'color:var(--m4-text)!important;',
+            '}',
 
-            '/* ROWS */',
-            'body.morph-ui .items-line{position:relative;transition:opacity var(--m-speed) var(--m-ease),transform var(--m-speed) var(--m-ease),background var(--m-speed) var(--m-ease);}',
-            'body.morph-ui .items-line__title{font-weight:700!important;letter-spacing:-.012em;color:rgba(255,255,255,.90)!important;}',
-            'body.morph-ui.morph-spacing-tight .items-line{margin-bottom:.05em!important;}',
-            'body.morph-ui.morph-spacing-normal .items-line{margin-bottom:.58em!important;}',
-            'body.morph-ui.morph-spacing-air .items-line{margin-bottom:1.25em!important;}',
-            'body.morph-ui.morph-rows-classic .items-line{opacity:1;}',
-            'body.morph-ui.morph-rows-cinema .items-line{opacity:.68;}body.morph-ui.morph-rows-cinema .items-line.morph-row-active{opacity:1;}',
-            'body.morph-ui.morph-rows-gallery .items-line{padding:.70em .75em .82em .75em;border-radius:.72em;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.035);}body.morph-ui.morph-rows-gallery .items-line.morph-row-active{background:rgba(255,255,255,.055);border-color:var(--m-line);}',
-            'body.morph-ui.morph-rows-spotlight .items-line{opacity:.50;transform:scale(.992);transform-origin:left center;}body.morph-ui.morph-rows-spotlight .items-line.morph-row-active{opacity:1;transform:scale(1);}',
-            'body.morph-ui .items-line.morph-row-active .items-line__title{color:#fff!important;}body.morph-ui .items-line.morph-row-active .items-line__title:before{content:"";display:inline-block;width:.22em;height:.88em;margin-right:.46em;border-radius:.18em;background:var(--m-accent);vertical-align:-.07em;}',
+            'body.m4-ui.settings--open .settings__content{',
+            'height:100%!important;min-height:100%!important;max-height:100%!important;',
+            '}',
+
+            'body.m4-ui .settings-param,body.m4-ui .selectbox-item,body.m4-ui .selectbox__item{',
+            'border-radius:.42em!important;',
+            'transition:background .14s ease,box-shadow .14s ease,transform .14s ease!important;',
+            '}',
+
+            'body.m4-ui .settings-param.focus,body.m4-ui .settings-param.selector.focus,',
+            'body.m4-ui .selectbox-item.focus,body.m4-ui .selectbox__item.focus{',
+            'background:rgba(var(--m4-accent-rgb),.12)!important;',
+            'box-shadow:inset .18em 0 0 var(--m4-accent)!important;',
+            '}',
 
             '/* CARDS */',
-            'body.morph-ui .card{transition:transform var(--m-speed) var(--m-ease),opacity var(--m-speed) var(--m-ease)!important;}',
-            'body.morph-ui .card__view{position:relative;overflow:hidden!important;border-radius:var(--m-radius)!important;-webkit-border-radius:var(--m-radius)!important;background:var(--m-surface2)!important;border:1px solid var(--m-line);box-shadow:0 .42em 1.3em rgba(0,0,0,.24);}',
-            'body.morph-ui .card__img,body.morph-ui .card__poster,body.morph-ui .card__preview,body.morph-ui .card__img img,body.morph-ui .card__view img,body.morph-ui .card__poster img,body.morph-ui .card__preview img,body.morph-ui .card__view>div,body.morph-ui .card__img>div,body.morph-ui .card__poster>div{border-radius:var(--m-radius)!important;-webkit-border-radius:var(--m-radius)!important;}',
-            'body.morph-ui.morph-radius-square{--m-radius:0;}body.morph-ui.morph-radius-soft{--m-radius:.54em;}body.morph-ui.morph-radius-round{--m-radius:1.08em;}',
-            'body.morph-ui.morph-focussize-calm{--m-focus:1.035;}body.morph-ui.morph-focussize-normal{--m-focus:1.065;}body.morph-ui.morph-focussize-bold{--m-focus:1.095;}',
-            'body.morph-ui .card.focus .card__view,body.morph-ui .card.selector.focus .card__view,body.morph-ui .selector.focus.card .card__view{transform:scale(var(--m-focus));border-color:rgba(255,255,255,.30);box-shadow:0 0 0 .08em var(--m-accent),0 1.05em 3em rgba(0,0,0,.54);}',
-            'body.morph-ui.morph-focus-lift .card.focus{transform:translateY(-.24em);}body.morph-ui.morph-focus-halo .card.focus .card__view{box-shadow:0 0 0 .08em var(--m-accent),0 0 1.8em var(--m-accent-soft),0 1em 3em rgba(0,0,0,.48);}',
-            'body.morph-ui .card__title{font-weight:600!important;color:rgba(255,255,255,.82)!important;margin-top:.45em!important;}body.morph-ui .card.focus .card__title{color:#fff!important;}',
-            'body.morph-ui.morph-hide-captions .card:not(.focus) .card__title{opacity:0!important;}',
-            'body.morph-ui .card__vote,body.morph-ui .card__age,body.morph-ui .card__type,body.morph-ui .card__quality{background:rgba(4,5,7,.76)!important;border:1px solid var(--m-line)!important;border-radius:.22em!important;}',
-            'body.morph-ui.morph-badges-compact .card__vote,body.morph-ui.morph-badges-compact .card__age,body.morph-ui.morph-badges-compact .card__type,body.morph-ui.morph-badges-compact .card__quality{font-size:.78em!important;padding:.16em .34em!important;}',
-            'body.morph-ui.morph-badges-minimal .card__age,body.morph-ui.morph-badges-minimal .card__type,body.morph-ui.morph-badges-minimal .card__quality{display:none!important;}',
-            'body.morph-ui.morph-badges-hidden .card__vote,body.morph-ui.morph-badges-hidden .card__age,body.morph-ui.morph-badges-hidden .card__type,body.morph-ui.morph-badges-hidden .card__quality{display:none!important;}',
-            'body.morph-ui .card__progress,body.morph-ui .card__progress-bar{height:.20em!important;background:rgba(255,255,255,.20)!important;border-radius:.20em!important;overflow:hidden;}body.morph-ui .card__progress div,body.morph-ui .card__progress-bar div{background:var(--m-accent)!important;}',
+            'body.m4-ui .card__view{',
+            'position:relative;',
+            'overflow:hidden!important;',
+            'border-radius:var(--m4-radius)!important;',
+            '-webkit-border-radius:var(--m4-radius)!important;',
+            'border:var(--m4-border-w) solid var(--m4-border)!important;',
+            'box-shadow:0 0 var(--m4-glow-size) rgba(var(--m4-accent-rgb),var(--m4-glow-alpha));',
+            'transition:transform .17s ease,border-color .17s ease,box-shadow .17s ease!important;',
+            '}',
 
-            '/* IMAGE GRADE */',
-            'body.morph-ui.morph-grade-neutral #morph-ui-hero .morph-hero-image,body.morph-ui.morph-grade-neutral .card__img,body.morph-ui.morph-grade-neutral .card img{filter:none;}',
-            'body.morph-ui.morph-grade-cinema #morph-ui-hero .morph-hero-image{filter:saturate(.84) contrast(1.07) brightness(.86);}body.morph-ui.morph-grade-cinema .card__img,body.morph-ui.morph-grade-cinema .card img{filter:saturate(.90) contrast(1.03);}',
-            'body.morph-ui.morph-grade-vivid #morph-ui-hero .morph-hero-image{filter:saturate(1.16) contrast(1.05);}body.morph-ui.morph-grade-vivid .card__img,body.morph-ui.morph-grade-vivid .card img{filter:saturate(1.10);}',
-            'body.morph-ui.morph-grade-soft #morph-ui-hero .morph-hero-image{filter:saturate(.76) brightness(.92);}body.morph-ui.morph-grade-soft .card__img,body.morph-ui.morph-grade-soft .card img{filter:saturate(.84) brightness(.97);}',
+            'body.m4-ui .card__img,body.m4-ui .card__poster,body.m4-ui .card__preview,',
+            'body.m4-ui .card__img img,body.m4-ui .card__view img,body.m4-ui .card__poster img,body.m4-ui .card__preview img,',
+            'body.m4-ui .card__view>div,body.m4-ui .card__img>div{',
+            'border-radius:var(--m4-radius)!important;',
+            '-webkit-border-radius:var(--m4-radius)!important;',
+            '}',
 
-            '/* FULL UI COVERAGE */',
-            'body.morph-ui .full-start__background,body.morph-ui .full-start-new__background{filter:saturate(.88) contrast(1.05) brightness(.82);}',
-            'body.morph-ui .full-start__background:after,body.morph-ui .full-start-new__background:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,10,.96),rgba(5,7,10,.62) 38%,rgba(5,7,10,.08) 78%),linear-gradient(0deg,var(--m-bg) 0%,rgba(8,10,14,.48) 34%,rgba(8,10,14,0) 66%);}',
-            'body.morph-ui .full-start__button,body.morph-ui .full-start-new__button,body.morph-ui .simple-button{border-radius:.34em!important;border:1px solid var(--m-line)!important;background:rgba(255,255,255,.10)!important;color:#fff!important;font-weight:700!important;}',
-            'body.morph-ui .full-start__button.focus,body.morph-ui .full-start-new__button.focus,body.morph-ui .simple-button.focus,body.morph-ui .selector.focus.simple-button{background:#fff!important;color:#060606!important;transform:scale(1.025);}',
-            'body.morph-ui.settings--open .settings{background:var(--m-bg)!important;}',
-            'body.morph-ui.settings--open .settings__content{height:100%!important;min-height:100%!important;max-height:100%!important;background:var(--m-surface)!important;color:var(--m-text)!important;}',
-            'body.morph-ui.settings--open .settings__body{min-height:0!important;height:auto!important;overflow:hidden!important;}body.morph-ui.settings--open .settings__body>.scroll{height:100%!important;max-height:100%!important;}',
-            'body.morph-ui .settings-param{border-radius:.34em!important;border-bottom:1px solid rgba(255,255,255,.045);transition:background var(--m-speed) var(--m-ease),box-shadow var(--m-speed) var(--m-ease),transform var(--m-speed) var(--m-ease)!important;}',
-            'body.morph-ui .settings-param.focus,body.morph-ui .settings-param.selector.focus{background:rgba(255,255,255,.08)!important;box-shadow:inset .22em 0 0 var(--m-accent);transform:translateX(.08em);}',
-            'body.morph-ui .settings-param__descr{color:var(--m-muted)!important;}body.morph-ui .settings-param.focus .settings-param__descr{color:rgba(255,255,255,.88)!important;}',
-            'body.morph-ui .selectbox__content,body.morph-ui .modal__content,body.morph-ui .modal__body{background:var(--m-surface)!important;color:var(--m-text)!important;border:1px solid var(--m-line)!important;border-radius:.52em!important;}',
-            'body.morph-ui .selectbox-item,body.morph-ui .selectbox__item{border-radius:.28em!important;}body.morph-ui .selectbox-item.focus,body.morph-ui .selectbox__item.focus,body.morph-ui .selectbox-item.selector.focus,body.morph-ui .selectbox__item.selector.focus{background:rgba(255,255,255,.09)!important;box-shadow:inset .20em 0 0 var(--m-accent);}',
-            'body.morph-ui input,body.morph-ui .search__input,body.morph-ui .simple-input{background:var(--m-surface2)!important;color:#fff!important;border:1px solid var(--m-line)!important;border-radius:.34em!important;}body.morph-ui input:focus,body.morph-ui .search__input.focus,body.morph-ui .simple-input.focus{border-color:var(--m-accent)!important;}',
-            'body.morph-ui .keyboard{background:var(--m-bg)!important;}body.morph-ui .keyboard__key,body.morph-ui .keyboard-key{background:var(--m-surface2)!important;border-radius:.30em!important;}body.morph-ui .keyboard__key.focus,body.morph-ui .keyboard-key.focus{background:#fff!important;color:#000!important;}',
-            'body.morph-ui .noty,body.morph-ui .noty__body{background:var(--m-surface2)!important;color:#fff!important;border:1px solid var(--m-line)!important;border-radius:.38em!important;}',
-            'body.morph-ui .player-panel,body.morph-ui .player-info{background:linear-gradient(0deg,rgba(0,0,0,.95),rgba(0,0,0,.64) 64%,rgba(0,0,0,0))!important;color:#fff!important;}',
-            'body.morph-ui .extensions__item,body.morph-ui .extensions__card,body.morph-ui .extension{background:var(--m-surface2)!important;border-color:var(--m-line)!important;border-radius:.56em!important;}',
+            'body.m4-ui .card.focus .card__view,body.m4-ui .card.selector.focus .card__view{',
+            'transform:scale(1.055);',
+            'box-shadow:0 0 1.35em rgba(var(--m4-accent-rgb),.36),0 .8em 2.2em rgba(0,0,0,.38);',
+            '}',
 
-            '/* OVERLAY PROTECTION */',
-            'body.morph-ui.settings--open #morph-ui-hero,body.morph-ui.selectbox--open #morph-ui-hero,body.morph-ui.modal--open #morph-ui-hero,body.morph-ui.keyboard-input--visible #morph-ui-hero{opacity:0!important;visibility:hidden!important;}',
-            'body.morph-ui.settings--open .activity__body,body.morph-ui.selectbox--open .activity__body,body.morph-ui.modal--open .activity__body,body.morph-ui.keyboard-input--visible .activity__body{padding-top:0!important;}',
+            '/* RADIUS */',
+            'body.m4-radius-0{--m4-radius:0;}',
+            'body.m4-radius-4{--m4-radius:.24em;}',
+            'body.m4-radius-8{--m4-radius:.48em;}',
+            'body.m4-radius-12{--m4-radius:.72em;}',
+            'body.m4-radius-18{--m4-radius:1.08em;}',
+            'body.m4-radius-26{--m4-radius:1.55em;}',
 
-            '/* ===================================================== */',
-            '/* GLOBAL THEME: NETFLIX                                 */',
-            '/* ===================================================== */',
-            'body.morph-ui.morph-theme-netflix{--m-bg:#141414;--m-surface:#111;--m-surface2:#242424;--m-line:rgba(255,255,255,.09);--m-accent:#e50914;--m-accent-soft:rgba(229,9,20,.22);}',
-            'body.morph-ui.morph-theme-netflix .head{background:linear-gradient(180deg,rgba(0,0,0,.98),rgba(0,0,0,.54) 62%,rgba(0,0,0,0))!important;}',
-            'body.morph-ui.morph-theme-netflix .head__logo{color:#e50914!important;}',
-            'body.morph-ui.morph-theme-netflix.morph-browse .menu{background:linear-gradient(90deg,rgba(0,0,0,.98),rgba(0,0,0,.82) 72%,rgba(0,0,0,0))!important;border-color:transparent!important;box-shadow:none!important;border-radius:0!important;margin:0!important;}',
-            'body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-image{filter:saturate(.84) contrast(1.08) brightness(.80);}',
-            'body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-shade{background:linear-gradient(90deg,rgba(0,0,0,.98),rgba(0,0,0,.75) 31%,rgba(0,0,0,.19) 66%,rgba(0,0,0,.03)),linear-gradient(0deg,#141414 0%,rgba(20,20,20,.97) 9%,rgba(20,20,20,.16) 50%,rgba(20,20,20,0) 73%);}',
-            'body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-info{left:4.6em;width:43%;bottom:10vh;}body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-title{font-weight:900;}body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-label{color:#e50914;}',
-            'body.morph-ui.morph-theme-netflix #morph-ui-hero .morph-hero-meta{display:inline-block;padding:.54em .92em;background:#fff;color:#000;border-radius:.16em;text-shadow:none;font-weight:800;}',
-            'body.morph-ui.morph-theme-netflix .card__progress div,body.morph-ui.morph-theme-netflix .card__progress-bar div{background:#e50914!important;}',
-            'body.morph-ui.morph-theme-netflix .settings-param.focus,body.morph-ui.morph-theme-netflix .selectbox__item.focus{box-shadow:inset .22em 0 0 #e50914!important;}',
+            '/* BORDER WIDTH */',
+            'body.m4-borderw-0{--m4-border-w:0px;}',
+            'body.m4-borderw-1{--m4-border-w:1px;}',
+            'body.m4-borderw-2{--m4-border-w:2px;}',
+            'body.m4-borderw-3{--m4-border-w:3px;}',
+            'body.m4-borderw-4{--m4-border-w:4px;}',
 
-            '/* ===================================================== */',
-            '/* GLOBAL THEME: GLASS                                   */',
-            '/* ===================================================== */',
-            'body.morph-ui.morph-theme-glass{--m-bg:#080b12;--m-surface:rgba(18,23,34,.90);--m-surface2:rgba(31,37,50,.88);--m-line:rgba(255,255,255,.15);}',
-            'body.morph-ui.morph-theme-glass,body.morph-ui.morph-theme-glass #app,body.morph-ui.morph-theme-glass .app{background:#080b12!important;}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-global-backdrop{opacity:.30;filter:blur(22px) saturate(1.12);transform:scale(1.10);}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero{left:2.2%;top:5.1em;width:95.6%;height:51vh;border:1px solid rgba(255,255,255,.18);border-radius:1.15em;box-shadow:0 1.4em 4.3em rgba(0,0,0,.38);background:rgba(15,19,29,.75);}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-hero-image{left:0;top:0;width:100%;height:100%;border-radius:1.15em;filter:saturate(.98) brightness(.82);}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-hero-shade{border-radius:1.15em;background:linear-gradient(90deg,rgba(9,12,19,.92),rgba(9,12,19,.60) 42%,rgba(9,12,19,.10) 80%),linear-gradient(0deg,rgba(8,11,18,.86),rgba(8,11,18,0) 58%);}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-hero-info{left:3.1em;bottom:3.1em;width:46%;}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-hero-title{font-weight:700;}',
-            'body.morph-ui.morph-theme-glass #morph-ui-hero .morph-hero-meta{display:inline-block;padding:.46em .78em;border:1px solid rgba(255,255,255,.20);border-radius:.52em;background:rgba(255,255,255,.10);color:#fff;}',
-            'body.morph-ui.morph-theme-glass.morph-heroscale-compact #morph-ui-hero{height:42vh;}body.morph-ui.morph-theme-glass.morph-heroscale-compact.morph-browse.morph-hero-active .activity__body{padding-top:55vh;}',
-            'body.morph-ui.morph-theme-glass.morph-heroscale-normal #morph-ui-hero{height:51vh;}body.morph-ui.morph-theme-glass.morph-heroscale-normal.morph-browse.morph-hero-active .activity__body{padding-top:65vh;}',
-            'body.morph-ui.morph-theme-glass.morph-heroscale-large #morph-ui-hero{height:60vh;}body.morph-ui.morph-theme-glass.morph-heroscale-large.morph-browse.morph-hero-active .activity__body{padding-top:74vh;}',
-            'body.morph-ui.morph-theme-glass .head{background:rgba(10,13,20,.82)!important;border-bottom:1px solid rgba(255,255,255,.09);}',
-            'body.morph-ui.morph-theme-glass.morph-browse .menu{background:rgba(17,21,31,.84)!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:1em!important;margin:.58em 0 .58em .58em!important;box-shadow:0 1em 3em rgba(0,0,0,.28)!important;}',
-            'body.morph-ui.morph-theme-glass .card__view{background:rgba(31,37,50,.88)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 .55em 1.7em rgba(0,0,0,.28);}',
-            'body.morph-ui.morph-theme-glass .settings__content,body.morph-ui.morph-theme-glass .selectbox__content,body.morph-ui.morph-theme-glass .modal__content{background:rgba(14,18,27,.96)!important;}',
-            'body.morph-ui.morph-theme-glass .settings-param.focus{background:rgba(255,255,255,.10)!important;box-shadow:inset .22em 0 0 var(--m-accent),0 0 1.2em var(--m-accent-soft);}',
+            '/* BORDER COLOR */',
+            'body.m4-border-none{--m4-border:transparent;}',
+            'body.m4-border-accent{--m4-border:rgba(var(--m4-accent-rgb),.78);}',
+            'body.m4-border-white{--m4-border:rgba(255,255,255,.72);}',
+            'body.m4-border-soft{--m4-border:rgba(255,255,255,.14);}',
+            'body.m4-border-dark{--m4-border:rgba(0,0,0,.72);}',
 
-            '/* ===================================================== */',
-            '/* GLOBAL THEME: BLACK GLASS                             */',
-            '/* ===================================================== */',
-            'body.morph-ui.morph-theme-blackglass{--m-bg:#050608;--m-surface:#101216;--m-surface2:#191c22;--m-line:rgba(255,255,255,.12);}',
-            'body.morph-ui.morph-theme-blackglass .head{background:linear-gradient(180deg,rgba(5,6,8,.90),rgba(5,6,8,.12))!important;}',
-            'body.morph-ui.morph-theme-blackglass.morph-browse .menu{background:rgba(14,16,20,.92)!important;border-radius:1.05em!important;border-color:rgba(255,255,255,.12)!important;}',
-            'body.morph-ui.morph-theme-blackglass #morph-ui-hero .morph-hero-image{filter:saturate(.74) brightness(.84);}',
-            'body.morph-ui.morph-theme-blackglass .card__view{box-shadow:0 .75em 2.2em rgba(0,0,0,.34);}',
+            '/* CARD GLOW */',
+            'body.m4-glow-off{--m4-glow-alpha:0;--m4-glow-size:0em;}',
+            'body.m4-glow-low{--m4-glow-alpha:.18;--m4-glow-size:.65em;}',
+            'body.m4-glow-medium{--m4-glow-alpha:.32;--m4-glow-size:1.15em;}',
+            'body.m4-glow-high{--m4-glow-alpha:.48;--m4-glow-size:1.85em;}',
+            'body.m4-glow-low .card.focus .card__view,body.m4-glow-low .card.selector.focus .card__view{box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.30),0 .8em 2.2em rgba(0,0,0,.38)!important;}',
+            'body.m4-glow-medium .card.focus .card__view,body.m4-glow-medium .card.selector.focus .card__view{box-shadow:0 0 1.7em rgba(var(--m4-accent-rgb),.46),0 .9em 2.5em rgba(0,0,0,.42)!important;}',
+            'body.m4-glow-high .card.focus .card__view,body.m4-glow-high .card.selector.focus .card__view{box-shadow:0 0 2.5em rgba(var(--m4-accent-rgb),.62),0 1em 2.8em rgba(0,0,0,.46)!important;}',
 
-            '/* ===================================================== */',
-            '/* GLOBAL THEME: PRIME                                   */',
-            '/* ===================================================== */',
-            'body.morph-ui.morph-theme-prime{--m-bg:#07131d;--m-surface:#0c1c28;--m-surface2:#102532;--m-line:rgba(88,177,225,.14);--m-accent:#28a8e0;--m-accent-soft:rgba(40,168,224,.22);}',
-            'body.morph-ui.morph-theme-prime .head{background:linear-gradient(180deg,rgba(3,13,21,.96),rgba(3,13,21,.25))!important;}',
-            'body.morph-ui.morph-theme-prime.morph-browse .menu{background:rgba(8,25,37,.94)!important;border-color:rgba(70,164,215,.16)!important;}',
-            'body.morph-ui.morph-theme-prime #morph-ui-hero .morph-hero-shade{background:linear-gradient(90deg,rgba(5,18,28,.97),rgba(5,18,28,.66) 38%,rgba(5,18,28,.05) 79%),linear-gradient(0deg,#07131d 0%,rgba(7,19,29,.92) 10%,rgba(7,19,29,0) 67%);}',
-            'body.morph-ui.morph-theme-prime .card__view{background:#102532!important;border-color:rgba(70,164,215,.12)!important;}',
+            '/* MENU BASE */',
+            'body.m4-ui .menu{',
+            'background:rgba(var(--m4-panel-rgb),var(--m4-menu-alpha))!important;',
+            'border:1px solid rgba(255,255,255,.08)!important;',
+            'transition:background .16s ease,transform .16s ease,opacity .16s ease!important;',
+            '}',
+            'body.m4-menuopacity-100{--m4-menu-alpha:1;}',
+            'body.m4-menuopacity-90{--m4-menu-alpha:.90;}',
+            'body.m4-menuopacity-80{--m4-menu-alpha:.80;}',
+            'body.m4-menuopacity-70{--m4-menu-alpha:.70;}',
 
-            '/* SPLASH */',
-            '#morph-ui-splash{position:fixed;z-index:9999;left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 36%,rgba(255,174,103,.24),rgba(255,174,103,0) 30%),linear-gradient(145deg,#070a10 0%,#16111a 48%,#2b1720 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:1;transition:opacity .42s ease;}',
-            '#morph-ui-splash.morph-splash-out{opacity:0;}',
-            '#morph-ui-splash .morph-splash-orbit{position:absolute;width:31em;height:31em;border-radius:50%;border:1px solid rgba(255,255,255,.07);box-shadow:0 0 5em rgba(255,134,83,.08);}',
-            '#morph-ui-splash .morph-splash-card{position:relative;text-align:center;transform:translateY(-.6em);}',
-            '#morph-ui-splash .morph-lioness{width:10.5em;height:10.5em;filter:drop-shadow(0 1.2em 1.9em rgba(0,0,0,.38));}',
-            '#morph-ui-splash .morph-splash-name{margin-top:.72em;color:#fff;font-size:1.45em;font-weight:800;letter-spacing:.14em;}',
-            '#morph-ui-splash .morph-splash-sub{margin-top:.42em;color:rgba(255,255,255,.54);font-size:.78em;letter-spacing:.18em;text-transform:uppercase;}',
-            '#morph-ui-splash.morph-splash-zoom .morph-splash-card{animation:morphSplashZoom 1.45s ease both;}',
-            '#morph-ui-splash.morph-splash-fade .morph-splash-card{animation:morphSplashFade 1.45s ease both;}',
-            '#morph-ui-splash.morph-splash-rise .morph-splash-card{animation:morphSplashRise 1.45s ease both;}',
-            '@keyframes morphSplashZoom{0%{opacity:0;transform:scale(.82) translateY(-.6em)}45%{opacity:1;transform:scale(1.04) translateY(-.6em)}100%{opacity:1;transform:scale(1) translateY(-.6em)}}',
-            '@keyframes morphSplashFade{0%{opacity:0}55%{opacity:1}100%{opacity:1}}',
-            '@keyframes morphSplashRise{0%{opacity:0;transform:translateY(1.5em)}60%{opacity:1;transform:translateY(-.8em)}100%{opacity:1;transform:translateY(-.6em)}}',
+            'body.m4-menustyle-classic .menu{border-radius:0!important;box-shadow:none!important;}',
+            'body.m4-menustyle-panel .menu{margin:.55em!important;border-radius:1em!important;box-shadow:0 1em 3em rgba(0,0,0,.28)!important;}',
+            'body.m4-menustyle-glass .menu{margin:.6em!important;border-radius:1.25em!important;background:rgba(var(--m4-panel-rgb),.72)!important;box-shadow:0 1em 3.4em rgba(0,0,0,.26)!important;}',
+            'body.m4-menustyle-minimal .menu{background:rgba(var(--m4-panel-rgb),.40)!important;border-color:transparent!important;box-shadow:none!important;}',
+            'body.m4-menustyle-rail .menu{margin:.8em .2em!important;border-radius:1.3em!important;}',
+            'body.m4-menustyle-rail .menu__text{opacity:.35;}',
+            'body.m4-menustyle-rail .menu__item.focus .menu__text{opacity:1;}',
 
-            '/* LG PERFORMANCE */',
-            'body.morph-ui.morph-low-power #morph-ui-hero .morph-global-backdrop{display:none!important;}',
-            'body.morph-ui.morph-low-power #morph-ui-hero .morph-hero-image,body.morph-ui.morph-low-power .card__img,body.morph-ui.morph-low-power .card img,body.morph-ui.morph-low-power .full-start__background,body.morph-ui.morph-low-power .full-start-new__background{filter:none!important;}',
-            'body.morph-ui.morph-low-power .card__view,body.morph-ui.morph-low-power .menu{box-shadow:none!important;}',
-            'body.morph-ui.morph-low-power *,body.morph-ui.morph-low-power *:before,body.morph-ui.morph-low-power *:after{transition-duration:.05s!important;animation-duration:.05s!important;}',
+            '/* MENU HIGHLIGHT */',
+            'body.m4-ui .menu__item{transition:background .14s ease,box-shadow .14s ease,transform .14s ease!important;}',
+            'body.m4-menuhi-block .menu__item.focus,body.m4-menuhi-block .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.16)!important;border-radius:.55em!important;}',
+            'body.m4-menuhi-line .menu__item.focus,body.m4-menuhi-line .menu__item.selector.focus{background:rgba(255,255,255,.05)!important;box-shadow:inset .20em 0 0 var(--m4-accent)!important;}',
+            'body.m4-menuhi-glow .menu__item.focus,body.m4-menuhi-glow .menu__item.selector.focus{background:rgba(var(--m4-accent-rgb),.11)!important;box-shadow:0 0 1.1em rgba(var(--m4-accent-rgb),.34),inset 0 0 0 1px rgba(var(--m4-accent-rgb),.44)!important;border-radius:.65em!important;}',
+            'body.m4-menuhi-scale .menu__item.focus,body.m4-menuhi-scale .menu__item.selector.focus{background:rgba(255,255,255,.07)!important;transform:scale(1.045) translateX(.10em);border-radius:.55em!important;}',
+            'body.m4-menuhi-outline .menu__item.focus,body.m4-menuhi-outline .menu__item.selector.focus{background:transparent!important;box-shadow:inset 0 0 0 2px var(--m4-accent)!important;border-radius:.55em!important;}',
 
-            '@media (max-height:760px){#morph-ui-hero .morph-hero-title{font-size:2.55em;}#morph-ui-hero .morph-hero-info{left:5.2em;bottom:6.6vh;width:52%;}}'
+            '/* MENU WIDTH */',
+            'body.m4-menuwidth-compact .menu{max-width:10.5em!important;}',
+            'body.m4-menuwidth-normal .menu{max-width:14em!important;}',
+            'body.m4-menuwidth-wide .menu{max-width:18em!important;}',
+
+            '/* FX BACKGROUND */',
+            '#morph4-fx{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:0;background:var(--m4-bg);}',
+            'body.m4-ui #app,body.m4-ui .app{position:relative;z-index:1;}',
+            '#morph4-fx .m4-orb{position:absolute;border-radius:50%;background:rgba(var(--m4-accent-rgb),.18);filter:blur(10px);-webkit-filter:blur(10px);}',
+            '#morph4-fx .m4-dot{position:absolute;width:.36em;height:.36em;border-radius:50%;background:rgba(var(--m4-accent-rgb),.42);box-shadow:0 0 1em rgba(var(--m4-accent-rgb),.45);}',
+            '#morph4-fx .m4-wave{position:absolute;border:1px solid rgba(var(--m4-accent-rgb),.18);border-radius:50%;}',
+            '#morph4-fx .m4-aurora{position:absolute;border-radius:50%;filter:blur(52px);-webkit-filter:blur(52px);background:rgba(var(--m4-accent-rgb),.16);}',
+
+            'body.m4-fx-bokeh #morph4-fx .m4-orb{animation:m4Bokeh 10s ease-in-out infinite alternate;}',
+            'body.m4-fx-particles #morph4-fx .m4-dot{animation:m4Float 8s linear infinite;}',
+            'body.m4-fx-waves #morph4-fx .m4-wave{animation:m4Wave 8s ease-out infinite;}',
+            'body.m4-fx-aurora #morph4-fx .m4-aurora{animation:m4Aurora 10s ease-in-out infinite alternate;}',
+
+            '@keyframes m4Bokeh{0%{transform:translate3d(-1.2em,1em,0) scale(.92);opacity:.36;}100%{transform:translate3d(2em,-1.2em,0) scale(1.16);opacity:.82;}}',
+            '@keyframes m4Float{0%{transform:translateY(7vh) translateX(0);opacity:0;}12%{opacity:.7;}88%{opacity:.45;}100%{transform:translateY(-105vh) translateX(4em);opacity:0;}}',
+            '@keyframes m4Wave{0%{transform:scale(.35);opacity:.48;}100%{transform:scale(2.8);opacity:0;}}',
+            '@keyframes m4Aurora{0%{transform:translate3d(-3em,2em,0) scale(.9);}100%{transform:translate3d(5em,-3em,0) scale(1.2);}}',
+
+            '/* LOADER REPLACEMENTS */',
+            'body.m4-loader-dots .loader,body.m4-loader-dots .activity__loader,body.m4-loader-dots .card__loader,',
+            'body.m4-loader-pulse .loader,body.m4-loader-pulse .activity__loader,body.m4-loader-pulse .card__loader,',
+            'body.m4-loader-orbit .loader,body.m4-loader-orbit .activity__loader,body.m4-loader-orbit .card__loader,',
+            'body.m4-loader-bars .loader,body.m4-loader-bars .activity__loader,body.m4-loader-bars .card__loader,',
+            'body.m4-loader-shimmer .loader,body.m4-loader-shimmer .activity__loader,body.m4-loader-shimmer .card__loader{',
+            'position:relative!important;background-image:none!important;min-width:2.6em;min-height:2.6em;',
+            '}',
+            'body.m4-ui[class*="m4-loader-"] .loader>img,body.m4-ui[class*="m4-loader-"] .activity__loader>img,body.m4-ui[class*="m4-loader-"] .card__loader>img{opacity:0!important;}',
+
+            'body.m4-loader-dots .loader:after,body.m4-loader-dots .activity__loader:after,body.m4-loader-dots .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:.42em;height:.42em;margin:-.21em;border-radius:50%;background:var(--m4-accent);box-shadow:-.9em 0 0 rgba(var(--m4-accent-rgb),.25),.9em 0 0 rgba(var(--m4-accent-rgb),.65);animation:m4Dots .75s ease-in-out infinite alternate;}',
+            '@keyframes m4Dots{0%{transform:scale(.75);opacity:.45;}100%{transform:scale(1.25);opacity:1;}}',
+
+            'body.m4-loader-pulse .loader:after,body.m4-loader-pulse .activity__loader:after,body.m4-loader-pulse .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:1.55em;height:1.55em;margin:-.78em;border-radius:50%;background:rgba(var(--m4-accent-rgb),.22);box-shadow:0 0 0 .16em rgba(var(--m4-accent-rgb),.38);animation:m4Pulse .9s ease-in-out infinite;}',
+            '@keyframes m4Pulse{0%,100%{transform:scale(.68);opacity:.38;}50%{transform:scale(1.08);opacity:1;}}',
+
+            'body.m4-loader-orbit .loader:after,body.m4-loader-orbit .activity__loader:after,body.m4-loader-orbit .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:1.7em;height:1.7em;margin:-.85em;border-radius:50%;border:.16em solid rgba(var(--m4-accent-rgb),.18);border-top-color:var(--m4-accent);animation:m4Orbit .72s linear infinite;}',
+            '@keyframes m4Orbit{to{transform:rotate(360deg);}}',
+
+            'body.m4-loader-bars .loader:after,body.m4-loader-bars .activity__loader:after,body.m4-loader-bars .card__loader:after{content:"";position:absolute;left:50%;top:50%;width:.26em;height:1.35em;margin:-.68em -.13em;background:var(--m4-accent);box-shadow:-.55em 0 0 rgba(var(--m4-accent-rgb),.38),.55em 0 0 rgba(var(--m4-accent-rgb),.62);animation:m4Bars .7s ease-in-out infinite alternate;}',
+            '@keyframes m4Bars{0%{transform:scaleY(.45);}100%{transform:scaleY(1.08);}}',
+
+            'body.m4-loader-shimmer .loader:after,body.m4-loader-shimmer .activity__loader:after,body.m4-loader-shimmer .card__loader:after{content:"";position:absolute;left:10%;top:35%;width:80%;height:30%;border-radius:.35em;background:linear-gradient(90deg,rgba(var(--m4-accent-rgb),.08),rgba(var(--m4-accent-rgb),.55),rgba(var(--m4-accent-rgb),.08));background-size:200% 100%;animation:m4Shimmer .95s linear infinite;}',
+            '@keyframes m4Shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}',
+
+            '/* COLLECTIONS SELECT UI */',
+            'body.m4-ui .m4-collection-count{float:right;color:var(--m4-muted);font-size:.82em;}',
+
+            '/* LOW MOTION */',
+            'body.m4-reduce-motion *,body.m4-reduce-motion *:before,body.m4-reduce-motion *:after{animation-duration:.001ms!important;transition-duration:.001ms!important;}',
+
+            '@media (max-height:760px){body.m4-ui .menu{font-size:.94em;}body.m4-ui .card__title{font-size:.92em!important;}}'
         ].join('');
     }
 
@@ -457,345 +354,95 @@
         if (head) head.appendChild(style);
     }
 
-    function lionessSvg() {
-        return '' +
-        '<svg class="morph-lioness" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<defs>' +
-        '<linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc279"/><stop offset=".52" stop-color="#df8a52"/><stop offset="1" stop-color="#9b4d3f"/></linearGradient>' +
-        '<linearGradient id="lm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0d2"/><stop offset="1" stop-color="#e7b18d"/></linearGradient>' +
-        '</defs>' +
-        '<circle cx="120" cy="120" r="103" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.10)" stroke-width="2"/>' +
-        '<path d="M57 82C33 60 34 36 42 25C65 26 83 42 91 62Z" fill="#8f493e"/>' +
-        '<path d="M183 82C207 60 206 36 198 25C175 26 157 42 149 62Z" fill="#8f493e"/>' +
-        '<path d="M54 70C43 55 45 43 48 37C61 40 71 49 78 61Z" fill="#f2a66b"/>' +
-        '<path d="M186 70C197 55 195 43 192 37C179 40 169 49 162 61Z" fill="#f2a66b"/>' +
-        '<path d="M120 43C82 43 56 74 57 119C58 170 82 203 120 207C158 203 182 170 183 119C184 74 158 43 120 43Z" fill="url(#lf)"/>' +
-        '<path d="M70 107C82 83 99 76 120 76C141 76 158 83 170 107C164 86 153 63 120 60C87 63 76 86 70 107Z" fill="#a95443" opacity=".72"/>' +
-        '<path d="M73 115C83 100 95 96 108 102C101 119 91 126 78 125Z" fill="#2b2424"/>' +
-        '<path d="M167 115C157 100 145 96 132 102C139 119 149 126 162 125Z" fill="#2b2424"/>' +
-        '<ellipse cx="94" cy="111" rx="8" ry="5" fill="#ffe6a5"/><ellipse cx="146" cy="111" rx="8" ry="5" fill="#ffe6a5"/>' +
-        '<ellipse cx="95" cy="111" rx="3" ry="4" fill="#151313"/><ellipse cx="145" cy="111" rx="3" ry="4" fill="#151313"/>' +
-        '<path d="M87 143C93 129 106 124 120 126C134 124 147 129 153 143C157 160 143 179 120 181C97 179 83 160 87 143Z" fill="url(#lm)"/>' +
-        '<path d="M109 143C113 137 127 137 131 143C128 150 124 154 120 154C116 154 112 150 109 143Z" fill="#4a2b2d"/>' +
-        '<path d="M120 154V165" stroke="#6f3e3d" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M120 165C111 170 103 168 98 164M120 165C129 170 137 168 142 164" fill="none" stroke="#6f3e3d" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M72 140L38 132M74 150L34 150M77 160L43 170M168 140L202 132M166 150L206 150M163 160L197 170" stroke="rgba(255,240,220,.66)" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M80 91C88 82 98 79 107 82M160 91C152 82 142 79 133 82" fill="none" stroke="#743e37" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M75 187C91 201 102 207 120 208C138 207 149 201 165 187" fill="none" stroke="rgba(255,223,185,.38)" stroke-width="5" stroke-linecap="round"/>' +
-        '</svg>';
-    }
-
-    function createSplash() {
-        if (!yes(get('morph_ui_splash', true))) return;
-        removeNode(document.getElementById(SPLASH_ID));
-
-        var splash = document.createElement('div');
-        splash.id = SPLASH_ID;
-        splash.className = 'morph-splash-' + get('morph_ui_splash_anim', 'zoom');
-        splash.innerHTML = '<div class="morph-splash-orbit"></div><div class="morph-splash-card">' +
-            lionessSvg() +
-            '<div class="morph-splash-name">LIONESS</div>' +
-            '<div class="morph-splash-sub">Morph UI</div>' +
-            '</div>';
-        document.body.appendChild(splash);
-
-        var delay = get('morph_ui_splash_time', 'normal') === 'short' ? 1100 : 1800;
-        state.splashTimer = setTimeout(function () {
-            try { addClass(splash, 'morph-splash-out'); } catch (e) {}
-            setTimeout(function () { removeNode(splash); }, 470);
-        }, delay);
-    }
-
-    function createHero() {
-        removeNode(document.getElementById(HERO_ID));
-        var hero = document.createElement('div');
-        hero.id = HERO_ID;
-        hero.innerHTML =
-            '<div class="morph-global-backdrop"></div>' +
-            '<div class="morph-hero-image"></div>' +
-            '<div class="morph-hero-shade"></div>' +
-            '<div class="morph-hero-info">' +
-                '<div class="morph-hero-label">РЕКОМЕНДАЦИЯ</div>' +
-                '<div class="morph-hero-title"></div>' +
-                '<div class="morph-hero-details"></div>' +
-                '<div class="morph-hero-meta">OK · открыть</div>' +
-            '</div>';
-        if (document.body.firstChild) document.body.insertBefore(hero, document.body.firstChild);
-        else document.body.appendChild(hero);
-        state.hero = hero;
-    }
-
-    function isDetail() {
-        try { return !!document.querySelector('.full-start,.full-start-new'); }
-        catch (e) { return false; }
-    }
-
-    function isOverlay() {
-        if (!document.body || !document.body.classList) return false;
-        try {
-            if (document.body.classList.contains('settings--open')) return true;
-            if (document.body.classList.contains('selectbox--open')) return true;
-            if (document.body.classList.contains('modal--open')) return true;
-            if (document.body.classList.contains('keyboard-input--visible')) return true;
-        } catch (e) {}
-        return false;
-    }
-
-    function visibleCardsCount() {
-        var cards, i, r, count = 0;
-        try { cards = document.querySelectorAll('.card'); } catch (e) { return 0; }
-        for (i = 0; i < cards.length; i++) {
-            try {
-                r = cards[i].getBoundingClientRect();
-                if (r.width > 20 && r.height > 20 && r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight) {
-                    count++;
-                    if (count >= 2) return count;
-                }
-            } catch (e2) {}
-        }
-        return count;
-    }
-
-    function updateMode() {
+    function clearBodyClasses() {
         if (!document.body) return;
-        removeClass(document.body, 'morph-browse');
-        removeClass(document.body, 'morph-detail');
-        removeClass(document.body, 'morph-overlay');
-        if (isOverlay()) {
-            addClass(document.body, 'morph-overlay');
-            removeClass(document.body, 'morph-hero-active');
-            return;
-        }
-        if (isDetail()) {
-            addClass(document.body, 'morph-detail');
-            removeClass(document.body, 'morph-hero-active');
-            return;
-        }
-        if (visibleCardsCount() >= 2) addClass(document.body, 'morph-browse');
-    }
-
-    function findImage(card) {
-        var selectors = ['.card__img img','.card__view img','.card__img','.card__view','img'];
-        var i, el, src, bg, match;
-        if (!card) return '';
-        for (i = 0; i < selectors.length; i++) {
-            try { el = card.querySelector(selectors[i]); } catch (e) { el = null; }
-            if (!el) continue;
-            try {
-                if (el.getAttribute) {
-                    src = el.getAttribute('data-src') || el.getAttribute('data-original') || el.getAttribute('src');
-                    if (src && src.indexOf('data:image') !== 0) return src;
-                    if (src && src.indexOf('data:image') === 0) return src;
-                }
-            } catch (e2) {}
-            try {
-                if (window.getComputedStyle) {
-                    bg = window.getComputedStyle(el).backgroundImage;
-                    if (bg && bg !== 'none') {
-                        match = bg.match(/url\(["']?(.*?)["']?\)/);
-                        if (match && match[1]) return match[1];
-                    }
-                }
-            } catch (e3) {}
-        }
-        return '';
-    }
-
-    function findTitle(card) {
-        var selectors = ['.card__title','.card__name','.card__text'];
-        var i, el, txt;
-        if (!card) return '';
-        for (i = 0; i < selectors.length; i++) {
-            try { el = card.querySelector(selectors[i]); } catch (e) { el = null; }
-            if (!el) continue;
-            txt = String(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-            if (txt) return txt;
-        }
-        try { return card.getAttribute('title') || ''; } catch (e2) { return ''; }
-    }
-
-    function findHeroDetails(card) {
-        var selectors = ['.card__vote','.card__year','.card__quality','.card__type','.card__age'];
-        var result = [], i, el, txt;
-        if (!card) return '';
-        for (i = 0; i < selectors.length; i++) {
-            try { el = card.querySelector(selectors[i]); } catch (e) { el = null; }
-            if (!el) continue;
-            txt = String(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-            if (txt && result.indexOf(txt) < 0) result.push(txt);
-            if (result.length >= 3) break;
-        }
-        return result.join('  ·  ');
-    }
-
-    function focusedCard() {
-        var list, i, r;
-        try { list = document.querySelectorAll('.card.focus,.card.selector.focus,.selector.focus.card'); }
-        catch (e) { return null; }
-        for (i = 0; i < list.length; i++) {
-            try {
-                r = list[i].getBoundingClientRect();
-                if (r.width > 0 && r.height > 0) return list[i];
-            } catch (e2) { return list[i]; }
-        }
-        return null;
-    }
-
-    function parentRow(card) {
-        var node = card;
-        while (node && node !== document.body) {
-            if (hasClass(node, 'items-line')) return node;
-            node = node.parentNode;
-        }
-        return null;
-    }
-
-    function updateRows(card) {
-        var rows, i, row, rect, firstVisible = null;
-        try { rows = document.querySelectorAll('.items-line'); } catch (e) { return; }
-        for (i = 0; i < rows.length; i++) {
-            removeClass(rows[i], 'morph-row-active');
-            removeClass(rows[i], 'morph-row-featured');
-            if (!firstVisible) {
-                try {
-                    rect = rows[i].getBoundingClientRect();
-                    if (rect.width > 40 && rect.height > 40 && rect.bottom > 0 && rect.top < window.innerHeight) firstVisible = rows[i];
-                } catch (e2) {}
-            }
-        }
-        if (firstVisible) addClass(firstVisible, 'morph-row-featured');
-        row = parentRow(card);
-        if (row) {
-            addClass(row, 'morph-row-active');
-            state.activeRow = row;
-        }
-    }
-
-    function updateHero(card) {
-        var image, title, details, imageEl, backdropEl, titleEl, detailsEl;
-        updateRows(card);
-
-        if (!yes(get('morph_ui_hero', true))) {
-            removeClass(document.body, 'morph-hero-active');
-            return;
-        }
-
-        updateMode();
-        if (!hasClass(document.body, 'morph-browse')) {
-            removeClass(document.body, 'morph-hero-active');
-            return;
-        }
-        if (!card) return;
-
-        image = findImage(card);
-        if (!image) return;
-        title = findTitle(card) || 'Выбранный материал';
-        details = findHeroDetails(card);
-        if (!state.hero) createHero();
-
-        try {
-            imageEl = state.hero.querySelector('.morph-hero-image');
-            backdropEl = state.hero.querySelector('.morph-global-backdrop');
-            titleEl = state.hero.querySelector('.morph-hero-title');
-            detailsEl = state.hero.querySelector('.morph-hero-details');
-            if (imageEl) imageEl.style.backgroundImage = 'url("' + String(image).replace(/"/g, '%22') + '")';
-            if (backdropEl) backdropEl.style.backgroundImage = 'url("' + String(image).replace(/"/g, '%22') + '")';
-            if (titleEl) titleEl.textContent = title;
-            if (detailsEl) {
-                detailsEl.textContent = details;
-                detailsEl.style.display = yes(get('morph_ui_hero_info', true)) && details ? 'block' : 'none';
-            }
-        } catch (e) {}
-        state.lastCard = card;
-        addClass(document.body, 'morph-hero-active');
-    }
-
-    function scan() {
-        if (state.timer) clearTimeout(state.timer);
-        state.timer = setTimeout(function () {
-            var card;
-            state.timer = null;
-            try {
-                updateMode();
-                if (!hasClass(document.body, 'morph-browse')) {
-                    removeClass(document.body, 'morph-hero-active');
-                    return;
-                }
-                card = focusedCard();
-                if (card) updateHero(card);
-                else if (state.lastCard && document.documentElement.contains(state.lastCard)) updateHero(state.lastCard);
-            } catch (e) { log('scan error'); }
-        }, 45);
-    }
-
-    function observe() {
-        if (!window.MutationObserver) {
-            setInterval(scan, 650);
-            return;
-        }
-        try {
-            state.observer = new MutationObserver(function (mutations) {
-                var i, m, t;
-                for (i = 0; i < mutations.length; i++) {
-                    m = mutations[i];
-                    if (m.type === 'childList') { scan(); return; }
-                    if (m.type === 'attributes') {
-                        t = m.target;
-                        if (t === document.body) { scan(); return; }
-                        if (t && t.classList && (t.classList.contains('card') || t.classList.contains('activity') || t.classList.contains('focus'))) { scan(); return; }
-                    }
-                }
-            });
-            state.observer.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['class','src','style']});
-        } catch (e) { setInterval(scan, 650); }
-    }
-
-    function createThemeArtifact(theme) {
-        removeThemeArtifacts();
-        var artifact = document.createElement('div');
-        artifact.id = THEME_ARTIFACT_ID;
-        artifact.setAttribute('data-theme', theme);
-        artifact.style.display = 'none';
-        document.body.appendChild(artifact);
+        removeClassesByPrefix(document.body, 'm4-');
     }
 
     function apply() {
         if (!document.body) return;
-        clearMorphClasses();
-        clearRowClasses();
-        removeThemeArtifacts();
+        clearBodyClasses();
 
-        if (!yes(get(KEY_ENABLED, true))) {
-            clean();
-            return;
+        if (!yes(get(KEY_ENABLED, true)) || lsGet(KEY_SAFE) === '1') return;
+
+        addClass(document.body, 'm4-ui');
+        addClass(document.body, 'm4-scheme-' + get('m4_scheme', 'graphite'));
+        addClass(document.body, 'm4-alpha-' + get('m4_alpha', '90'));
+        addClass(document.body, 'm4-accent-' + get('m4_accent', 'cyan'));
+        addClass(document.body, 'm4-font-' + get('m4_font', 'system'));
+        addClass(document.body, 'm4-radius-' + get('m4_radius', '12'));
+        addClass(document.body, 'm4-borderw-' + get('m4_border_width', '1'));
+        addClass(document.body, 'm4-border-' + get('m4_border_color', 'soft'));
+        addClass(document.body, 'm4-glow-' + get('m4_glow', 'off'));
+        addClass(document.body, 'm4-menustyle-' + get('m4_menu_style', 'panel'));
+        addClass(document.body, 'm4-menuhi-' + get('m4_menu_highlight', 'line'));
+        addClass(document.body, 'm4-menuopacity-' + get('m4_menu_opacity', '90'));
+        addClass(document.body, 'm4-menuwidth-' + get('m4_menu_width', 'normal'));
+        addClass(document.body, 'm4-fx-' + get('m4_fx', 'bokeh'));
+        addClass(document.body, 'm4-loader-' + get('m4_loader', 'orbit'));
+
+        if (!yes(get('m4_motion', true))) addClass(document.body, 'm4-reduce-motion');
+
+        updateFx();
+    }
+
+    function fxNode(className, left, top, size, delay, duration) {
+        var node = document.createElement('div');
+        node.className = className;
+        node.style.left = left + '%';
+        node.style.top = top + '%';
+        if (size) {
+            node.style.width = size + 'em';
+            node.style.height = size + 'em';
+        }
+        if (delay !== null) node.style.animationDelay = delay + 's';
+        if (duration) node.style.animationDuration = duration + 's';
+        return node;
+    }
+
+    function updateFx() {
+        removeNode(document.getElementById(FX_ID));
+        if (!document.body || lsGet(KEY_SAFE) === '1' || !yes(get(KEY_ENABLED, true))) return;
+
+        var mode = get('m4_fx', 'bokeh');
+        if (mode === 'off') return;
+
+        var layer = document.createElement('div');
+        layer.id = FX_ID;
+        var i, node;
+
+        if (mode === 'bokeh') {
+            var bokeh = [
+                [7,18,5.8,-1.1,10],[18,72,3.6,-4.0,12],[33,30,7.2,-2.3,13],[47,82,4.2,-6.1,11],
+                [59,14,6.4,-3.5,14],[70,61,3.2,-7.0,10],[83,25,5.0,-5.0,12],[92,77,7.5,-2.0,15],
+                [12,48,2.8,-8.0,9],[40,57,3.4,-1.8,12],[66,39,4.8,-6.5,13],[88,49,2.7,-3.7,9]
+            ];
+            for (i = 0; i < bokeh.length; i++) {
+                node = fxNode('m4-orb', bokeh[i][0], bokeh[i][1], bokeh[i][2], bokeh[i][3], bokeh[i][4]);
+                layer.appendChild(node);
+            }
+        } else if (mode === 'particles') {
+            for (i = 0; i < 18; i++) {
+                node = fxNode('m4-dot', 5 + (i * 17) % 91, 100 + (i % 5) * 8, null, -(i * .55), 7 + (i % 6));
+                layer.appendChild(node);
+            }
+        } else if (mode === 'waves') {
+            for (i = 0; i < 5; i++) {
+                node = fxNode('m4-wave', 48, 48, 8 + i * 2, -(i * 1.55), 8);
+                node.style.marginLeft = -(4 + i) + 'em';
+                node.style.marginTop = -(4 + i) + 'em';
+                layer.appendChild(node);
+            }
+        } else if (mode === 'aurora') {
+            var aurora = [[5,15,22,-2,10],[42,55,30,-5,13],[73,8,25,-7,11]];
+            for (i = 0; i < aurora.length; i++) {
+                node = fxNode('m4-aurora', aurora[i][0], aurora[i][1], aurora[i][2], aurora[i][3], aurora[i][4]);
+                layer.appendChild(node);
+            }
         }
 
-        var theme = get('morph_ui_theme', 'glass');
-        addClass(document.body, 'morph-ui');
-        addClass(document.body, 'morph-theme-' + theme);
-        addClass(document.body, 'morph-accent-' + get('morph_ui_accent', 'cyan'));
-        addClass(document.body, 'morph-scale-' + get('morph_ui_scale', '100'));
-        addClass(document.body, 'morph-cardscale-' + get('morph_ui_card_scale', '100'));
-        addClass(document.body, 'morph-textscale-' + get('morph_ui_text_scale', '100'));
-        addClass(document.body, 'morph-menuscale-' + get('morph_ui_menu_scale', '100'));
-        addClass(document.body, 'morph-heroscale-' + get('morph_ui_hero_scale', 'normal'));
-        addClass(document.body, 'morph-rows-' + get('morph_ui_rows', 'cinema'));
-        addClass(document.body, 'morph-spacing-' + get('morph_ui_spacing', 'normal'));
-        addClass(document.body, 'morph-radius-' + get('morph_ui_radius', 'soft'));
-        addClass(document.body, 'morph-focus-' + get('morph_ui_focus', 'clean'));
-        addClass(document.body, 'morph-focussize-' + get('morph_ui_focus_size', 'normal'));
-        addClass(document.body, 'morph-grade-' + get('morph_ui_grade', 'neutral'));
-        addClass(document.body, 'morph-badges-' + get('morph_ui_badges', 'normal'));
-        addClass(document.body, 'morph-anim-' + get('morph_ui_animation', 'soft'));
-        addClass(document.body, 'morph-menuanim-' + get('morph_ui_menu_animation', 'slide'));
-
-        if (!yes(get('morph_ui_hero', true))) addClass(document.body, 'morph-hero-off');
-        if (yes(get('morph_ui_hide_captions', false))) addClass(document.body, 'morph-hide-captions');
-        if (yes(get('morph_ui_low_power', false))) addClass(document.body, 'morph-low-power');
-
-        createThemeArtifact(theme);
-        updateMode();
-        scan();
+        if (document.body.firstChild) document.body.insertBefore(layer, document.body.firstChild);
+        else document.body.appendChild(layer);
     }
 
     function addParam(config) {
@@ -803,118 +450,544 @@
     }
 
     function addComponent(id, name, icon) {
-        try { if (Lampa.SettingsApi && Lampa.SettingsApi.addComponent) Lampa.SettingsApi.addComponent({component:id,name:name,icon:icon}); } catch (e) {}
+        try {
+            if (Lampa.SettingsApi && Lampa.SettingsApi.addComponent) {
+                Lampa.SettingsApi.addComponent({component:id,name:name,icon:icon});
+            }
+        } catch (e) {}
     }
 
     function registerSettings() {
-        if (!Lampa.SettingsApi || window.__morph_ui_v3_settings) return;
-        window.__morph_ui_v3_settings = true;
+        if (!Lampa.SettingsApi || window.__morph4_settings) return;
+        window.__morph4_settings = true;
 
-        var iconTheme = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3"/><path d="M13 28C18 16 27 13 36 18C33 31 24 36 13 28Z" stroke="currentColor" stroke-width="3"/></svg>';
-        var iconLayout = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="7" width="11" height="34" rx="3" stroke="currentColor" stroke-width="3"/><rect x="21" y="7" width="22" height="14" rx="3" stroke="currentColor" stroke-width="3"/><rect x="21" y="27" width="22" height="14" rx="3" stroke="currentColor" stroke-width="3"/></svg>';
-        var iconHero = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="8" width="38" height="32" rx="5" stroke="currentColor" stroke-width="3"/><path d="M9 33L18 23L24 28L31 19L39 29" stroke="currentColor" stroke-width="3"/></svg>';
-        var iconCards = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="10" width="17" height="28" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="10" width="17" height="28" rx="4" stroke="currentColor" stroke-width="3"/></svg>';
-        var iconAnim = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 29C14 12 26 10 40 19M40 19L34 12M40 19L31 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 31C34 38 24 40 14 35" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+        var iconCards = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="9" width="17" height="30" rx="4" stroke="currentColor" stroke-width="3"/></svg>';
+        var iconUi = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/></svg>';
+        var iconMenu = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 13H39M9 24H33M9 35H26" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+        var iconFont = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 39L21 9H27L40 39M13 29H35" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+        var iconAnim = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 28C14 12 22 36 28 19C32 8 36 18 39 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="35" r="3" fill="currentColor"/><circle cx="29" cy="34" r="2" fill="currentColor"/></svg>';
         var iconSystem = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="3"/><path d="M24 7V12M24 36V41M7 24H12M36 24H41M12 12L16 16M32 32L36 36M36 12L32 16M16 32L12 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
-        addComponent('morph_theme', 'Morph UI · Темы', iconTheme);
-        addComponent('morph_layout', 'Morph UI · Масштаб', iconLayout);
-        addComponent('morph_hero', 'Morph UI · Hero', iconHero);
-        addComponent('morph_cards', 'Morph UI · Карточки', iconCards);
-        addComponent('morph_animation', 'Morph UI · Анимации', iconAnim);
-        addComponent('morph_system', 'Morph UI · Система', iconSystem);
+        addComponent('m4_cards', 'Morph UI · Карточки', iconCards);
+        addComponent('m4_interface', 'Morph UI · Интерфейс', iconUi);
+        addComponent('m4_menu', 'Morph UI · Меню', iconMenu);
+        addComponent('m4_fonts', 'Morph UI · Шрифты', iconFont);
+        addComponent('m4_animation', 'Morph UI · Анимации', iconAnim);
+        addComponent('m4_system', 'Morph UI · Система', iconSystem);
 
-        addParam({component:'morph_theme',param:{name:KEY_ENABLED,type:'trigger','default':true},field:{name:'Morph UI',description:'Главный выключатель. Safe Mode остаётся независимым.'},onChange:function(){if(yes(get(KEY_ENABLED,true))){lsRemove(KEY_RECOVERY);lsRemove(KEY_BOOT);startInSafeMode=false;injectStyle();if(!state.hero)createHero();apply();}else{clean();lsSet(KEY_BOOT,'disabled-by-user');}}});
-        addParam({component:'morph_theme',param:{name:'morph_ui_theme',type:'select',values:{glass:'Glass · Accent Blur',netflix:'Netflix · Cinema Red',blackglass:'Black Glass · Minimal',prime:'Prime · Deep Blue'},'default':'glass'},field:{name:'Глобальная тема',description:'Темы взаимоисключающие. При переключении предыдущая тема полностью очищается.'},onChange:apply});
-        addParam({component:'morph_theme',param:{name:'morph_ui_accent',type:'select',values:{red:'Red',ice:'Ice',violet:'Violet',cyan:'Cyan',amber:'Amber',rose:'Rose'},'default':'cyan'},field:{name:'Акцентный цвет',description:'Особенно заметен в Glass, фокусе, настройках и progress.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m4_radius',type:'select',values:{'0':'0 · квадрат','4':'4','8':'8','12':'12','18':'18','26':'26'},'default':'12'},field:{name:'Закругление карточек',description:'Радиус применяется к контейнеру и внутренним изображениям.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m4_glow',type:'select',values:{off:'Выключено',low:'Слабое',medium:'Среднее',high:'Сильное'},'default':'off'},field:{name:'Свечение карточек',description:'Цвет свечения берётся из акцентного цвета интерфейса.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m4_border_color',type:'select',values:{none:'Без обводки',soft:'Мягкая',accent:'Акцентная',white:'Белая',dark:'Тёмная'},'default':'soft'},field:{name:'Цвет обводки',description:'Отдельно от свечения и фокуса.'},onChange:apply});
+        addParam({component:'m4_cards',param:{name:'m4_border_width',type:'select',values:{'0':'0 px','1':'1 px','2':'2 px','3':'3 px','4':'4 px'},'default':'1'},field:{name:'Толщина обводки',description:'Толщина рамки всех карточек.'},onChange:apply});
 
-        addParam({component:'morph_layout',param:{name:'morph_ui_scale',type:'select',values:{85:'85%',95:'95%',100:'100%',110:'110%',120:'120%'},'default':'100'},field:{name:'Общий масштаб',description:'Общий размер интерфейса.'},onChange:apply});
-        addParam({component:'morph_layout',param:{name:'morph_ui_card_scale',type:'select',values:{90:'90%',100:'100%',110:'110%',120:'120%'},'default':'100'},field:{name:'Масштаб карточек',description:'Меняет размер карточек независимо от текста.'},onChange:apply});
-        addParam({component:'morph_layout',param:{name:'morph_ui_text_scale',type:'select',values:{90:'90%',100:'100%',110:'110%',120:'120%'},'default':'100'},field:{name:'Масштаб текста',description:'Подписи карточек, заголовки и параметры настроек.'},onChange:apply});
-        addParam({component:'morph_layout',param:{name:'morph_ui_menu_scale',type:'select',values:{90:'90%',100:'100%',110:'110%'},'default':'100'},field:{name:'Масштаб меню',description:'Размер бокового меню отдельно от остального UI.'},onChange:apply});
-        addParam({component:'morph_layout',param:{name:'morph_ui_rows',type:'select',values:{classic:'Classic',cinema:'Cinema',gallery:'Gallery',spotlight:'Spotlight'},'default':'cinema'},field:{name:'Стиль рядов',description:'Иерархия полок с контентом.'},onChange:apply});
-        addParam({component:'morph_layout',param:{name:'morph_ui_spacing',type:'select',values:{tight:'Плотно',normal:'Нормально',air:'Воздушно'},'default':'normal'},field:{name:'Расстояние между рядами',description:'Вертикальный ритм главной.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m4_scheme',type:'select',values:{graphite:'Graphite',midnight:'Midnight',oled:'OLED Black',warm:'Warm',glass:'Glass Dark'},'default':'graphite'},field:{name:'Цветовая схема',description:'Базовые фон, панели, текст и системные окна.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m4_accent',type:'select',values:{cyan:'Cyan',violet:'Violet',red:'Red',green:'Green',amber:'Amber',pink:'Pink',white:'White'},'default':'cyan'},field:{name:'Акцентный цвет',description:'Используется для свечения, фокуса и декоративных эффектов.'},onChange:apply});
+        addParam({component:'m4_interface',param:{name:'m4_alpha',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%','60':'60%'},'default':'90'},field:{name:'Прозрачность интерфейса',description:'Прозрачность панелей, настроек, модальных окон и selectbox.'},onChange:apply});
 
-        addParam({component:'morph_hero',param:{name:'morph_ui_hero',type:'trigger','default':true},field:{name:'Панель рекомендаций',description:'В Netflix это cinematic Hero, в Glass отдельная стеклянная верхняя панель.'},onChange:apply});
-        addParam({component:'morph_hero',param:{name:'morph_ui_hero_scale',type:'select',values:{compact:'Compact',normal:'Normal',large:'Large'},'default':'normal'},field:{name:'Масштаб Hero',description:'Высота и размер текста панели рекомендаций.'},onChange:apply});
-        addParam({component:'morph_hero',param:{name:'morph_ui_hero_info',type:'trigger','default':true},field:{name:'Информация в Hero',description:'Рейтинг, год и качество, если доступны.'},onChange:scan});
+        addParam({component:'m4_menu',param:{name:'m4_menu_style',type:'select',values:{classic:'Classic',panel:'Panel',glass:'Glass',minimal:'Minimal',rail:'Rail'},'default':'panel'},field:{name:'Вид меню',description:'Геометрия и фон бокового меню.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_highlight',type:'select',values:{block:'Block',line:'Line',glow:'Glow',scale:'Scale',outline:'Outline'},'default':'line'},field:{name:'Выделение меню',description:'Как выглядит активный пункт меню.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_opacity',type:'select',values:{'100':'100%','90':'90%','80':'80%','70':'70%'},'default':'90'},field:{name:'Прозрачность меню',description:'Отдельная прозрачность боковой панели.'},onChange:apply});
+        addParam({component:'m4_menu',param:{name:'m4_menu_width',type:'select',values:{compact:'Компактное',normal:'Обычное',wide:'Широкое'},'default':'normal'},field:{name:'Ширина меню',description:'Подходит для разных размеров ТВ и длинных переводов.'},onChange:apply});
 
-        addParam({component:'morph_cards',param:{name:'morph_ui_radius',type:'select',values:{square:'Без скругления',soft:'Мягкие',round:'Сильные'},'default':'soft'},field:{name:'Форма карточек',description:'Включая внутренние изображения и вложенные контейнеры.'},onChange:apply});
-        addParam({component:'morph_cards',param:{name:'morph_ui_focus',type:'select',values:{clean:'Clean',lift:'Lift',halo:'Halo'},'default':'clean'},field:{name:'Тип фокуса',description:'Характер выделения активной карточки.'},onChange:apply});
-        addParam({component:'morph_cards',param:{name:'morph_ui_focus_size',type:'select',values:{calm:'Calm',normal:'Normal',bold:'Bold'},'default':'normal'},field:{name:'Сила фокуса',description:'Насколько карточка увеличивается.'},onChange:apply});
-        addParam({component:'morph_cards',param:{name:'morph_ui_grade',type:'select',values:{neutral:'Neutral',cinema:'Cinema',vivid:'Vivid',soft:'Soft'},'default':'neutral'},field:{name:'Цветокоррекция',description:'Изображения карточек и Hero.'},onChange:apply});
-        addParam({component:'morph_cards',param:{name:'morph_ui_badges',type:'select',values:{normal:'Normal',compact:'Compact',minimal:'Minimal',hidden:'Hidden'},'default':'normal'},field:{name:'Бейджи',description:'Рейтинг, качество, возраст и тип.'},onChange:apply});
-        addParam({component:'morph_cards',param:{name:'morph_ui_hide_captions',type:'trigger','default':false},field:{name:'Подпись только при фокусе',description:'Скрывает название неактивных карточек.'},onChange:apply});
+        addParam({component:'m4_fonts',param:{name:'m4_font',type:'select',values:{system:'System UI',noto:'Noto / Unicode fallback',arial:'Arial / Unicode',tahoma:'Tahoma',verdana:'Verdana',trebuchet:'Trebuchet',serif:'Serif'},'default':'system'},field:{name:'Шрифт интерфейса',description:'Стэки подобраны с fallback для кириллицы, латиницы и других письменностей.'},onChange:apply});
 
-        addParam({component:'morph_animation',param:{name:'morph_ui_animation',type:'select',values:{soft:'Soft',snappy:'Snappy',cinema:'Cinematic',minimal:'Minimal',off:'Off'},'default':'soft'},field:{name:'Анимация интерфейса',description:'Скорость и характер переходов всего UI.'},onChange:apply});
-        addParam({component:'morph_animation',param:{name:'morph_ui_menu_animation',type:'select',values:{slide:'Slide',fade:'Fade',zoom:'Zoom',lift:'Lift',rail:'Rail Focus'},'default':'slide'},field:{name:'Анимация меню',description:'Отдельное поведение фокуса боковой навигации.'},onChange:apply});
-        addParam({component:'morph_animation',param:{name:'morph_ui_splash_anim',type:'select',values:{zoom:'Zoom',fade:'Fade',rise:'Rise'},'default':'zoom'},field:{name:'Анимация Lioness Splash',description:'Анимация мордочки львицы при запуске.'},onChange:function(){}});
+        addParam({component:'m4_animation',param:{name:'m4_fx',type:'select',values:{off:'Выключено',bokeh:'Плавающее боке',aurora:'Aurora',particles:'Частицы',waves:'Волны'},'default':'bokeh'},field:{name:'Анимация позади карточек',description:'Фоновая анимация не перехватывает управление.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m4_loader',type:'select',values:{native:'Стандартная LAMPA',dots:'Точки',pulse:'Pulse',orbit:'Orbit',bars:'Bars',shimmer:'Shimmer'},'default':'orbit'},field:{name:'Анимация загрузки',description:'Подменяет визуальный вид стандартных loader-элементов.'},onChange:apply});
+        addParam({component:'m4_animation',param:{name:'m4_motion',type:'trigger','default':true},field:{name:'Анимации интерфейса',description:'Можно отключить все дополнительные переходы.'},onChange:apply});
 
-        addParam({component:'morph_system',param:{name:'morph_ui_splash',type:'trigger','default':true},field:{name:'Lioness Splash',description:'Внутренний экран запуска Morph UI с мультипликационной львицей.'},onChange:function(){}});
-        addParam({component:'morph_system',param:{name:'morph_ui_splash_time',type:'select',values:{short:'Короткий',normal:'Обычный'},'default':'normal'},field:{name:'Длительность Splash',description:'1100 или 1800 мс.'},onChange:function(){}});
-        addParam({component:'morph_system',param:{name:'morph_ui_low_power',type:'trigger','default':false},field:{name:'LG Performance',description:'Отключает blur/filter и тяжёлые тени на слабом webOS.'},onChange:apply});
-        addParam({component:'morph_system',param:{name:'morph_ui_version_check',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать 3.0.0-lioness-global.'},onChange:function(){try{if(Lampa.Noty&&Lampa.Noty.show)Lampa.Noty.show('Morph UI '+VERSION);}catch(e){}}});
-        addParam({component:'morph_system',param:{name:'morph_ui_reset',type:'trigger'},field:{name:'Сбросить Morph UI',description:'Возвращает рекомендуемый Glass-профиль. Настройки самой LAMPA не затрагиваются.'},onChange:function(){
-            set(KEY_ENABLED,true);set('morph_ui_theme','glass');set('morph_ui_accent','cyan');set('morph_ui_scale','100');set('morph_ui_card_scale','100');set('morph_ui_text_scale','100');set('morph_ui_menu_scale','100');set('morph_ui_rows','cinema');set('morph_ui_spacing','normal');set('morph_ui_hero',true);set('morph_ui_hero_scale','normal');set('morph_ui_hero_info',true);set('morph_ui_radius','soft');set('morph_ui_focus','clean');set('morph_ui_focus_size','normal');set('morph_ui_grade','neutral');set('morph_ui_badges','normal');set('morph_ui_hide_captions',false);set('morph_ui_animation','soft');set('morph_ui_menu_animation','slide');set('morph_ui_splash',true);set('morph_ui_splash_anim','zoom');set('morph_ui_splash_time','normal');set('morph_ui_low_power',false);lsRemove(KEY_RECOVERY);lsRemove(KEY_BOOT);startInSafeMode=false;injectStyle();if(!state.hero)createHero();apply();
-        }});
-        addParam({component:'morph_system',param:{name:'morph_ui_safe',type:'trigger'},field:{name:'Safe Mode',description:'Немедленно убирает Morph UI, но оставляет LAMPA и настройки доступными.'},onChange:function(){startInSafeMode=true;disableRecovery('settings safe mode');try{if(Lampa.Noty&&Lampa.Noty.show)Lampa.Noty.show('Morph UI: Safe Mode');}catch(e){}}});
-        addParam({component:'morph_system',param:{name:'morph_ui_exit_safe',type:'trigger'},field:{name:'Выйти из Safe Mode',description:'Сбрасывает аварийный флаг и снова применяет Morph UI.'},onChange:function(){lsRemove(KEY_RECOVERY);lsRemove(KEY_BOOT);startInSafeMode=false;set(KEY_ENABLED,true);try{injectStyle();if(!state.hero)createHero();apply();if(Lampa.Noty&&Lampa.Noty.show)Lampa.Noty.show('Morph UI включён');}catch(e){startInSafeMode=true;disableRecovery('failed to exit safe mode');}}});
+        addParam({component:'m4_system',param:{name:'m4_open_collections',type:'trigger'},field:{name:'Открыть коллекции',description:'Папки, подпапки и сохранённые тайтлы.'},onChange:function(){openCollections(null);}});
+        addParam({component:'m4_system',param:{name:'m4_version',type:'trigger'},field:{name:'Проверить версию',description:'Должно показать Morph UI 4.0.0-clean-core.'},onChange:function(){try{Lampa.Noty.show('Morph UI ' + VERSION);}catch(e){}}});
+        addParam({component:'m4_system',param:{name:'m4_reset',type:'trigger'},field:{name:'Сбросить Morph UI',description:'Сбрасывает только настройки этой чистой версии.'},onChange:resetSettings});
+        addParam({component:'m4_system',param:{name:'m4_safe',type:'trigger'},field:{name:'Safe Mode',description:'Немедленно отключает стили и эффекты, оставляя настройки доступными.'},onChange:function(){enterSafeMode('manual');}});
+        addParam({component:'m4_system',param:{name:'m4_exit_safe',type:'trigger'},field:{name:'Выйти из Safe Mode',description:'Повторно включает чистое ядро Morph UI.'},onChange:exitSafeMode});
+    }
+
+    function resetSettings() {
+        set(KEY_ENABLED, true);
+        set('m4_radius', '12');
+        set('m4_glow', 'off');
+        set('m4_border_color', 'soft');
+        set('m4_border_width', '1');
+        set('m4_scheme', 'graphite');
+        set('m4_accent', 'cyan');
+        set('m4_alpha', '90');
+        set('m4_menu_style', 'panel');
+        set('m4_menu_highlight', 'line');
+        set('m4_menu_opacity', '90');
+        set('m4_menu_width', 'normal');
+        set('m4_font', 'system');
+        set('m4_fx', 'bokeh');
+        set('m4_loader', 'orbit');
+        set('m4_motion', true);
+        lsRemove(KEY_SAFE);
+        lsRemove(KEY_BOOT);
+        injectStyle();
+        apply();
+        try { Lampa.Noty.show('Morph UI сброшен'); } catch (e) {}
+    }
+
+    function enterSafeMode(reason) {
+        lsSet(KEY_SAFE, '1');
+        lsSet(KEY_BOOT, 'safe');
+        purgeLegacy();
+        log('safe mode: ' + reason);
+        try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI: Safe Mode'); } catch (e) {}
+    }
+
+    function exitSafeMode() {
+        lsRemove(KEY_SAFE);
+        lsRemove(KEY_BOOT);
+        set(KEY_ENABLED, true);
+        injectStyle();
+        apply();
+        try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI включён'); } catch (e) {}
+    }
+
+    /* ---------------- COLLECTIONS ---------------- */
+
+    function emptyCollections() {
+        return {version:1,root:[],nodes:{}};
+    }
+
+    function loadCollections() {
+        var data;
+        try { data = Lampa.Storage.get(KEY_COLLECTIONS, emptyCollections()); } catch (e) { data = emptyCollections(); }
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e2) { data = emptyCollections(); }
+        }
+        if (!data || typeof data !== 'object') data = emptyCollections();
+        if (!Array.isArray(data.root)) data.root = [];
+        if (!data.nodes || typeof data.nodes !== 'object') data.nodes = {};
+        return data;
+    }
+
+    function saveCollections(data) {
+        try { Lampa.Storage.set(KEY_COLLECTIONS, data); } catch (e) {}
+    }
+
+    function uid() {
+        return 'm4c_' + new Date().getTime() + '_' + Math.floor(Math.random() * 100000);
+    }
+
+    function makeFolder(parentId, name) {
+        var data = loadCollections();
+        var id = uid();
+        data.nodes[id] = {id:id,name:name,parent:parentId || null,children:[],items:[]};
+        if (parentId && data.nodes[parentId]) data.nodes[parentId].children.push(id);
+        else data.root.push(id);
+        saveCollections(data);
+        return id;
+    }
+
+    function folderPath(data, id) {
+        var parts = [];
+        var cursor = data.nodes[id];
+        var guard = 0;
+        while (cursor && guard < 20) {
+            parts.unshift(cursor.name);
+            cursor = cursor.parent ? data.nodes[cursor.parent] : null;
+            guard++;
+        }
+        return parts.join(' / ');
+    }
+
+    function removeFolderRecursive(data, id) {
+        var folder = data.nodes[id];
+        if (!folder) return;
+        var children = folder.children ? folder.children.slice(0) : [];
+        var i;
+        for (i = 0; i < children.length; i++) removeFolderRecursive(data, children[i]);
+        if (folder.parent && data.nodes[folder.parent]) {
+            data.nodes[folder.parent].children = data.nodes[folder.parent].children.filter(function (x) { return x !== id; });
+        } else {
+            data.root = data.root.filter(function (x) { return x !== id; });
+        }
+        delete data.nodes[id];
+    }
+
+    function itemKey(item) {
+        if (!item) return '';
+        return String(item.media_type || (item.name ? 'tv' : 'movie')) + ':' + String(item.id || item.tmdb_id || item.title || item.name || '');
+    }
+
+    function cloneItem(item) {
+        var keep = [
+            'id','tmdb_id','title','original_title','name','original_name','media_type','poster_path','backdrop_path',
+            'release_date','first_air_date','vote_average','overview','genre_ids','adult','original_language','number_of_seasons'
+        ];
+        var result = {};
+        var i, key;
+        for (i = 0; i < keep.length; i++) {
+            key = keep[i];
+            if (typeof item[key] !== 'undefined') result[key] = item[key];
+        }
+        if (!result.media_type) result.media_type = item.name || item.original_name ? 'tv' : 'movie';
+        return result;
+    }
+
+    function toggleItem(folderId, item) {
+        var data = loadCollections();
+        var folder = data.nodes[folderId];
+        if (!folder || !item) return false;
+        if (!Array.isArray(folder.items)) folder.items = [];
+        var key = itemKey(item);
+        var found = -1;
+        var i;
+        for (i = 0; i < folder.items.length; i++) {
+            if (itemKey(folder.items[i]) === key) { found = i; break; }
+        }
+        if (found >= 0) folder.items.splice(found, 1);
+        else folder.items.push(cloneItem(item));
+        saveCollections(data);
+        return found < 0;
+    }
+
+    function containsItem(folderId, item) {
+        var data = loadCollections();
+        var folder = data.nodes[folderId];
+        if (!folder || !Array.isArray(folder.items)) return false;
+        var key = itemKey(item);
+        var i;
+        for (i = 0; i < folder.items.length; i++) if (itemKey(folder.items[i]) === key) return true;
+        return false;
+    }
+
+    function flattenFolders() {
+        var data = loadCollections();
+        var result = [];
+        function walk(ids, depth) {
+            var i, id, f;
+            for (i = 0; i < ids.length; i++) {
+                id = ids[i];
+                f = data.nodes[id];
+                if (!f) continue;
+                result.push({id:id,name:f.name,path:folderPath(data,id),depth:depth});
+                walk(f.children || [], depth + 1);
+            }
+        }
+        walk(data.root, 0);
+        return result;
+    }
+
+    function inputText(title, value, callback) {
+        try {
+            Lampa.Input.edit({title:title,value:value || '',free:true,nosave:true}, function (result) {
+                result = String(result || '').replace(/^\s+|\s+$/g, '');
+                if (result) callback(result);
+                else try { Lampa.Controller.toggle('content'); } catch (e) {}
+            });
+        } catch (e) {
+            try { Lampa.Noty.show('Input API недоступен'); } catch (e2) {}
+        }
+    }
+
+    function createFolderPrompt(parentId) {
+        inputText(parentId ? 'Название подпапки' : 'Название коллекции', '', function (name) {
+            makeFolder(parentId, name);
+            try { Lampa.Controller.toggle('content'); } catch (e) {}
+            setTimeout(function () { openCollections(parentId); }, 60);
+        });
+    }
+
+    function renameFolderPrompt(folderId) {
+        var data = loadCollections();
+        var folder = data.nodes[folderId];
+        if (!folder) return;
+        inputText('Новое название', folder.name, function (name) {
+            var current = loadCollections();
+            if (current.nodes[folderId]) current.nodes[folderId].name = name;
+            saveCollections(current);
+            try { Lampa.Controller.toggle('content'); } catch (e) {}
+            setTimeout(function () { openCollections(folderId); }, 60);
+        });
+    }
+
+    function openTitle(item) {
+        try {
+            if (Lampa.Router && Lampa.Router.call) {
+                Lampa.Router.call('full', item);
+                return;
+            }
+        } catch (e) {}
+        try {
+            Lampa.Activity.push({url:'',title:item.title || item.name || '',component:'full',card:item,movie:item,page:1});
+        } catch (e2) {
+            try { Lampa.Noty.show('Не удалось открыть тайтл'); } catch (e3) {}
+        }
+    }
+
+    function startSearchForFolder(folderId) {
+        var data = loadCollections();
+        var folder = data.nodes[folderId];
+        if (!folder) return;
+        inputText('Найти тайтлы для «' + folder.name + '»', '', function (query) {
+            runtime.searchTarget = folderId;
+            try { Lampa.Controller.toggle('content'); } catch (e) {}
+            try {
+                Lampa.Noty.show('В поиске: удерживай OK на карточке и отметь коллекцию «' + folder.name + '»');
+            } catch (e2) {}
+            setTimeout(function () {
+                try {
+                    if (Lampa.Router && Lampa.Router.call) {
+                        Lampa.Router.call('search', {search:query,title:query});
+                    } else {
+                        Lampa.Activity.push({url:'',title:'Поиск: ' + query,component:'search',search:query,page:1});
+                    }
+                } catch (e3) {
+                    try { Lampa.Activity.push({url:'',title:'Поиск: ' + query,component:'search',search:query,page:1}); } catch (e4) {}
+                }
+            }, 80);
+        });
+    }
+
+    function addCurrentTitle(folderId) {
+        var active;
+        try { active = Lampa.Activity.active(); } catch (e) { active = null; }
+        var item = active ? (active.card || active.movie) : null;
+        if (!item || (!item.id && !item.tmdb_id)) {
+            try { Lampa.Noty.show('Сейчас не открыта карточка фильма или сериала'); } catch (e2) {}
+            return;
+        }
+        var added = toggleItem(folderId, item);
+        try { Lampa.Noty.show(added ? 'Добавлено в коллекцию' : 'Удалено из коллекции'); } catch (e3) {}
+    }
+
+    function showTitleActions(folderId, item) {
+        try {
+            Lampa.Select.show({
+                title:item.title || item.name || 'Тайтл',
+                items:[
+                    {title:'Открыть',m4_action:'open'},
+                    {title:'Удалить из этой папки',m4_action:'remove'}
+                ],
+                onBack:function(){setTimeout(function(){openCollections(folderId);},30);},
+                onSelect:function(choice){
+                    if (!choice) return;
+                    if (choice.m4_action === 'open') openTitle(item);
+                    else if (choice.m4_action === 'remove') {
+                        toggleItem(folderId, item);
+                        try { Lampa.Noty.show('Удалено из коллекции'); } catch (e) {}
+                        setTimeout(function(){openCollections(folderId);},40);
+                    }
+                }
+            });
+        } catch (e2) { openTitle(item); }
+    }
+
+    function confirmDeleteFolder(folderId) {
+        var data = loadCollections();
+        var folder = data.nodes[folderId];
+        if (!folder) return;
+        try {
+            Lampa.Select.show({
+                title:'Удалить «' + folder.name + '» вместе с подпапками?',
+                items:[{title:'Нет',m4_action:'no'},{title:'Да, удалить',m4_action:'yes'}],
+                onBack:function(){setTimeout(function(){openCollections(folderId);},30);},
+                onSelect:function(choice){
+                    if (!choice || choice.m4_action !== 'yes') { setTimeout(function(){openCollections(folderId);},30); return; }
+                    var current = loadCollections();
+                    var parent = current.nodes[folderId] ? current.nodes[folderId].parent : null;
+                    removeFolderRecursive(current, folderId);
+                    saveCollections(current);
+                    try { Lampa.Noty.show('Папка удалена'); } catch (e) {}
+                    setTimeout(function(){openCollections(parent);},40);
+                }
+            });
+        } catch (e2) {}
+    }
+
+    function openCollections(folderId) {
+        if (!Lampa.Select || !Lampa.Select.show) {
+            try { Lampa.Noty.show('Select API недоступен'); } catch (e) {}
+            return;
+        }
+        var data = loadCollections();
+        var folder = folderId ? data.nodes[folderId] : null;
+        var childIds = folder ? (folder.children || []) : data.root;
+        var items = [];
+        var i, child, title;
+
+        items.push({title:'＋ ' + (folder ? 'Создать подпапку' : 'Создать коллекцию'),m4_action:'create'});
+        if (folder) {
+            items.push({title:'⌕ Найти и добавить тайтлы',m4_action:'search'});
+            items.push({title:'＋ Добавить открытый сейчас тайтл',m4_action:'current'});
+        }
+
+        for (i = 0; i < childIds.length; i++) {
+            child = data.nodes[childIds[i]];
+            if (!child) continue;
+            title = '▸ ' + child.name + '   [' + ((child.items || []).length) + ']';
+            items.push({title:title,m4_action:'folder',m4_id:child.id});
+        }
+
+        if (folder && Array.isArray(folder.items)) {
+            for (i = 0; i < folder.items.length; i++) {
+                items.push({
+                    title:'• ' + (folder.items[i].title || folder.items[i].name || 'Без названия'),
+                    m4_action:'title',
+                    m4_item:folder.items[i]
+                });
+            }
+        }
+
+        if (folder) {
+            items.push({title:'✎ Переименовать папку',m4_action:'rename'});
+            items.push({title:'× Удалить папку',m4_action:'delete'});
+        }
+
+        Lampa.Select.show({
+            title: folder ? folderPath(data, folderId) : 'Morph · Коллекции',
+            items: items,
+            onBack: function () {
+                if (folder && folder.parent) setTimeout(function(){openCollections(folder.parent);},40);
+                else if (folder) setTimeout(function(){openCollections(null);},40);
+                else try { Lampa.Controller.toggle('menu'); } catch (e) {}
+            },
+            onSelect: function (selected) {
+                if (!selected) return;
+                if (selected.m4_action === 'create') createFolderPrompt(folderId);
+                else if (selected.m4_action === 'search') startSearchForFolder(folderId);
+                else if (selected.m4_action === 'current') { addCurrentTitle(folderId); setTimeout(function(){openCollections(folderId);},50); }
+                else if (selected.m4_action === 'folder') setTimeout(function(){openCollections(selected.m4_id);},30);
+                else if (selected.m4_action === 'title') showTitleActions(folderId, selected.m4_item);
+                else if (selected.m4_action === 'rename') renameFolderPrompt(folderId);
+                else if (selected.m4_action === 'delete') confirmDeleteFolder(folderId);
+            }
+        });
+    }
+
+    function patchCardCollectionsMenu() {
+        if (runtime.cardMenuPatched) return;
+        try {
+            if (!Lampa.Maker || !Lampa.Maker.map) return;
+            var cardModule = Lampa.Maker.map('Card');
+            if (!cardModule || !cardModule.Menu || typeof cardModule.Menu.onCreate !== 'function') return;
+            runtime.cardMenuOriginal = cardModule.Menu.onCreate;
+            cardModule.Menu.onCreate = function () {
+                var self = this;
+                try {
+                    var favoriteList = this.menu_list && this.menu_list.filter ? this.menu_list.filter(function (menu) {
+                        return menu.title === Lampa.Lang.translate('settings_input_links');
+                    })[0] : null;
+                    if (favoriteList && typeof favoriteList.menu === 'function') {
+                        var oldMenu = favoriteList.menu;
+                        favoriteList.menu = function () {
+                            var oldItems = oldMenu.apply(favoriteList, arguments) || [];
+                            var folders = flattenFolders();
+                            var newItems = [];
+                            var i;
+                            for (i = 0; i < folders.length; i++) {
+                                (function (folderInfo) {
+                                    newItems.push({
+                                        checkbox:true,
+                                        checked:containsItem(folderInfo.id, self.data) ? itemKey(self.data) : undefined,
+                                        title:'Morph · ' + folderInfo.path,
+                                        onCheck:function () {
+                                            var added = toggleItem(folderInfo.id, self.data);
+                                            try { Lampa.Noty.show(added ? 'Добавлено: ' + folderInfo.path : 'Удалено: ' + folderInfo.path); } catch (e) {}
+                                        }
+                                    });
+                                })(folders[i]);
+                            }
+                            return newItems.concat(oldItems);
+                        };
+                    }
+                } catch (e) {}
+                return runtime.cardMenuOriginal.apply(this, arguments);
+            };
+            runtime.cardMenuPatched = true;
+            log('card collections menu patched');
+        } catch (e2) {
+            log('card menu patch unavailable');
+        }
+    }
+
+    function addCollectionsMainMenu() {
+        if (runtime.menuButton) return;
+        var svg = '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 10C5 8.89543 5.89543 8 7 8H15L18 11H29C30.1046 11 31 11.8954 31 13V27C31 28.1046 30.1046 29 29 29H7C5.89543 29 5 28.1046 5 27V10Z" stroke="currentColor" stroke-width="2.4"/><path d="M12 18H24M18 14V22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        try {
+            if (Lampa.Menu && Lampa.Menu.addButton) {
+                runtime.menuButton = Lampa.Menu.addButton(svg, Lampa.Lang && Lampa.Lang.translate ? Lampa.Lang.translate('m4_collections') : 'Коллекции', function () { openCollections(null); });
+                if (runtime.menuButton && runtime.menuButton.addClass) runtime.menuButton.addClass('m4-collections-menu');
+                log('collections main menu added');
+            }
+        } catch (e) {
+            log('main menu API unavailable');
+        }
+    }
+
+    function observeDom() {
+        if (!window.MutationObserver || runtime.observer) return;
+        try {
+            runtime.observer = new MutationObserver(function () {
+                if (runtime.applyTimer) clearTimeout(runtime.applyTimer);
+                runtime.applyTimer = setTimeout(function () {
+                    runtime.applyTimer = null;
+                    if (document.body && yes(get(KEY_ENABLED, true)) && lsGet(KEY_SAFE) !== '1') {
+                        if (!document.getElementById(STYLE_ID)) injectStyle();
+                        if (get('m4_fx', 'bokeh') !== 'off' && !document.getElementById(FX_ID)) updateFx();
+                    }
+                }, 150);
+            });
+            runtime.observer.observe(document.body, {subtree:true,childList:true});
+        } catch (e) {}
+    }
+
+    function registerLanguage() {
+        try {
+            if (Lampa.Lang && Lampa.Lang.add) {
+                Lampa.Lang.add({
+                    m4_collections:{ru:'Коллекции',en:'Collections',uk:'Колекції',de:'Sammlungen',fr:'Collections',es:'Colecciones'},
+                    m4_add_titles:{ru:'Добавить тайтлы',en:'Add titles',uk:'Додати тайтли',de:'Titel hinzufügen',fr:'Ajouter des titres',es:'Añadir títulos'}
+                });
+            }
+        } catch (e) {}
     }
 
     function markHealthy() {
         lsSet(KEY_BOOT, 'healthy:' + VERSION);
-        lsRemove(KEY_RECOVERY);
+        runtime.started = true;
         log('healthy');
     }
 
     function start() {
-        if (state.started) return;
+        var previous = lsGet(KEY_BOOT) || '';
+        purgeLegacy();
+        registerLanguage();
+        registerSettings();
+        addCollectionsMainMenu();
+        patchCardCollectionsMenu();
+
+        if (previous.indexOf('booting:4.0.0-clean-core') === 0) {
+            lsSet(KEY_SAFE, '1');
+            lsSet(KEY_BOOT, 'safe');
+            try { Lampa.Noty.show('Morph UI запущен в Safe Mode после незавершённого старта'); } catch (e0) {}
+            return;
+        }
+
+        if (lsGet(KEY_SAFE) === '1') {
+            log('safe mode active');
+            return;
+        }
+
+        if (!yes(get(KEY_ENABLED, true))) {
+            log('disabled by setting');
+            return;
+        }
+
         try {
-            registerSettings();
-
-            if (!yes(get(KEY_ENABLED, true))) {
-                clean();
-                lsSet(KEY_BOOT, 'disabled-by-user');
-                return;
-            }
-
-            if (startInSafeMode) {
-                clean();
-                lsSet(KEY_BOOT, 'safe-mode');
-                try { if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI запущен в Safe Mode'); } catch (e0) {}
-                return;
-            }
-
             lsSet(KEY_BOOT, 'booting:' + VERSION + ':' + new Date().getTime());
             injectStyle();
-            createHero();
             apply();
-            createSplash();
-            observe();
-            state.started = true;
-
-            if (Lampa.Listener && Lampa.Listener.follow) {
-                try {
-                    Lampa.Listener.follow('activity', function () {
-                        setTimeout(function () { try { updateMode(); scan(); } catch (e) {} }, 120);
-                    });
-                } catch (e2) {}
-            }
-
-            setTimeout(function () {
-                try { if (state.started && document.body) markHealthy(); }
-                catch (e) { startInSafeMode = true; disableRecovery('health check failed'); }
-            }, 3600);
-
+            observeDom();
+            setTimeout(markHealthy, 3500);
             log('started');
         } catch (e) {
-            startInSafeMode = true;
-            disableRecovery('startup exception');
+            lsSet(KEY_SAFE, '1');
+            lsSet(KEY_BOOT, 'safe');
+            purgeLegacy();
             log('startup exception: ' + (e && e.message ? e.message : e));
-            try {
-                registerSettings();
-                if (window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Morph UI: Safe Mode после ошибки');
-            } catch (e2) {}
+            try { Lampa.Noty.show('Morph UI: Safe Mode после ошибки'); } catch (e2) {}
         }
     }
 
