@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.0.1
+ * Lampa Studio 3.1.0
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -30,11 +30,25 @@
         rose: ['#21121e', '#382236', '#ffa3dc'],
         cherry: ['#200f16', '#3c1b27', '#ff7493'],
         olive: ['#191b10', '#2b2e1e', '#cddd83'],
-        mono: ['#121315', '#25272d', '#e3e7ed']
+        mono: ['#121315', '#25272d', '#e3e7ed'],
+        cinema: ['#17110f', '#33201c', '#ffc2a1'],
+        neon: ['#10102a', '#241d49', '#fca1ff'],
+        mint: ['#0b2020', '#163637', '#58f3c9'],
+        lime: ['#141e12', '#213522', '#c4f65f'],
+        saffron: ['#21130b', '#4b2b15', '#ffa43a'],
+        glacier: ['#091725', '#193a58', '#7fe2ff'],
+        berry: ['#21132c', '#372346', '#fa8cd3'],
+        copper: ['#1e140d', '#3b271f', '#e9a874'],
+        petrol: ['#0d1a26', '#183a47', '#5bcce6'],
+        indigo: ['#101232', '#22234a', '#99a5ff'],
+        garnet: ['#240d17', '#491f32', '#ff7899'],
+        cream: ['#221e18', '#423829', '#f5dcad']
     };
     var themeNames = { graphite: 'Графит', ocean: 'Океан', sunset: 'Закат', emerald: 'Изумруд',
         violet: 'Аметист', cobalt: 'Кобальт', ice: 'Лёд', amber: 'Янтарь', rose: 'Орхидея',
-        cherry: 'Вишня', olive: 'Олива', mono: 'Монохром' };
+        cherry: 'Вишня', olive: 'Олива', mono: 'Монохром', cinema: 'Киноплёнка', neon: 'Неоновая ночь', mint: 'Мята',
+        lime: 'Лайм', saffron: 'Шафран', glacier: 'Ледник', berry: 'Ягодная', copper: 'Медь',
+        petrol: 'Морская глубина', indigo: 'Индиго', garnet: 'Гранат', cream: 'Тёплый крем' };
     var shapes = { radius: 'Свой радиус', square: 'Прямоугольник', soft: 'Мягкий квадрат', pill: 'Капсула' };
     var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Стекло', minimal: 'Минимализм' };
     var packs = { native: 'Штатные', line: 'Контурные', badge: 'В плашках' };
@@ -53,7 +67,9 @@
         filmSummary: true, panelOpacity: '92', actionIcons: 'label', font: 'system',
         homeBackdrop: 'frame', homeImage: '', homeShade: '35', focusMove: 'inherit', focusMoveStrength: '60',
         glowLoad: 'low', pulseLoad: 'once', filmAlign: 'left', filmVertical: 'bottom', logoAlign: 'left',
-        logoWidth: '60', logoOffset: '0', filmShade: '22', filmGradient: '82'
+        logoWidth: '60', filmShade: '22', filmGradient: '82', filmScale: '100',
+        uiScale: '100', textScale: '100', headerScale: '100', settingsFirst: true,
+        bannerOpacity: '100', carouselSpeed: '8'
     };
     var icons = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 9h18m-12 0v11"/></svg>';
 
@@ -62,8 +78,11 @@
     var verticalNames = { top: 'Сверху', middle: 'По центру', bottom: 'Снизу' };
     var motionTypes = { inherit: 'По эффекту', still: 'Без движения', zoom: 'Приближение', lift: 'Подъём',
         tilt: 'Наклон', float: 'Подъём и приближение', shrink: 'Уменьшение' };
-    var fontNames = { system: 'Системный', inter: 'Inter', golos: 'Golos Text', roboto: 'Roboto' };
-    var sections = { theme: 'Внешний вид', focus: 'Эффекты фокуса', home: 'Главная', catalog: 'Каталог', film: 'Страница фильма' };
+    var fontNames = { system: 'Системный', inter: 'Inter', golos: 'Golos Text', roboto: 'Roboto',
+        noto: 'Noto Sans', ubuntu: 'Ubuntu', manrope: 'Manrope', montserrat: 'Montserrat',
+        arimo: 'Arimo', rubik: 'Rubik', plex: 'IBM Plex Sans' };
+    var sections = { home: 'Главная и карусель', homeback: 'Фон главной', film: 'Карточка фильма', catalog: 'Каталог и эффекты фокуса',
+        theme: 'Тема, шрифты и масштаб', header: 'Верхняя панель' };
     var glyphs = {
         play: ['Воспроизведение', 'M8 5l12 7-12 7z'], stream: ['Онлайн', 'M3 5h18v13H3z M9 21h6m-5-13 6 3.5-6 3.5z'],
         trailer: ['Трейлер', 'M3 7h18v13H3zM3 7l2-4h16l-2 4M8 3l2 4m4-4 2 4'],
@@ -76,7 +95,23 @@
         settings: ['Настройки', 'M5 5h14M5 12h14M5 19h14M9 3v4m7 3v4m-6 3v4'],
         grid: ['Каталог', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
         search: ['Поиск', 'M10 4a6 6 0 100 12 6 6 0 000-12zm5 11 5 5'],
-        star: ['Звезда', 'M12 3l3 6 6 1-4.5 4.5 1 6L12 18l-5.5 2.5 1-6L3 10l6-1z']
+        star: ['Звезда', 'M12 3l3 6 6 1-4.5 4.5 1 6L12 18l-5.5 2.5 1-6L3 10l6-1z'],
+        circlePlay: ['Пуск в круге', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM10 8l6 4-6 4z'],
+        projector: ['Кинокамера', 'M3 7h12v10H3zM15 10l6-3v10l-6-3'],
+        headphones: ['Наушники', 'M4 13v-2a8 8 0 0 1 16 0v2M4 12h4v7H4zM16 12h4v7h-4z'],
+        folder: ['Папка', 'M3 6h7l2 3h9v10H3z'],
+        list: ['Список', 'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11'],
+        history: ['История', 'M3 12a9 9 0 1 1 3 6M3 5v7h7m2-5v5l4 2'],
+        cloud: ['Облако', 'M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 0 10z'],
+        bookmarkAdd: ['Добавить закладку', 'M6 4h12v16l-6-4-6 4zM12 7v6M9 10h6'],
+        eye: ['Глаз', 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0z'],
+        calendar: ['Календарь', 'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5'],
+        clock: ['Часы', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zm-9-5v5l3 2'],
+        screen: ['Экран', 'M3 5h18v13H3zM8 21h8m-4-3v3'],
+        layers: ['Слои', 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5'],
+        spark: ['Искра', 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z'],
+        person: ['Профиль', 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 8 0 0 1 16 0'],
+        globe: ['Глобус', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18z']
     };
     var filmActions = [
         ['.button--play', 'play', 'Смотреть', 'play'], ['.button--book', 'book', 'Избранное', 'bookmark'],
@@ -111,13 +146,13 @@
     var restoreSection = true;
     var settingsPosition = {};
 
-    function openSection(key) {
+    function openSection(key, targetIndex) {
         if (!app.Settings || !app.Settings.create || !owns(sections, key)) return;
         var name = id + '_' + key;
         currentSection = key;
         write('last_section', key);
         var position = read('settings_position', {});
-        var index = Number(position && position[key]) || 0;
+        var index = targetIndex === undefined ? Number(position && position[key]) || 0 : targetIndex;
         app.Settings.create(name, { last_index: index, onBack: function () {
             restoreSection = false;
             app.Settings.create(id);
@@ -130,14 +165,234 @@
         }), function (item) { openSection(item.value); });
     }
 
+    var carouselIndex = 0;
+    var carouselTimer;
+    var carouselCard;
+    var carouselShortcut;
+    var lastBannerCard;
+    var carouselModes = { favorites: true, recommendations: true };
+    var headerLabels = { search: 'Поиск', settings: 'Настройки Lampa', bell: 'Уведомления',
+        broadcast: 'Трансляция', fullscreen: 'Полный экран', profile: 'Профиль',
+        time: 'Часы и дата', markers: 'Индикаторы', title: 'Заголовок экрана', menu: 'Кнопка меню', logo: 'Логотип' };
+
+    function usableCard(card) {
+        return card && card.id && (card.name || card.title) && !card.adult && !card.blocked && !card.lgbt && !card.profile_path;
+    }
+
+    function carouselCards(row) {
+        var entries = [];
+        if (settings.banner === 'favorites' && app.Favorite && app.Favorite.get) {
+            ['book', 'like', 'scheduled', 'look'].forEach(function (type) {
+                try { entries = entries.concat(app.Favorite.get({ type: type }) || []); } catch (error) {}
+            });
+        }
+        if (settings.banner === 'recommendations' && row) {
+            var rows = Array.prototype.slice.call(home.querySelectorAll('.items-line'));
+            var recommended = rows.filter(function (line) {
+                return /рекоменд|понрав|recommend/i.test((line.querySelector('.items-line__title') || {}).textContent || '');
+            });
+            var sources = recommended.length ? recommended : rows.slice(0, 3);
+            sources.forEach(function (line) {
+                entries = entries.concat(Array.prototype.map.call(line.querySelectorAll('.card'), cardData));
+            });
+        }
+        var seen = {};
+        return entries.filter(function (card) {
+            if (!usableCard(card)) return false;
+            var key = mediaKey(card);
+            if (owns(seen, key)) return false;
+            seen[key] = true;
+            return true;
+        }).slice(0, 16);
+    }
+
+    function openBannerCard(card) {
+        if (!usableCard(card) || !app.Activity || !app.Activity.push) return;
+        var tv = Boolean(card.first_air_date || card.original_name || card.media_type === 'tv' || card.number_of_seasons);
+        app.Activity.push({ component: 'full', id: card.id, card: card,
+            method: tv ? 'tv' : 'movie', source: card.source || 'tmdb' });
+    }
+
+    function stepCarousel(amount) {
+        if (!home) return;
+        var row = home && home.querySelector('.items-line');
+        var cards = carouselCards(row);
+        if (!cards.length) { scheduleCarousel(); return; }
+        carouselIndex = ((carouselIndex + amount) % cards.length + cards.length) % cards.length;
+        renderBanner();
+        scheduleCarousel();
+    }
+
+    function scheduleCarousel() {
+        window.clearTimeout(carouselTimer);
+        var seconds = number(settings.carouselSpeed, 0, 20, 8);
+        if (!home || !carouselModes[settings.banner] || !seconds) return;
+        carouselTimer = window.setTimeout(function tick() {
+            if (home && !/settings|select|modal|player/.test(controllerName() || '')) stepCarousel(1);
+            else scheduleCarousel();
+        }, seconds * 1000);
+    }
+
+    function showCarouselList() {
+        if (!home) return;
+        var row = home.querySelector('.items-line');
+        var cards = carouselCards(row);
+        if (!cards.length) { notice('В карусели пока нет фильмов'); return; }
+        var commands = [
+            { title: 'Предыдущий слайд', direction: -1 },
+            { title: 'Следующий слайд', direction: 1 }
+        ];
+        selectMenu('Карусель · открыть фильм', commands.concat(cards.map(function (card, index) {
+            return { title: plain(card.title || card.name, 100), value: card, selected: index === carouselIndex };
+        })), function (item) {
+            if (item.direction) {
+                stepCarousel(item.direction);
+                showCarouselList();
+            } else openBannerCard(item.value);
+        });
+    }
+
+    function syncCarouselShortcut() {
+        if (!app.Head || !app.Head.addIcon) return;
+        var show = Boolean(home && carouselModes[settings.banner]);
+        if (show && !carouselShortcut) {
+            carouselShortcut = node(app.Head.addIcon(glyphMarkup('layers'), showCarouselList));
+            if (carouselShortcut) {
+                carouselShortcut.classList.add('ls-carousel-shortcut');
+                carouselShortcut.setAttribute('aria-label', 'Карусель');
+                carouselShortcut.setAttribute('title', 'Карусель');
+            }
+        }
+        if (carouselShortcut) {
+            toggle(carouselShortcut, 'hide', !show);
+            toggle(carouselShortcut, 'selector', show);
+        }
+    }
+
+    function headerItems() {
+        var header = document.querySelector('.head');
+        if (!header) return [];
+        var fields = [
+            ['title', '.head__title'], ['time', '.head__time'], ['markers', '.head__markers'],
+            ['menu', '.head__menu-icon'], ['logo', '.head__logo-icon']
+        ];
+        var result = fields.map(function (entry) {
+            return { key: entry[0], el: header.querySelector(entry[1]), group: 'bar' };
+        }).filter(function (entry) { return entry.el; });
+        var keys = {};
+        Array.prototype.forEach.call(header.querySelectorAll('.head__actions > .head__action:not(.ls-carousel-shortcut)'), function (el, index) {
+            var use = el.querySelector('use');
+            var symbol = use && (use.getAttribute('href') || use.getAttribute('xlink:href'));
+            var cls = (el.className.match(/\b(?:open|item|full)--[\w-]+/) || [])[0];
+            var key = el.lsHeaderKey || (symbol || cls || 'action-' + index).replace(/^#sprite-|^(?:open|item|full)--/, '');
+            if (owns(keys, key)) key += '-' + index;
+            keys[key] = true;
+            el.lsHeaderKey = key;
+            result.push({ key: key, el: el, group: 'actions' });
+        });
+        return result;
+    }
+
+    function arrangeHeader() {
+        var config = read('header_items', {}) || {};
+        headerItems().forEach(function (entry) {
+            var el = entry.el;
+            var item = settings.enabled && owns(config, entry.key) ? config[entry.key] : {};
+            if (!el.lsHeaderBase) el.lsHeaderBase = { order: el.style.order, size: el.style.fontSize };
+            el.style.order = item.rank === undefined ? el.lsHeaderBase.order : String(number(item.rank, -20, 20, 0));
+            el.style.fontSize = item.size === undefined ? el.lsHeaderBase.size : number(item.size, 60, 150, 100) + '%';
+            toggle(el, 'ls-header-hidden', Boolean(item.hidden));
+            if (item.hidden && el.classList.contains('selector')) {
+                el.lsHeaderSelector = true;
+                el.classList.remove('selector');
+            } else if (!item.hidden && el.lsHeaderSelector) {
+                el.classList.add('selector');
+                el.lsHeaderSelector = false;
+            }
+            var icon = el.querySelector('.ls-header-icon');
+            if (item.icon && !icon) {
+                icon = element('span', 'ls-header-icon');
+                el.insertBefore(icon, el.firstChild);
+            }
+            if (icon && icon.lsGlyph !== item.icon) {
+                icon.lsGlyph = item.icon;
+                icon.innerHTML = glyphMarkup(item.icon);
+            }
+            toggle(el, 'ls-header-replaced', Boolean(glyphMarkup(item.icon)));
+        });
+    }
+
+    function editHeader(selected) {
+        var entries = headerItems();
+        if (!entries.length) return notice('Верхняя панель ещё не загрузилась');
+        var config = read('header_items', {}) || {};
+        selectMenu('Верхняя панель · элементы', entries.map(function (entry) {
+            var item = owns(config, entry.key) ? config[entry.key] : {};
+            return { title: headerLabels[entry.key] || plain(entry.el.title || entry.key, 60),
+                subtitle: (item.hidden ? 'Скрыт' : 'Виден') + ' · размер ' + (item.size || 100) + '% · порядок ' + (item.rank || 0),
+                value: entry, selected: selected === entry.key };
+        }), function (item) { editHeaderItem(item.value); });
+    }
+
+    function editHeaderItem(entry) {
+        var config = read('header_items', {}) || {};
+        var item = owns(config, entry.key) ? config[entry.key] : {};
+        function save(key, value) {
+            if (/^(?:__proto__|constructor|prototype)$/.test(entry.key)) return;
+            item[key] = value;
+            config[entry.key] = item;
+            write('header_items', config);
+            arrangeHeader();
+            editHeaderItem(entry);
+        }
+        var choices = [{ title: item.hidden ? 'Показать' : 'Скрыть', value: 'hide' },
+            { title: 'Размер', value: 'size' }, { title: 'Порядок в своей группе', value: 'rank' },
+            { title: 'Сбросить элемент', value: 'reset' }];
+        if (entry.group === 'actions') choices.push({ title: 'Заменить иконку', value: 'icon' });
+        selectMenu(headerLabels[entry.key] || entry.key, choices, function (choice) {
+            if (choice.value === 'hide') save('hidden', !item.hidden);
+            if (choice.value === 'reset') {
+                delete config[entry.key];
+                write('header_items', config);
+                arrangeHeader();
+                editHeader(entry.key);
+            }
+            if (choice.value === 'size' || choice.value === 'rank') {
+                var values = choice.value === 'size' ? steps([60, 75, 85, 100, 115, 135, 150], '%') :
+                    { '-20': 'В начало', '-10': 'Ближе к началу', '-5': 'Чуть раньше', '0': 'Обычный порядок',
+                        '5': 'Чуть позже', '10': 'Ближе к концу', '20': 'В конец' };
+                selectMenu(choice.title, Object.keys(values).map(function (value) {
+                    return { title: values[value], value: value, selected: String(item[choice.value] || 0) === value };
+                }), function (next) { save(choice.value, next.value); }, function () { editHeaderItem(entry); });
+            }
+            if (choice.value === 'icon') {
+                var icons = [{ title: 'Исходная иконка', value: '' }];
+                Object.keys(glyphs).forEach(function (key) {
+                    icons.push({ title: glyphs[key][0], value: key, template: 'selectbox_icon', icon: glyphMarkup(key) });
+                });
+                selectMenu('Иконка', icons, function (icon) { save('icon', icon.value); },
+                    function () { editHeaderItem(entry); });
+            }
+        }, function () { editHeader(entry.key); });
+    }
+
     function rememberSettings() {
         if (!app.Settings || !app.Settings.listener) return;
         app.Settings.listener.follow('open', function (event) {
             var name = event && event.name;
+            if (name === 'main') {
+                var list = node(event.body);
+                var studio = list && list.querySelector('[data-component="' + id + '"]');
+                if (studio && studio.parentNode) {
+                    if (settings.settingsFirst) studio.parentNode.insertBefore(studio, studio.parentNode.firstChild);
+                    else studio.parentNode.appendChild(studio);
+                }
+            }
             if (name === id) {
                 currentSection = 'root';
                 if (!restoreSection) { restoreSection = true; return; }
                 var last = read('last_section', '');
+                if (last === 'focus') last = 'catalog';
                 if (owns(sections, last)) window.setTimeout(function () {
                     if (currentSection === 'root' && controllerName() === 'settings_component') openSection(last);
                 }, 0);
@@ -487,6 +742,14 @@
             settings[key] = typeof defaults[key] === 'boolean' ? flag(value, defaults[key]) : value;
         });
         var palette = activeColors();
+        root.style.setProperty('--ls-ui-scale', number(settings.uiScale, 80, 125, 100) / 100);
+        root.style.setProperty('--ls-text-scale', number(settings.textScale, 80, 140, 100) / 100);
+        root.style.setProperty('--ls-header-size',
+            number(settings.headerScale, 75, 135, 100) * number(settings.uiScale, 80, 125, 100) / 100 + '%');
+        root.style.setProperty('--ls-banner-opacity', number(settings.bannerOpacity, 0, 100, 100) / 100);
+        root.style.setProperty('--ls-home-opacity', 1 - number(settings.homeShade, 0, 100, 35) / 100);
+        arrangeHeader();
+        scheduleCarousel();
         if (settings.iconPack === 'badge') settings.iconPack = 'line';
         root.style.setProperty('--ls-panel-alpha', String(number(settings.panelOpacity, 0, 100, 92) / 100));
         var surface = palette[1].slice(1);
@@ -558,19 +821,63 @@
         return options;
     }
 
+    function settingRow(name) {
+        return document.querySelector('.settings__body [data-name="' + id + '_' + name + '"]');
+    }
+
+    function restoreSetting(section, name) {
+        if (!section || !owns(sections, section)) return;
+        var row = name && settingRow(name);
+        if (!row || controllerName() !== 'settings_component' ||
+                !document.body.classList.contains('settings--open')) {
+            if (controllerName() !== 'settings_component') app.Controller.toggle('settings', true);
+            openSection(section);
+            row = name && settingRow(name);
+        }
+        if (row && app.Controller.focus) app.Controller.focus(row);
+    }
+
     function option(key, type, title, values, description) {
-        var param = { name: id + '_' + key, type: type, default: defaults[key] };
-        if (values) param.values = values;
+        var section = settingsSection.slice(id.length + 1);
+        var param = { name: id + '_' + key, type: type === 'select' ? 'button' : type, default: defaults[key] };
         if (type === 'input') {
             param.values = '';
             param.placeholder = description || '';
+        }
+        function textValue(row) {
+            var value = row && row.querySelector('.ls-setting-value');
+            if (value) value.textContent = values[member(values, read(key, defaults[key]), defaults[key])] || '';
         }
         app.SettingsApi.addParam({
             component: settingsSection,
             param: param,
             field: { name: title, description: description },
-            onRender: type === 'input' ? function (item) { item.attr('data-string', 'true'); } : undefined,
-            onChange: safe(updateSettings)
+            onRender: function (item) {
+                if (type === 'input') item.attr('data-string', 'true');
+                if (type === 'select') {
+                    var row = node(item);
+                    var name = row && row.querySelector('.settings-param__name');
+                    if (!name) return;
+                    name.appendChild(element('span', 'ls-setting-value'));
+                    textValue(row);
+                }
+            },
+            onChange: safe(function () {
+                if (type !== 'select') {
+                    updateSettings();
+                    if (type !== 'title') restoreSetting(section, key);
+                    return;
+                }
+                var current = read(key, defaults[key]);
+                selectMenu(title, Object.keys(values).map(function (value) {
+                    return { title: values[value], value: value, selected: String(current) === value };
+                }), function (item) {
+                    write(key, item.value);
+                    updateSettings();
+                    restoreSetting(section, key);
+                    textValue(settingRow(key));
+                }, function () { restoreSetting(section, key); });
+            })
         });
     }
 
@@ -595,9 +902,15 @@
         var controller = app.Controller;
         var current = controller.enabled && controller.enabled();
         var route = current && current.name && current.name !== 'select' ? current.name : 'settings_component';
-        function restore() { controller.toggle(route || 'settings_component'); }
+        var section = route === 'settings_component' ? currentSection : '';
+        var focused = section && document.querySelector('.settings__body .settings-param.focus');
+        var key = focused && (focused.getAttribute('data-name') || '').slice(id.length + 1);
+        function restore() {
+            if (controllerName() !== route) controller.toggle(route, true);
+            if (section) restoreSetting(section, key);
+        }
         app.Select.show({
-            title: title, items: items, onBack: back || restore,
+            title: title, items: items, onBack: function () { restore(); if (back) back(); },
             onSelect: function (item) { restore(); handle(item); }
         });
     }
@@ -739,15 +1052,15 @@
         setImage(hero.logo, logoUrl);
         var nativeArt = nativeBackdrop(page.body);
         var useArt = safeArt && !page.body.classList.contains('ls-detail-no-backdrop');
-        var posterNode = start.querySelector('.full-start-new__img, .full-start__img');
-        paintImage(hero.art, useArt ? [nativeArt, artwork(movie, false, true), renderedImage(posterNode), artwork(movie, true)] : []);
+        paintImage(hero.art, useArt ? [nativeArt, artwork(movie, false, true)] : []);
         var overview = plain(movie.overview, 1000);
         hero.synopsis.textContent = settings.filmSummary && !page.body.classList.contains('ls-detail-no-description') && !movie.adult
             ? overview.slice(0, 170) + (overview.length > 170 ? '…' : '') : '';
     }
 
     function registerSettings() {
-        app.SettingsApi.addComponent({ component: id, name: 'Lampa Studio', icon: icons });
+        app.SettingsApi.addComponent({ component: id, name: 'Lampa Studio', icon: icons,
+            before: read('settingsFirst', true) ? 'interface' : undefined });
         Object.keys(sections).forEach(function (key) {
             if (app.Template && app.Template.add) app.Template.add('settings_' + id + '_' + key, '<div></div>');
             else app.SettingsApi.addComponent({ component: id + '_' + key, name: sections[key], icon: icons });
@@ -757,6 +1070,9 @@
         settingsSection = id;
         option('enabled', 'trigger', 'Включить оформление');
         action('sections', 'Разделы Lampa Studio ▾', chooseSection);
+        Object.keys(sections).forEach(function (key) {
+            action('goto_' + key, sections[key], function () { openSection(key); });
+        });
         action('editActive', 'Редактор открытого фильма', function () {
             syncActivity();
             if (fullPage) showEditor(fullPage, 'settings_component');
@@ -769,9 +1085,12 @@
                 function (value) { root.style.setProperty('--ls-panel-alpha', String(1 - value / 100)); },
                 function (value) { write('panelOpacity', String(100 - value)); updateSettings(); });
         });
+        option('uiScale', 'select', 'Размер элементов интерфейса', steps([80, 90, 100, 110, 125], '%'));
+        option('textScale', 'select', 'Размер текста', steps([80, 90, 100, 110, 120, 130, 140], '%'));
+        option('settingsFirst', 'trigger', 'Поднять Lampa Studio в списке настроек');
         option('font', 'select', 'Шрифт интерфейса', fontNames, 'Кириллица и латиница. При недоступности загрузки используется системный шрифт.');
         action('menuItems', 'Иконки и названия бокового меню', function () { editActions(null); });
-        action('palettes', 'Выбрать палитру', choosePalette, '12 тем с цветными образцами');
+        action('palettes', 'Выбрать палитру', choosePalette, '24 темы с цветными образцами');
         action('colors', 'Настроить цвета', chooseColorTarget, 'Цвет фона, панелей и акцента');
         action('profiles', 'Мои палитры', showProfiles, 'Сохранение и применение трёх своих палитр');
         option('panel', 'select', 'Панели и боковое меню', { floating: 'Плавающие', solid: 'Цельные', native: 'Штатные' });
@@ -782,7 +1101,7 @@
         option('iconPack', 'select', 'Пак значков', packs);
         option('actionIcons', 'select', 'Подписи у кнопок фильма', { label: 'Иконка и подпись', icon: 'Только иконка' });
         option('loader', 'select', 'Анимация загрузки', { static: 'Статичная · низкая', native: 'Штатная', ring: 'Кольцо · низкая', dots: 'Три точки · низкая', orbit: 'Орбита со свечением · средняя', bar: 'Штрих · низкая' });
-        settingsSection = id + '_focus';
+        settingsSection = id + '_catalog';
         option('focusMove', 'select', 'Движение с любым выделением', motionTypes);
         option('focusMoveStrength', 'select', 'Сила движения карточки', steps([0, 20, 40, 60, 80, 100], '%'));
         option('glowLoad', 'select', 'Размер и нагрузка свечения', { low: 'Компактное · низкая', medium: 'Широкое · средняя', high: 'Мягкое широкое · повышенная' });
@@ -790,12 +1109,15 @@
         option('focusStrength', 'select', 'Сила эффекта', steps([0, 15, 30, 45, 60, 75, 90, 100], '%'));
         option('focus', 'select', 'Эффект при наведении или фокусе пульта', focusStyles);
         option('motion', 'select', 'Длительность эффекта', steps([0, 90, 180, 260, 360], ' мс'));
-        settingsSection = id + '_home';
-        option('home', 'title', 'Главная');
+        settingsSection = id + '_homeback';
+        option('home', 'title', 'Фон главной');
         option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие, 780 px · повышенная', custom: 'Своя картинка · зависит от размера' });
         option('homeShade', 'select', 'Затемнение фона главной', steps([0, 15, 35, 55, 75, 90], '%'));
         option('homeImage', 'input', 'Картинка для фона главной', null, 'Прямой HTTPS-адрес.');
-        option('banner', 'select', 'Баннер', { off: 'Выключен', focus: 'По выбранной карточке', fixed: 'Закреплённый фильм или сериал', custom: 'Своя картинка и текст' });
+        settingsSection = id + '_home';
+        option('banner', 'select', 'Что показывать в баннере', { off: 'Выключен', focus: 'Выделенная карточка', fixed: 'Закреплённый фильм или сериал', favorites: 'Карусель избранного', recommendations: 'Карусель рекомендаций каталога', custom: 'Своя картинка и текст' });
+        option('carouselSpeed', 'select', 'Интервал карусели', { '0': 'Вручную', '5': '5 с', '8': '8 с', '12': '12 с', '20': '20 с' });
+        option('bannerOpacity', 'select', 'Видимость изображения баннера', steps([0, 20, 40, 60, 80, 100], '%'));
         option('bannerHeight', 'select', 'Высота баннера', { short: 'Низкий', normal: 'Средний', tall: 'Высокий', hero: 'До двух третей экрана' });
         option('bannerArt', 'select', 'Изображение баннера', { both: 'Кадр и постер', frame: 'Кадр', poster: 'Постер' });
         option('bannerFit', 'select', 'Масштаб изображения', { cover: 'Заполнить', contain: 'Вписать' });
@@ -816,11 +1138,8 @@
         option('score', 'trigger', 'Показывать рейтинг');
         settingsSection = id + '_film';
         option('details', 'title', 'Страница фильма или сериала');
-        option('filmAlign', 'select', 'Выравнивание информации', alignNames);
-        option('filmVertical', 'select', 'Положение информации по высоте', verticalNames);
-        option('logoAlign', 'select', 'Положение логотипа по горизонтали', alignNames);
+        option('filmScale', 'select', 'Размер блока в левом нижнем углу', steps([70, 85, 100, 115, 135], '%'));
         option('logoWidth', 'select', 'Ширина логотипа', steps([25, 40, 60, 80, 100], '%'));
-        option('logoOffset', 'select', 'Сдвиг логотипа по высоте', steps([-80, -40, -20, 0, 20, 40, 80], ' px'));
         option('filmShade', 'select', 'Затемнение всего кадра', steps([0, 15, 22, 35, 55, 75, 90], '%'));
         option('filmGradient', 'select', 'Затемнение под информацией', steps([0, 20, 40, 60, 82, 100], '%'));
         option('filmTitle', 'select', 'Заголовок в кинозале', { auto: 'Логотип при наличии', text: 'Название фильма' });
@@ -831,6 +1150,9 @@
         option('tagline', 'trigger', 'Показывать слоган');
         option('reactions', 'trigger', 'Показывать блок реакций');
         option('description', 'trigger', 'Показывать описание');
+        settingsSection = id + '_header';
+        option('headerScale', 'select', 'Размер верхней панели', steps([75, 85, 100, 115, 135], '%'));
+        action('headerItems', 'Элементы верхней панели', editHeader);
         settingsSection = id;
         app.SettingsApi.addParam({
             component: id,
@@ -884,6 +1206,7 @@
         syncFilm(active, container);
         watchHome();
         decorateActions();
+        arrangeHeader();
     }
 
     function syncFilm(active, container) {
@@ -917,11 +1240,16 @@
             if (home) home.classList.remove('ls-home-stage');
             if (homeArt && homeArt.parentNode) homeArt.parentNode.removeChild(homeArt);
             homeArt = null;
+            root.classList.remove('ls-ambient-active');
             home = next;
+            carouselIndex = 0;
+            scheduleCarousel();
             if (home) {
 
                 homeArt = element('div', 'ls-home-art');
-                home.insertBefore(homeArt, home.firstChild);
+                var native = document.querySelector('.background');
+                if (native && native.parentNode) native.parentNode.insertBefore(homeArt, native.nextSibling);
+                else home.insertBefore(homeArt, home.firstChild);
             }
             if (home && window.MutationObserver) {
                 if (!observer) observer = new MutationObserver(function (mutations) {
@@ -930,7 +1258,10 @@
                 observer.observe(home, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-src'] });
             }
         }
-        scheduleBanner();
+        syncCarouselShortcut();
+        if (home && !banner) renderBanner();
+        else scheduleBanner();
+        if (!home) window.clearTimeout(carouselTimer);
     }
 
     function scheduleBanner() {
@@ -972,9 +1303,10 @@
 
     function renderBanner() {
         var row = home.querySelector('.items-line');
-        if (!row) return;
+        var mount = row || home.querySelector('.activity__body') || home;
         var content;
         if (settings.banner === 'custom') {
+            carouselCard = null;
             content = {
                 title: plain(settings.bannerTitle, 100),
                 text: plain(settings.bannerText, 230),
@@ -984,23 +1316,28 @@
             };
         } else {
             var current = focusedCard && home.contains(focusedCard) ? focusedCard : home.querySelector('.card.focus');
-            var choice = cardData(current) ? current : firstCard(row);
-            var card = (settings.banner === 'fixed' ? read('pinned', null) || cardData(choice) : cardData(choice)) || {};
+            var choice = cardData(current) ? current : row && firstCard(row);
+            var candidates = carouselModes[settings.banner] ? carouselCards(row) : [];
+            if (candidates.length && carouselIndex >= candidates.length) carouselIndex = 0;
+            carouselCard = candidates[carouselIndex] || null;
+            var card = carouselCard || (settings.banner === 'fixed' ? read('pinned', null) || cardData(choice) : cardData(choice)) ||
+                (settings.banner === 'focus' ? lastBannerCard : null) || {};
+            if (settings.banner === 'focus' && usableCard(card)) lastBannerCard = card;
             var year = plain(card.release_date || card.first_air_date || card.release_year, 10).slice(0, 4);
             var rating = Number(card.vote_average);
             var labels = [];
             if (/^[1-9]\d{3}$/.test(year)) labels.push(year);
             if (rating > 0 && rating <= 10) labels.push('★ ' + rating.toFixed(1));
-            var thumb = settings.banner !== 'fixed' && choice && choice.querySelector('img.card__img, .card__view img');
+            var thumb = !carouselCard && settings.banner !== 'fixed' && choice && choice.querySelector('img.card__img, .card__view img');
             var rendered = renderedImage(thumb);
             var backdrop = artwork(card, false, true);
             var poster = artwork(card, true) || rendered;
             var lowFrame = tmdbImage(card.backdrop_path, settings.homeBackdrop === 'soft' ? 'w300' : 'w780');
             var ambient = settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) :
-                settings.homeBackdrop === 'soft' || settings.homeBackdrop === 'blur' ? lowFrame || backdrop || rendered : backdrop || rendered;
+                settings.homeBackdrop === 'soft' || settings.homeBackdrop === 'blur' ? lowFrame || backdrop : backdrop;
             if (settings.homeBackdrop === 'gradient') ambient = '';
             content = {
-                poster: settings.bannerArt === 'both' && backdrop ? poster : '',
+                poster: settings.bannerArt === 'both' || settings.bannerArt === 'poster' ? poster : '',
                 fallback: poster,
                 rendered: rendered,
                 directFallback: card.backdrop_path && /^\/[\w./-]+$/.test(card.backdrop_path)
@@ -1008,15 +1345,16 @@
                 ambient: ambient,
                 title: plain(card.title || card.name, 100),
                 text: plain(card.overview, 230),
-                image: settings.bannerArt === 'poster' ? poster || backdrop : backdrop || poster,
+                image: settings.bannerArt === 'poster' ? '' : backdrop,
                 meta: labels.join('  ·  ')
             };
         }
         if (homeArt) {
-            toggle(homeArt, 'ls-home-color', settings.homeBackdrop === 'gradient');
+            toggle(homeArt, 'ls-home-color', settings.homeBackdrop === 'gradient' || !content.ambient);
             paintImage(homeArt, settings.homeBackdrop === 'gradient' ? [] : [content.ambient]);
+            refreshBannerArt(homeArt);
         }
-        if (settings.banner === 'off' || (!content.title && !content.image && !content.text && !content.ambient)) {
+        if (settings.banner === 'off') {
             if (banner && banner.box.parentNode) banner.box.parentNode.removeChild(banner.box);
             return;
         }
@@ -1027,20 +1365,33 @@
             var cover = element('div', 'ls-banner__poster');
             banner = {
                 box: box, image: image, poster: cover, title: element('div', 'ls-banner__title'),
-                meta: element('div', 'ls-banner__meta'), text: element('div', 'ls-banner__text')
+                meta: element('div', 'ls-banner__meta'), text: element('div', 'ls-banner__text'),
+                controls: element('div', 'ls-banner__controls')
             };
+            [
+                ['‹', 'Предыдущий', function () { stepCarousel(-1); }],
+                ['Открыть', 'Открыть фильм', function () { openBannerCard(carouselCard); }],
+                ['›', 'Следующий', function () { stepCarousel(1); }]
+            ].forEach(function (entry) {
+                var button = element('button', 'ls-banner__control', entry[0]);
+                button.type = 'button';
+                button.setAttribute('aria-label', entry[1]);
+                button.addEventListener('click', entry[2]);
+                banner.controls.appendChild(button);
+            });
             box.appendChild(image);
             box.appendChild(cover);
             box.appendChild(copy);
             copy.appendChild(banner.title);
             copy.appendChild(banner.meta);
             copy.appendChild(banner.text);
+            copy.appendChild(banner.controls);
         }
-        if (banner.box.parentNode !== row) row.insertBefore(banner.box, row.firstChild);
-        paintImage(banner.image, settings.bannerArt === 'poster' ?
-            [content.rendered, content.image, content.fallback] :
-            [content.image, content.rendered, content.fallback, content.directFallback]);
-        paintImage(banner.poster, content.poster ? [content.rendered, content.poster] : []);
+        if (banner.box.parentNode !== mount) mount.insertBefore(banner.box, mount.firstChild);
+        toggle(banner.box, 'ls-banner-carousel', Boolean(carouselCard));
+        paintImage(banner.image, [content.image, content.image ? content.directFallback : '']);
+        paintImage(banner.poster, [content.poster, content.rendered, content.fallback]);
+        toggle(banner.box, 'ls-banner-frame-pref', settings.bannerArt === 'frame' && Boolean(content.image));
         if (!settings.bannerSynopsis) content.text = '';
         if (!settings.bannerMeta) content.meta = '';
         ['title', 'meta', 'text'].forEach(function (key) {
@@ -1062,6 +1413,12 @@
     }
 
     function refreshBannerArt(layer) {
+        if (layer === homeArt) toggle(root, 'ls-ambient-active', layer.classList.contains('ls-loaded') || layer.classList.contains('ls-home-color'));
+        if (layer.classList.contains('ls-film-art') && layer.parentElement) {
+            var page = layer.parentElement;
+            while (page && !page.hasAttribute('data-ls-layout')) page = page.parentElement;
+            if (page) toggle(page, 'ls-film-single-art', layer.classList.contains('ls-loaded'));
+        }
         if (banner && (layer === banner.image || layer === banner.poster)) {
             toggle(banner.box, 'ls-banner-has-art', banner.image.classList.contains('ls-loaded') ||
                 banner.poster.classList.contains('ls-loaded'));
@@ -1075,15 +1432,18 @@
         var signature = candidates.join('\n');
         if (layer.lsSignature === signature) return;
         layer.lsSignature = signature;
-        layer.style.backgroundImage = '';
-        layer.classList.remove('ls-loaded');
-        refreshBannerArt(layer);
-        if (!candidates.length) return;
+        function clear() {
+            layer.style.backgroundImage = '';
+            layer.classList.remove('ls-loaded');
+            refreshBannerArt(layer);
+        }
+        if (!candidates.length) { clear(); return; }
         var index = 0;
         var loader;
         var timer;
         function attempt() {
-            if (layer.lsSignature !== signature || index >= candidates.length) return;
+            if (layer.lsSignature !== signature) return;
+            if (index >= candidates.length) { clear(); return; }
             var url = candidates[index++];
             loader = new Image();
             var request = loader;
@@ -1145,11 +1505,11 @@
         var stored = page.key ? read('film_' + page.key, {}) : {};
         if (!stored || typeof stored !== 'object') stored = {};
         var layout = 'cinematic';
-        page.body.setAttribute('data-ls-film-align', member(alignNames, stored.filmAlign, settings.filmAlign));
-        page.body.setAttribute('data-ls-film-vertical', member(verticalNames, stored.filmVertical, settings.filmVertical));
-        page.body.setAttribute('data-ls-logo-align', member(alignNames, stored.logoAlign, settings.logoAlign));
+        page.body.setAttribute('data-ls-film-align', 'left');
+        page.body.setAttribute('data-ls-film-vertical', 'bottom');
+        page.body.setAttribute('data-ls-logo-align', 'left');
+        page.body.style.setProperty('--ls-film-scale', number(filmValue(stored, 'filmScale'), 70, 135, 100) / 100);
         page.body.style.setProperty('--ls-logo-width', number(filmValue(stored, 'logoWidth'), 25, 100, 60) + '%');
-        page.body.style.setProperty('--ls-logo-offset', number(filmValue(stored, 'logoOffset'), -80, 80, 0) + 'px');
         applyFilmShade(page, filmValue(stored, 'filmShade'), filmValue(stored, 'filmGradient'));
         page.body.setAttribute('data-ls-layout', layout);
         ['Poster', 'Score', 'Backdrop', 'Tagline', 'Reactions', 'Description'].forEach(function (part) {
@@ -1182,11 +1542,8 @@
         var controller = app.Controller;
         function back() { controller.toggle(returnTo || 'content'); }
         var entries = [
-            ['filmAlign', 'Положение информации по горизонтали', inherited(alignNames)],
-            ['filmVertical', 'Положение информации по высоте', inherited(verticalNames)],
-            ['logoAlign', 'Положение логотипа по горизонтали', inherited(alignNames)],
+            ['filmScale', 'Размер блока в левом нижнем углу', inherited(steps([70, 85, 100, 115, 135], '%'))],
             ['logoWidth', 'Ширина логотипа', inherited(steps([25, 40, 60, 80, 100], '%'))],
-            ['logoOffset', 'Сдвиг логотипа по высоте', inherited(steps([-80, -40, -20, 0, 20, 40, 80], ' px'))],
             ['filmTitle', 'Логотип или название', inherited({ auto: 'Логотип при наличии', text: 'Название фильма' })],
             ['playShape', 'Форма кнопок просмотра', { inherit: 'Общая форма', radius: shapes.radius, square: shapes.square, soft: shapes.soft, pill: shapes.pill }],
             ['buttonStyle', 'Стиль кнопок', { inherit: 'Общий стиль', solid: buttonStyles.solid, outline: buttonStyles.outline, glass: buttonStyles.glass, minimal: buttonStyles.minimal }],
@@ -1197,14 +1554,14 @@
             return { title: entry[1], onSelect: function () {
                 var values = entry[2] || visibility;
                 var stored = read('film_' + page.key, {}) || {};
-                var preview = /^(filmAlign|filmVertical|logoAlign|logoWidth|logoOffset)$/.test(entry[0]);
+                var preview = /^(filmScale|logoWidth)$/.test(entry[0]);
                 app.Select.show({
                     title: entry[1],
                     onFocus: preview ? function (item) {
                         var key = entry[0];
                         var value = item.value === 'inherit' ? settings[key] : item.value;
                         if (key === 'logoWidth') page.body.style.setProperty('--ls-logo-width', value + '%');
-                        else if (key === 'logoOffset') page.body.style.setProperty('--ls-logo-offset', value + 'px');
+                        else if (key === 'filmScale') page.body.style.setProperty('--ls-film-scale', Number(value) / 100);
                         else page.body.setAttribute('data-ls-' + key.replace(/([A-Z])/g, '-$1').toLowerCase(), value);
                     } : undefined,
                     items: Object.keys(values).map(function (value) {
@@ -1535,12 +1892,65 @@
             ".ls-adjust--inline .ls-adjust__panel{width:auto;max-width:none;padding:.55em;border:0;box-shadow:none;background:rgba(12,14,20,.8)}",
             ".ls-adjust--inline .ls-adjust__title{font-size:.92em}",
             "@media(max-height:600px){.ls-on [data-ls-layout=\"cinematic\"] .ls-film-logo.ls-loaded{max-height:3.3em}.ls-on [data-ls-layout=\"cinematic\"] .ls-film-summary:not(:empty){max-height:2.7em}}",
+            "/* Theme surfaces and scale use the application's existing layout and navigation. */",
+            ".ls-on .settings-param.focus,.ls-on .settings-folder.focus,.ls-on .selectbox-item.focus,.ls-on .selectbox-item.selected,.ls-on .wrap__left .menu__item.focus,.ls-on .full-start__button.focus,.ls-on .simple-button.focus,.ls-on .head__action.focus{background-color:var(--ls-accent,#9d8aff)!important;color:var(--ls-accent-text,#101217)!important}",
+            ".ls-on .settings-param.focus .settings-param__value,.ls-on .settings-param.focus .ls-setting-value,.ls-on .selectbox-item.focus .selectbox-item__title,.ls-on .selectbox-item.selected .selectbox-item__title{color:inherit!important}",
+            ".ls-on .head__action.focus svg,.ls-on .menu__item.focus .ls-action-icon svg{color:inherit}",
+            ".ls-setting-value{float:right;opacity:.76;font-size:.88em;padding-left:.6em}",
+            ".ls-on .settings__content,.ls-on .selectbox__content,.ls-on .wrap__left .menu,.ls-on .head__body,.ls-on .activity__body{font-size:calc(100% * var(--ls-ui-scale))}",
+            ".ls-on .head__body{font-size:var(--ls-header-size,100%)}",
+            ".ls-on .card__title,.ls-on .card__age,.ls-on .register__name,.ls-on .settings-param__name,.ls-on .settings-folder__name,.ls-on .selectbox-item__title,.ls-on .ls-banner__text{letter-spacing:-.012em}",
+            ".ls-on .card__title{font-size:calc(.94em * var(--ls-text-scale));line-height:1.15;-webkit-line-clamp:2;max-height:2.3em;overflow:hidden}",
+            ".ls-on .register__name{font-size:calc(.97em * var(--ls-text-scale));line-height:1.12}",
+            ".ls-on .settings-param__name,.ls-on .selectbox-item__title,.ls-on .menu__text{font-size:calc(1em * var(--ls-text-scale))}",
+            ".ls-on .ls-banner__text,.ls-on .full-descr__text{font-size:calc(1em * var(--ls-text-scale))}",
+            ".ls-on .ls-header-hidden{display:none!important}",
+            ".ls-header-icon{display:none}",
+            ".ls-on .ls-header-replaced>svg,.ls-on .ls-header-replaced>img{display:none!important}",
+            ".ls-on .ls-header-replaced .ls-header-icon{display:inline-flex!important;width:1em;height:1em}",
+            ".ls-on .ls-header-icon svg{width:100%;height:100%}",
+            "/* Keep a consistent slot while art decodes; the image and the tint are separate layers. */",
+            ".ls-on .ls-banner,.ls-on .ls-banner:not(.ls-banner-has-art){height:var(--ls-banner-height,13em);min-height:8em;background:linear-gradient(115deg,var(--ls-surface,#212534),var(--ls-bg,#12141c))}",
+            ".ls-on .ls-banner__image.ls-loaded,.ls-on .ls-banner__poster.ls-loaded{opacity:var(--ls-banner-opacity,1);transition:none}",
+            ".ls-on .ls-banner__image{width:100%;z-index:1}",
+            ".ls-on .ls-banner__poster{width:24%;background-size:contain!important;z-index:3}",
+            ".ls-on .ls-banner-frame-pref .ls-banner__image.ls-loaded + .ls-banner__poster{display:none}",
+            ".ls-on .ls-banner.ls-banner-has-art::after{opacity:var(--ls-banner-tint,.35);background:linear-gradient(90deg,#03050b 0%,rgba(3,5,11,.75) 47%,rgba(3,5,11,.35) 100%)}",
+            ".ls-on .ls-banner__title{font-size:calc(1.75em * var(--ls-text-scale));line-height:1.15}",
+            ".ls-banner__controls{display:none}",
+            ".ls-banner-carousel .ls-banner__controls{display:flex;margin-top:.55em}",
+            ".ls-banner__control{border:0;border-radius:var(--ls-control,8px);color:var(--ls-accent-text,#101217);background:var(--ls-accent,#9d8aff);padding:.33em .72em;margin-right:.45em;pointer-events:auto!important}",
+            "/* Keep the Studio backdrop in the native canvas plane across the screen. */",
+            ".ls-on .ls-home-art.ls-loaded,.ls-on .ls-home-art.ls-home-color{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1}",
+            ".ls-on .ls-home-art.ls-loaded::after{content:\"\";position:absolute;top:0;right:0;bottom:0;left:0;background:#04060b;opacity:var(--ls-home-shade,.35)}",
+            ".ls-on.ls-ambient-active .background{visibility:hidden!important}",
+            ".ls-on[data-ls-home-backdrop=\"soft\"] .ls-home-art.ls-loaded{filter:blur(4px)}",
+            ".ls-on[data-ls-home-backdrop=\"blur\"] .ls-home-art.ls-loaded{filter:blur(12px)}",
+            ".ls-on[data-ls-home-backdrop=\"shaded\"] .ls-home-art.ls-loaded{filter:brightness(.7)}",
+            "/* One film image only. Keep the native detail rows and their scrolling. */",
+            ".ls-on [data-ls-layout].ls-film-single-art img.full-start__background,.ls-on [data-ls-layout].ls-film-single-art img.full-start-new__background{display:none!important}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .ls-film-art.ls-loaded{opacity:1}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .ls-film-art.ls-loaded::after{content:\"\";position:absolute;top:0;right:0;bottom:0;left:0;background:#03050a;opacity:var(--ls-film-shade,.22)}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .ls-film-gradient{background:linear-gradient(20deg,rgba(0,0,0,var(--ls-film-gradient,.82)) 0%,rgba(0,0,0,var(--ls-film-gradient-mid,.38)) 39%,transparent 78%)}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .full-start-new__body,.ls-on [data-ls-layout=\"cinematic\"] .full-start__body{display:flex;align-items:flex-end;justify-content:flex-start;min-height:calc(100vh - 9em);height:auto;padding:0 0 .45em}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .full-start-new__right,.ls-on [data-ls-layout=\"cinematic\"] .full-start__right{order:0;flex:0 1 74%;width:74%;max-width:74%;margin:0;text-align:left;background:none;font-size:calc(100% * var(--ls-film-scale,1));padding:0 .4em .4em 0;box-sizing:border-box}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .full-start-new__left,.ls-on [data-ls-layout=\"cinematic\"] .full-start__left{order:1;margin-left:auto;width:15%;max-width:11em;margin-right:0}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .ls-film-logo.ls-loaded{margin-left:0;margin-right:auto;object-position:left bottom;max-height:4.7em;position:static}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .full-start-new__head,.ls-on [data-ls-layout=\"cinematic\"] .full-start-new__details{font-size:calc(.95em * var(--ls-text-scale));line-height:1.2}",
+            ".ls-on [data-ls-layout=\"cinematic\"] .full-start-new__title,.ls-on [data-ls-layout=\"cinematic\"] .full-start__title{font-size:calc(2.4em * var(--ls-text-scale));line-height:1.08;max-height:2.16em;overflow:hidden}",
+            "@media(max-height:600px){.ls-on [data-ls-layout=\"cinematic\"] .ls-film-logo.ls-loaded{max-height:3.3em}.ls-on [data-ls-layout=\"cinematic\"] .full-start-new__body,.ls-on [data-ls-layout=\"cinematic\"] .full-start__body{min-height:calc(100vh - 7em)}}",
+            "@media(max-width:680px){.ls-on [data-ls-layout=\"cinematic\"] .full-start-new__right,.ls-on [data-ls-layout=\"cinematic\"] .full-start__right{width:100%;max-width:100%;flex-basis:100%}.ls-on [data-ls-layout=\"cinematic\"] .full-start-new__left,.ls-on [data-ls-layout=\"cinematic\"] .full-start__left{display:none}}",
+            "/* The effect covers the complete tile, while metadata badges draw above it. */",
+            ".ls-on .card.focus .card__view::after,.ls-on .card.hover .card__view::after,.ls-on .card:hover .card__view::after{z-index:1!important}",
+            ".ls-on .card .card__age,.ls-on .card .card__vote,.ls-on .card .card__marker,.ls-on .card .card__mark,.ls-on .card .card__type,.ls-on .card .card__quality,.ls-on .card .card__icons{z-index:5!important}",
+            ".ls-on .register.focus::after,.ls-on .register.hover::after{top:-3px;left:-3px;bottom:-3px;right:-3px}",
+            ".ls-on[data-ls-focus=\"glow\"] .register.focus,.ls-on[data-ls-focus=\"glow\"] .register.hover,.ls-on[data-ls-focus=\"pulse\"] .register.focus{box-shadow:0 0 var(--ls-focus-glow,9px) var(--ls-accent,#9d8aff)}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.0.1' };
+    window[id] = { version: '3.1.0' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
