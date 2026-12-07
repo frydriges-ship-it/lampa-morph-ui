@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.7.0
+ * Lampa Studio 3.8.0
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -107,7 +107,7 @@
     var visibility = { inherit: 'По общим настройкам', show: 'Показать', hide: 'Скрыть' };
     var posterLayouts = { classic: 'Под постером', overlay: 'Поверх постера', editorial: 'Подпись на панели', framed: 'Постер в рамке', clean: 'Только постер', compact: 'Компактная подпись', duotone: 'Акцентная подложка', capsule: 'Мягкий контур' };
     var defaults = {
-        enabled: true, palette: 'slate', themeMode: 'cinema', themeIntensity: '55', buttonFocus: 'fill', sideShape: 'rounded', sideMaterial: 'theme',
+        enabled: true, palette: 'slate', themeMode: 'cinema', themeIntensity: '55', design: 'editorial', buttonFocus: 'fill', sideShape: 'rounded', sideMaterial: 'theme',
         playerSkin: 'cinema', playerSize: '100', playerTimeline: '6', playerOpacity: '80', playerInfo: true,
         sourceSkin: 'showcase', sourceDensity: 'normal', sourceHeroSize: '12', bannerLayout: 'card', cardShape: 'round',
         filmMotion: 'rise', activationMotion: 'press', background: '', surface: '', accent: '',
@@ -137,8 +137,8 @@
     var fontNames = { system: 'Системный', inter: 'Inter', golos: 'Golos Text', roboto: 'Roboto',
         noto: 'Noto Sans', ubuntu: 'Ubuntu', manrope: 'Manrope', montserrat: 'Montserrat',
         arimo: 'Arimo', rubik: 'Rubik', plex: 'IBM Plex Sans' };
-    var sections = { home: 'Главная и карусель', homeback: 'Фон главной', film: 'Карточка фильма', catalog: 'Каталог и эффекты фокуса',
-        theme: 'Темы и материалы', header: 'Верхняя панель', playback: 'Плеер и окно источников', side: 'Боковое меню' };
+    var sections = { theme: 'Стиль интерфейса', home: 'Главная и карусель', homeback: 'Фон каталога', catalog: 'Карточки и выделение',
+        film: 'Карточка фильма', controls: 'Кнопки и иконки', playback: 'Плеер и источники', side: 'Боковое меню', header: 'Верхняя панель' };
     var glyphs = {
         play: ['Воспроизведение', 'M8 5l12 7-12 7z'], stream: ['Онлайн', 'M3 5h18v13H3z M9 21h6m-5-13 6 3.5-6 3.5z'],
         trailer: ['Трейлер', 'M3 7h18v13H3zM3 7l2-4h16l-2 4M8 3l2 4m4-4 2 4'],
@@ -270,20 +270,17 @@
 
     var currentSection = 'root';
 
+    var sectionFocus = {};
+
     function openSection(key, targetIndex) {
         if (!app.Settings || !app.Settings.create || !owns(sections, key)) return;
         var name = id + '_' + key;
+        if (currentSection !== 'root' && currentSection !== key) rememberSectionFocus();
         currentSection = key;
-        var index = targetIndex === undefined ? 0 : targetIndex;
+        var index = targetIndex === undefined ? sectionFocus[key] || 0 : targetIndex;
         app.Settings.create(name, { last_index: index, onBack: function () {
             app.Settings.create(id);
         } });
-    }
-
-    function chooseSection() {
-        selectMenu('Разделы Lampa Studio', Object.keys(sections).map(function (key) {
-            return { title: sections[key], value: key, selected: key === currentSection };
-        }), function (item) { openSection(item.value); });
     }
 
     var carouselIndex = 0;
@@ -559,8 +556,18 @@
         }, function () { editHeader(entry.key); });
     }
 
+    function rememberSectionFocus() {
+        var focused = document.querySelector('.settings__body .selector.focus');
+        if (!focused || currentSection === 'root') return;
+        var rows = document.querySelectorAll('.settings__body .selector');
+        var index = Array.prototype.indexOf.call(rows, focused);
+        if (index >= 0) sectionFocus[currentSection] = index;
+    }
+
     function rememberSettings() {
         if (!app.Settings || !app.Settings.listener) return;
+        document.addEventListener('hover:focus', rememberSectionFocus, true);
+        if (window.jQuery) window.jQuery(document).on('hover:focus.' + id + '_settings', rememberSectionFocus);
         app.Settings.listener.follow('open', function (event) {
             var name = event && event.name;
             if (name === 'main') {
@@ -949,6 +956,8 @@
             var value = read(key, defaults[key]);
             settings[key] = typeof defaults[key] === 'boolean' ? flag(value, defaults[key]) : value;
         });
+        var backgroundAliases = { shaded: 'vignette', soft: 'wash', blur: 'wash', frost: 'wash', bokeh: 'wash' };
+        if (owns(backgroundAliases, settings.homeBackdrop)) settings.homeBackdrop = backgroundAliases[settings.homeBackdrop];
         settings.palette = member(themes, settings.palette,
             owns(themeAliases, settings.palette) ? themeAliases[settings.palette] : defaults.palette);
         var palette = activeColors();
@@ -994,7 +1003,7 @@
         var focus = member(focusStyles, settings.focus, defaults.focus);
         root.setAttribute('data-ls-focus', focus === 'lift' ? 'glow' : focus === 'zoom' ? 'outline' : focus);
         root.setAttribute('data-ls-posters', member(posterLayouts, settings.posters, defaults.posters));
-        ['buttonStyle', 'playShape', 'iconPack', 'loader', 'panel', 'frame', 'bannerArt', 'bannerFit',
+        ['design', 'buttonStyle', 'playShape', 'iconPack', 'loader', 'panel', 'frame', 'bannerArt', 'bannerFit',
             'bannerPosition', 'bannerWidth', 'bannerAlign', 'bannerPosterShape', 'buttonFocus', 'sideShape',
             'sideMaterial', 'playerSkin', 'playerInfo', 'sourceSkin', 'sourceDensity', 'bannerLayout', 'cardShape', 'filmMotion', 'activationMotion'].forEach(function (key) {
             root.setAttribute('data-ls-' + key.replace(/([A-Z])/g, '-$1').toLowerCase(), settings[key]);
@@ -1037,14 +1046,14 @@
 
     function restoreSetting(section, name) {
         if (!section || !owns(sections, section)) return;
+        var controller = app.Controller;
         var row = name && settingRow(name);
-        if (!row || controllerName() !== 'settings_component' ||
-                !document.body.classList.contains('settings--open')) {
-            if (controllerName() !== 'settings_component') app.Controller.toggle('settings', true);
+        if (!row && (name || currentSection !== section)) {
             openSection(section);
             row = name && settingRow(name);
         }
-        if (row && app.Controller.focus) app.Controller.focus(row);
+        if (controllerName() !== 'settings_component') controller.toggle('settings_component', true);
+        if (row && controller.focus) controller.focus(row);
     }
 
     function option(key, type, title, values, description) {
@@ -1056,7 +1065,7 @@
         }
         function textValue(row) {
             var value = row && row.querySelector('.ls-setting-value');
-            if (value) value.textContent = values[member(values, read(key, defaults[key]), defaults[key])] || '';
+            if (value) value.textContent = values[member(values, settings[key] === undefined ? read(key, defaults[key]) : settings[key], defaults[key])] || '';
         }
         app.SettingsApi.addParam({
             component: settingsSection,
@@ -1068,7 +1077,7 @@
                     var row = node(item);
                     var name = row && row.querySelector('.settings-param__name');
                     if (!name) return;
-                    name.appendChild(element('span', 'ls-setting-value'));
+                    if (!name.querySelector('.ls-setting-value')) name.appendChild(element('span', 'ls-setting-value'));
                     textValue(row);
                 }
             },
@@ -1078,14 +1087,14 @@
                     if (type !== 'title') restoreSetting(section, key);
                     return;
                 }
-                var current = read(key, defaults[key]);
+                var current = settings[key];
                 selectMenu(title, Object.keys(values).map(function (value) {
                     return { title: values[value], value: value, selected: String(current) === value };
                 }), function (item) {
                     write(key, item.value);
                     updateSettings();
-                    restoreSetting(section, key);
                     textValue(settingRow(key));
+                    window.setTimeout(function () { if (!document.body.classList.contains('selectbox--open')) restoreSetting(section, key); }, 0);
                 }, function () { restoreSetting(section, key); });
             })
         });
@@ -1286,8 +1295,8 @@
         var focused = section && document.querySelector('.settings__body .settings-param.focus');
         var key = focused && (focused.getAttribute('data-name') || '').slice(id.length + 1);
         function restore() {
-            if (controllerName() !== route) controller.toggle(route, true);
-            if (section) restoreSetting(section, key);
+            if (section && section !== 'root') restoreSetting(section, key);
+            else if (controllerName() !== route) controller.toggle(route, true);
         }
         app.Select.show({
             title: title, items: items, onBack: function () { restore(); if (back) back(); },
@@ -1742,7 +1751,7 @@
         hero.logo.alt = plain(movie.title || movie.name, 120);
         setImage(hero.logo, logos[0], logos[1], logos[2]);
         hero.useArt = safeArt && !page.body.classList.contains('ls-detail-no-backdrop');
-        hero.frames = frameSources(movie, 'w780', nativeBackdrop(page.body, movie));
+        hero.frames = frameSources(movie, window.innerWidth >= 1700 ? 'original' : 'w1280', nativeBackdrop(page.body, movie));
         if (activeFilmPlanePage === page) updateFixedFilm(page);
         var overview = plain(movie.overview, 1000);
         hero.synopsis.textContent = settings.filmSummary && !page.body.classList.contains('ls-detail-no-description') && !movie.adult
@@ -1755,12 +1764,9 @@
         Object.keys(sections).forEach(function (key) {
             if (app.Template && app.Template.add) app.Template.add('settings_' + id + '_' + key, '<div></div>');
             else app.SettingsApi.addComponent({ component: id + '_' + key, name: sections[key], icon: icons });
-            settingsSection = id + '_' + key;
-            action('sections_' + key, 'Разделы Lampa Studio ▾', chooseSection);
         });
         settingsSection = id;
         option('enabled', 'trigger', 'Включить оформление');
-        action('sections', 'Разделы Lampa Studio ▾', chooseSection);
         Object.keys(sections).forEach(function (key) {
             action('goto_' + key, sections[key], function () { openSection(key); });
         });
@@ -1786,6 +1792,7 @@
         settingsSection = id + '_side';
         action('menuItems', 'Иконки и названия бокового меню', function () { editActions(null); });
         settingsSection = id + '_theme';
+        option('design', 'select', 'Компоновка интерфейса', { editorial: 'Обложка · крупные заголовки и чистый фокус', grid: 'Сетка · компактные панели', lounge: 'Лаунж · мягкие отдельные блоки', classic: 'Прежняя компоновка' });
         option('themeMode', 'select', 'Как тема использует цвет', themeModes);
         option('themeIntensity', 'select', 'Выраженность цвета', steps([0, 20, 40, 55, 75, 100], '%'));
         action('palettes', 'Выбрать палитру', choosePalette, '8 схем с раздельными ролями цвета');
@@ -1797,6 +1804,7 @@
             { '-1': 'По настройкам темы', '0': '0%', '20': '20%', '40': '40%', '60': '60%', '80': '80%', '100': '100%' });
         settingsSection = id + '_theme';
         option('radius', 'select', 'Скругление карточек и баннера', steps([0, 4, 8, 12, 16, 18, 22, 28, 34, 40], ' px'));
+        settingsSection = id + '_controls';
         option('controlRadius', 'select', 'Скругление кнопок', steps([0, 4, 8, 12, 16, 20, 24, 28], ' px'));
         option('buttonStyle', 'select', 'Материал и форма кнопок', buttonStyles);
         option('buttonFocus', 'select', 'Выделение кнопок', { fill: 'Заливка', ink: 'Цвет логотипа и текста со свечением' });
@@ -1812,10 +1820,11 @@
         option('playerTimeline', 'select', 'Толщина шкалы просмотра', steps([3, 4, 6, 8, 12], ' px'));
         option('playerOpacity', 'select', 'Непрозрачность панели плеера', steps([20, 40, 60, 80, 100], '%'));
         option('playerInfo', 'trigger', 'Техническая информация в плеере');
-        settingsSection = id + '_theme';
+        settingsSection = id + '_controls';
         option('playShape', 'select', 'Форма кнопок просмотра', shapes);
         option('iconPack', 'select', 'Пак значков', packs);
         option('actionIcons', 'select', 'Подписи у кнопок фильма', { label: 'Иконка и подпись', icon: 'Только иконка' });
+        settingsSection = id + '_theme';
         option('loader', 'select', 'Анимация загрузки', { static: 'Статичная · низкая', native: 'Штатная', ring: 'Кольцо · низкая', dots: 'Три точки · низкая', bar: 'Штрих · низкая', scanner: 'Сканирующая линия · низкая', iris: 'Двойная диафрагма · низкая', breath: 'Мягкий пульс · низкая', orbit: 'Гладкое кольцо · низкая' });
         settingsSection = id + '_catalog';
         option('focusMove', 'select', 'Движение с любым выделением', motionTypes);
@@ -1827,7 +1836,7 @@
         option('motion', 'select', 'Длительность эффекта', steps([0, 90, 180, 260, 360], ' мс'));
         settingsSection = id + '_homeback';
         option('home', 'title', 'Фон главной');
-        option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие · повышенная', frost: 'Сильное размытие · низкая (160 px)', bokeh: 'Цветовое боке из кадра · низкая', custom: 'Своя картинка · зависит от размера' });
+        option('homeBackdrop', 'select', 'Фон каталога', { gradient: 'Статичный градиент', frame: 'Чистый кадр', vignette: 'Кадр с виньеткой', wash: 'Рассеянный цвет кадра · без фильтров', custom: 'Своё изображение' });
         option('tabBackdrop', 'trigger', 'Фильм на фоне Избранного, Истории и Персон');
         option('homeShade', 'select', 'Затемнение фона главной', steps([0, 15, 35, 55, 75, 90], '%'));
         option('homeImage', 'input', 'Картинка для фона главной', null, 'Прямой HTTPS-адрес.');
@@ -1934,19 +1943,24 @@
 
     function isSourceActivity(active) {
         if (!active || /^(full|full_new|main|home)$/.test(active.component || '')) return false;
-        return /online|source|stream|^modss?$|^torrents?$|^skaz/.test(String(active.component || '').toLowerCase());
+        return /online|source|stream|^modss?$|^torrents?$|^iptv$|^tv$|skaz/.test(String(active.component || '').toLowerCase());
     }
 
     function syncPlaybackSource(active) {
         if (!isSourceActivity(active)) return;
         var body = activityElement(active);
         if (!body || !settings.enabled) return;
+        var kind = String(active.component || '');
+        if (/^(tvskaz|iptv|tv)$/i.test(kind)) {
+            body.classList.add('ls-live-tv');
+            return;
+        }
         body.classList.add('ls-sources');
         if (/^(native|list)$/.test(settings.sourceSkin)) return;
         var movie = active.card || active.movie || active.object && active.object.card;
         if (!usableCard(movie)) return;
         var scroll = body.querySelector('.scroll__body');
-        if (!scroll || body.querySelector('.online__hero, .mods__hero, .online-hero, .source-hero, .ls-source-hero')) return;
+        if (!scroll || /^(lampacskaz|skaz_online)$/i.test(kind) || body.querySelector('.online__hero, .mods__hero, .online-hero, .source-hero, .ls-source-hero, .skaz-hero, .skaz__hero, .online-prestige')) return;
         var hero = element('section', 'ls-source-hero');
         var image = element('div', 'ls-source-hero__art');
         var copy = element('div', 'ls-source-hero__copy');
@@ -2026,7 +2040,8 @@
             if (banner && banner.box.parentNode) banner.box.parentNode.removeChild(banner.box);
             banner = null;
             focusedCard = null;
-            if (home && home.lsBannerHost) home.lsBannerHost.classList.remove('ls-banner-host');
+            if (home && home.lsBannerHost) home.lsBannerHost.classList.remove('ls-banner-host', 'ls-cinema-host');
+            root.classList.remove('ls-cinema-home');
             if (homeArt) homeArt.lsSignature = null;
             homeArt = null;
             home = next;
@@ -2140,7 +2155,7 @@
         if (!card || card.adult || card.blocked || card.lgbt) return [];
         var path = card.backdrop_path;
         var wideImages = card.images && card.images.backdrops;
-        var alt = quality === 'w1280' ? 'w780' : 'w1280';
+        var alt = quality === 'original' ? 'w1280' : quality === 'w1280' ? 'w780' : 'w1280';
         return [
             tmdbImage(path, quality), native, knownFrame(card), providerImage(card.background_image),
             providerImage(card.backdrop), providerImage(card.backdrop_url),
@@ -2152,58 +2167,32 @@
 
     function mountDecodedFrame(layer, image, load) {
         var previous = layer.lsImage;
-        var bokeh = layer === catalogArt && settings.homeBackdrop === 'bokeh';
-        var frost = layer === catalogArt && (settings.homeBackdrop === 'frost' || bokeh);
-        if (previous && previous.lsSourceUrl === image.src && previous.lsFrost === frost && previous.lsBokeh === bokeh) return;
+        var wash = layer === catalogArt && settings.homeBackdrop === 'wash' && !root.classList.contains('ls-cinema-home');
+        if (previous && previous.lsSourceUrl === image.src && previous.lsWash === wash) return;
         var bannerArt = banner && (layer === banner.image || layer === banner.poster);
         var motion = bannerArt ? settings.carouselMotion : 'fade';
-        var animate = motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
+        var animate = !wash && motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
             !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (layer.lsTransitioning) {
             layer.lsNextFrame = { image: image, load: load };
             return;
         }
         var source = image.src;
-        if (frost) {
-            var small = element('canvas');
-            small.width = 160;
-            small.height = Math.max(1, Math.round(160 * image.naturalHeight / image.naturalWidth));
-            var context = small.getContext && small.getContext('2d');
-            if (context) {
-                if (bokeh) {
-                    var palette = element('canvas');
-                    palette.width = 5;
-                    palette.height = 3;
-                    palette.getContext('2d').drawImage(image, 0, 0, 5, 3);
-                    context.drawImage(palette, 0, 0, small.width, small.height);
-                    for (var point = 0; point < 8; point += 1) {
-                        var x = (point * 47 + 12) % 160;
-                        var y = (point * 29 + 10) % small.height;
-                        var radius = 12 + point % 4 * 5;
-                        context.save();
-                        context.globalAlpha = .38;
-                        context.beginPath();
-                        context.arc(x, y, radius, 0, Math.PI * 2);
-                        context.clip();
-                        context.drawImage(palette, point % 5, point % 3, 1, 1, x - radius, y - radius, radius * 2, radius * 2);
-                        context.restore();
-                    }
-                } else if ('filter' in context) {
-                    context.filter = 'blur(6px)';
-                    context.drawImage(image, -12, -12, small.width + 24, small.height + 24);
-                } else {
-                    var reduced = element('canvas');
-                    reduced.width = 18;
-                    reduced.height = Math.max(1, Math.round(18 * small.height / small.width));
-                    reduced.getContext('2d').drawImage(image, 0, 0, reduced.width, reduced.height);
-                    context.drawImage(reduced, 0, 0, small.width, small.height);
-                }
-                image = small;
-            } else image.classList.add('ls-frost-fallback');
+        if (wash) {
+            var sample = element('canvas');
+            var surface = element('canvas');
+            sample.width = 5; sample.height = 3;
+            surface.width = 96; surface.height = 54;
+            var input = sample.getContext('2d');
+            var output = surface.getContext('2d');
+            if (input && output) {
+                input.drawImage(image, 0, 0, 5, 3);
+                output.drawImage(sample, 0, 0, surface.width, surface.height);
+                image = surface;
+            }
         }
         image.lsSourceUrl = source;
-        image.lsFrost = frost;
-        image.lsBokeh = bokeh;
+        image.lsWash = wash;
         image.classList.add('ls-decoded-frame');
         image.alt = '';
         image.setAttribute('aria-hidden', 'true');
@@ -2294,7 +2283,11 @@
         app.Api.person({ id: person.tmdb_id || person.id, source: 'tmdb' }, function (result) {
             if (!owns(personMovie, key)) return;
             var credits = result && (result.credits || result.combined_credits) || {};
-            personMovie[key] = movieFromCredits([].concat(result && result.movie || [], result && result.tv || [],
+            var departments = Array.isArray(credits.knownFor) ? credits.knownFor : [];
+            var works = departments.reduce(function (items, department) {
+                return items.concat(department.credits || []);
+            }, []);
+            personMovie[key] = movieFromCredits(works.concat(result && result.movie || [], result && result.tv || [],
                 result && result.cast || [], Array.isArray(credits) ? credits : credits.cast || [],
                 Array.isArray(credits) ? [] : credits.crew || [])) || null;
             if (personMovie[key]) rememberMovies([personMovie[key]]);
@@ -2342,7 +2335,7 @@
                 return;
             }
             if (usableCard(card)) card = enrichCard(card);
-            var frames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var frames = frameSources(card, settings.homeBackdrop === 'wash' ? 'w300' : 'w1280');
             if (!frames.length && !person) {
                 if (!tabFallback) tabFallback = randomTabMovie();
                 frames = frameSources(tabFallback, 'w1280');
@@ -2508,9 +2501,11 @@
         var scrollBody = row && row.closest('.scroll__body') || home.querySelector('.scroll__body');
         var scroll = scrollBody && scrollBody.closest('.scroll');
         var mount = scroll && scroll.parentNode || home.querySelector('.activity__body') || home;
-        if (home.lsBannerHost && home.lsBannerHost !== mount) home.lsBannerHost.classList.remove('ls-banner-host');
+        if (home.lsBannerHost && home.lsBannerHost !== mount) home.lsBannerHost.classList.remove('ls-banner-host', 'ls-cinema-host');
         home.lsBannerHost = mount;
+        var cinema = settings.bannerLayout === 'cinema' && settings.banner !== 'off';
         toggle(mount, 'ls-banner-host', settings.banner !== 'off');
+        toggle(mount, 'ls-cinema-host', cinema);
         var content;
         if (settings.banner === 'custom') {
             carouselCard = null;
@@ -2545,11 +2540,10 @@
             var frames = frameSources(card, 'w1280');
             var backdrop = frames[0] || '';
             var poster = artwork(card, true) || rendered;
-            var lowFrames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var lowFrames = frameSources(card, !cinema && settings.homeBackdrop === 'wash' ? 'w300' : 'w1280');
             var lowFrame = lowFrames[0] || '';
-            var ambient = settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) :
-                /^(soft|blur|frost|bokeh)$/.test(settings.homeBackdrop) ? lowFrame || backdrop : backdrop;
-            if (settings.homeBackdrop === 'gradient') ambient = '';
+            var ambient = cinema ? backdrop : settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) : lowFrame || backdrop;
+            if (!cinema && settings.homeBackdrop === 'gradient') ambient = '';
             content = {
                 poster: settings.bannerArt === 'both' || settings.bannerArt === 'poster' ? poster : '',
                 fallback: poster,
@@ -2558,7 +2552,7 @@
                 ambientFallback: settings.homeBackdrop === 'custom' ? '' : directFrame(card, 'w1280'),
                 ambient: ambient,
                 frames: frames,
-                ambientFrames: settings.homeBackdrop === 'custom' ? [] : lowFrames,
+                ambientFrames: cinema ? frames : settings.homeBackdrop === 'custom' ? [] : lowFrames,
                 card: card,
                 logo: settings.bannerLayout === 'cinema' ? movieLogos(card) : [],
                 title: plain(card.title || card.name, 100),
@@ -2573,8 +2567,10 @@
                 if (ambient) lastHomeFrame = ambient;
                 else ambient = lastHomeFrame;
             }
-            toggle(homeArt, 'ls-home-color', settings.homeBackdrop === 'gradient' || (!ambient && !homeArt.lsImage));
-            paintImage(homeArt, settings.homeBackdrop === 'gradient' ? [] :
+            toggle(root, 'ls-cinema-home', cinema);
+            var flat = !cinema && settings.homeBackdrop === 'gradient';
+            toggle(homeArt, 'ls-home-color', flat || (!ambient && !homeArt.lsImage));
+            paintImage(homeArt, flat ? [] :
                 [ambient].concat(content.ambientFrames || [], [content.ambientFallback]), content.card, true);
             refreshBannerArt(homeArt);
         }
@@ -2621,8 +2617,8 @@
         }
         var logos = content.logo || [];
         setImage(banner.logo, logos[0], logos[1], logos[2]);
-        paintImage(banner.image, content.frames || [content.image], content.card, Boolean(content.card), true);
-        paintImage(banner.poster, [content.poster, content.rendered, content.fallback], null, false, Boolean(content.title));
+        paintImage(banner.image, cinema ? [] : content.frames || [content.image], content.card, Boolean(content.card), !cinema);
+        paintImage(banner.poster, cinema ? [] : [content.poster, content.rendered, content.fallback], null, false, !cinema && Boolean(content.title));
         toggle(banner.box, 'ls-banner-frame-pref', settings.bannerArt === 'frame');
         if (!settings.bannerSynopsis) content.text = '';
         if (!settings.bannerMeta) content.meta = '';
@@ -2659,7 +2655,7 @@
             return typeof url === 'string' && /^https?:\/\//i.test(url) && list.indexOf(url) === index;
         });
         var signature = candidates.join('\n') + (landscape ? '|wide' : '') +
-            (layer === catalogArt && /^(frost|bokeh)$/.test(settings.homeBackdrop) ? '|' + settings.homeBackdrop : '');
+            (layer === catalogArt ? '|' + settings.homeBackdrop + '|' + root.classList.contains('ls-cinema-home') : '');
         if (!candidates.length && layer === catalogArt && !layer.classList.contains('ls-home-color')) {
             layer.lsSignature = null;
             return;
@@ -3093,9 +3089,6 @@
             ".ls-on[data-ls-icon-pack=\"badge\"] .full-start__button{column-gap:.7em}",
             ".ls-home-art{display:none}",
             ".ls-on .ls-home-art.ls-loaded{position:absolute;z-index:-1;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;opacity:calc(1 - var(--ls-home-shade));pointer-events:none}",
-            ".ls-on[data-ls-home-backdrop=\"shaded\"] .ls-home-art{opacity:calc((1 - var(--ls-home-shade)) * .6)}",
-            ".ls-on[data-ls-home-backdrop=\"soft\"] .ls-home-art{filter:blur(4px);clip-path:inset(0)}",
-            ".ls-on[data-ls-home-backdrop=\"blur\"] .ls-home-art{filter:blur(12px);clip-path:inset(0)}",
             ".ls-on .ls-banner__copy{color:#fff}",
             ".ls-on .ls-banner{background:linear-gradient(115deg,var(--ls-surface),var(--ls-bg) 74%)}",
             ".ls-on .ls-banner::before{background:#05070b}",
@@ -3236,9 +3229,6 @@
             ".ls-on .ls-home-art.ls-loaded,.ls-on .ls-home-art.ls-home-color{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1}",
             ".ls-on .ls-home-art.ls-loaded::after{content:\"\";position:absolute;top:0;right:0;bottom:0;left:0;background:#04060b;opacity:var(--ls-home-shade,.35)}",
             ".ls-on.ls-ambient-active .background{visibility:hidden!important}",
-            ".ls-on[data-ls-home-backdrop=\"soft\"] .ls-home-art.ls-loaded{filter:blur(4px)}",
-            ".ls-on[data-ls-home-backdrop=\"blur\"] .ls-home-art.ls-loaded{filter:blur(12px)}",
-            ".ls-on[data-ls-home-backdrop=\"shaded\"] .ls-home-art.ls-loaded{filter:brightness(.7)}",
             "/* One film image only. Keep the native detail rows and their scrolling. */",
             ".ls-on [data-ls-layout].ls-film-single-art img.full-start__background,.ls-on [data-ls-layout].ls-film-single-art img.full-start-new__background{display:none!important}",
             ".ls-on [data-ls-layout=\"cinematic\"] .ls-film-art.ls-loaded{opacity:1}",
@@ -3403,9 +3393,6 @@
             ".ls-on .ls-home-art.ls-loaded{z-index:1}",
             ".ls-on .ls-home-art.ls-loaded{filter:none!important;clip-path:none!important}",
             ".ls-on .ls-home-art .ls-decoded-frame,.ls-on .ls-film-plane .ls-decoded-frame{transform:scale(1.035)}",
-            ".ls-on[data-ls-home-backdrop=soft] .ls-home-art .ls-decoded-frame{filter:blur(4px);transform:scale(1.065)}",
-            ".ls-on[data-ls-home-backdrop=blur] .ls-home-art .ls-decoded-frame{filter:blur(12px);transform:scale(1.12)}",
-            ".ls-on[data-ls-home-backdrop=shaded] .ls-home-art.ls-loaded::after{opacity:max(.52,var(--ls-home-shade,.35))}",
             ".ls-on .ls-home-art.ls-loaded::after,.ls-on .ls-film-plane.ls-loaded::after{z-index:2}",
             ".ls-on .ls-film-plane.ls-loaded::before{z-index:3}",
             ".ls-on .head__body{transform:translateY(.26em)}",
@@ -3464,7 +3451,6 @@
             ".ls-on .ls-canvas-zone-r .ls-film-group{justify-content:flex-end}",
             ".ls-on .ls-canvas-zone-c .ls-film-group{justify-content:center}",
             ".ls-on .ls-canvas-tile .ls-film-logo.ls-loaded{width:auto;height:auto}",
-            ".ls-on .ls-home-art .ls-frost-fallback{filter:blur(16px);transform:scale(1.13)}",
             ".ls-on [data-ls-film-buttons=cinema] .full-start__button:not(.focus):not(.hover){background:linear-gradient(135deg,var(--ls-accent-fill),var(--ls-surface))!important;border:1px solid var(--ls-theme-edge)!important}",
             ".ls-on [data-ls-film-buttons=carbon] .full-start__button:not(.focus):not(.hover){background:var(--ls-surface)!important;box-shadow:inset 0 1px 0 var(--ls-theme-edge),0 3px 0 var(--ls-bg)!important}",
             ".ls-on [data-ls-film-buttons=underline] .full-start__button:not(.focus):not(.hover){background:transparent!important;border-width:0 0 2px!important;border-bottom-style:solid!important;border-bottom-color:var(--ls-accent)!important;border-radius:0!important}",
@@ -3559,7 +3545,6 @@
             ".ls-on[data-ls-focus=halo] .card.focus .card__view::after,.ls-on[data-ls-focus=halo] .card:hover .card__view::after{border:0!important;box-shadow:inset 0 0 14px var(--ls-accent),0 0 10px rgba(var(--ls-accent-rgb),.45)}",
             ".ls-on[data-ls-focus=sweep] .card.focus .card__view::after,.ls-on[data-ls-focus=sweep] .card:hover .card__view::after{border:1px solid var(--ls-accent)!important;background:linear-gradient(112deg,transparent 35%,rgba(var(--ls-accent-rgb),.28),transparent 62%);background-size:230% 100%;animation:ls-sweep 420ms ease-out both}",
             "@keyframes ls-sweep{from{background-position:100% 0}to{background-position:0 0}}",
-            ".ls-on[data-ls-home-backdrop=bokeh] .ls-home-art .ls-decoded-frame{filter:blur(4px) saturate(1.16);transform:scale(1.08)}",
             ".ls-on[data-ls-loader=scanner] .activity__loader::before{width:3.3em;height:3px;margin:-1px 0 0 -1.65em;border:0;border-radius:2px;background:var(--ls-accent);animation:ls-loader-scan .9s ease-in-out infinite alternate}",
             ".ls-on[data-ls-loader=iris] .activity__loader::before{border:2px solid var(--ls-theme-edge);border-top-color:var(--ls-accent);border-bottom-color:var(--ls-accent);box-shadow:inset 0 0 0 3px var(--ls-bg)}",
             ".ls-on[data-ls-loader=breath] .activity__loader::before{border:0;background:var(--ls-accent);animation:ls-loader-breath .85s ease-in-out infinite alternate}",
@@ -3590,12 +3575,72 @@
             ".ls-source-hero__logo{display:none}",
             ".ls-source-hero__logo.ls-loaded{display:block;width:auto;max-width:90%;max-height:4.2em;object-fit:contain;object-position:left bottom}",
             ".ls-source-hero__logo.ls-loaded+h2{display:none}",
+            ".ls-on[data-ls-design=editorial]{--ls-panel-radius:.8em;--ls-layout-space:1.55em;--ls-section-weight:650;--ls-row-line:rgba(255,255,255,.1);--ls-row-pad:.68em}",
+            ".ls-on[data-ls-design=grid]{--ls-panel-radius:.3em;--ls-layout-space:.85em;--ls-section-weight:600;--ls-row-line:var(--ls-theme-edge);--ls-row-pad:.40em}",
+            ".ls-on[data-ls-design=lounge]{--ls-panel-radius:1.4em;--ls-layout-space:1.9em;--ls-section-weight:700;--ls-row-line:transparent;--ls-row-pad:.96em}",
+            ".ls-on:not([data-ls-design=classic]) .settings__content,.ls-on:not([data-ls-design=classic]) .selectbox__content,.ls-on:not([data-ls-design=classic]) .modal__content{border-radius:var(--ls-panel-radius);color:var(--ls-theme-text);background:var(--ls-panel-fill)!important}",
+            ".ls-on:not([data-ls-design=classic]) .items-line__title,.ls-on:not([data-ls-design=classic]) .full-descr__title,.ls-on:not([data-ls-design=classic]) .settings__title{font-weight:var(--ls-section-weight);letter-spacing:-.018em;color:var(--ls-theme-text)}",
+            ".ls-on[data-ls-design=editorial] .items-line__title,.ls-on[data-ls-design=lounge] .items-line__title{font-size:1.36em}",
+            ".ls-on[data-ls-design=grid] .items-line__title{font-size:1.06em;letter-spacing:.035em}",
+            ".ls-on:not([data-ls-design=classic]) .settings-param,.ls-on:not([data-ls-design=classic]) .selectbox-item{padding-top:var(--ls-row-pad);padding-bottom:var(--ls-row-pad);border-radius:var(--ls-panel-radius)}",
+            ".ls-on[data-ls-design=grid] .settings-param,.ls-on[data-ls-design=grid] .selectbox-item{border-bottom:1px solid var(--ls-row-line)}",
+            ".ls-on[data-ls-design=lounge] .settings-param:not(.focus),.ls-on[data-ls-design=lounge] .selectbox-item:not(.focus){background:var(--ls-surface);margin-bottom:.28em}",
+            ".ls-on[data-ls-design=editorial] .settings-param.focus,.ls-on[data-ls-design=editorial] .selectbox-item.focus,.ls-on[data-ls-design=editorial] .menu__item.focus{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;box-shadow:inset 3px 0 0 var(--ls-accent)!important}",
+            ".ls-on[data-ls-design=grid] .settings-param.focus,.ls-on[data-ls-design=grid] .selectbox-item.focus,.ls-on[data-ls-design=grid] .menu__item.focus{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;box-shadow:inset 0 0 0 1px var(--ls-accent)!important}",
+            ".ls-on[data-ls-design=lounge] .settings-param.focus,.ls-on[data-ls-design=lounge] .selectbox-item.focus,.ls-on[data-ls-design=lounge] .menu__item.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important;border-radius:1.4em}",
+            ".ls-on:not([data-ls-design=classic])[data-ls-button-focus=fill] .full-start__button.selector.focus,.ls-on:not([data-ls-design=classic])[data-ls-button-focus=fill] .full-start__button.selector.hover,.ls-on:not([data-ls-design=classic])[data-ls-button-focus=fill] .simple-button.selector.focus{background:var(--ls-theme-text)!important;color:var(--ls-bg)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none}",
+            ".ls-on[data-ls-design=grid][data-ls-button-focus=fill] .full-start__button.selector.focus,.ls-on[data-ls-design=grid][data-ls-button-focus=fill] .simple-button.selector.focus{background:var(--ls-bg)!important;color:var(--ls-accent)!important;box-shadow:inset 0 0 0 1px var(--ls-accent)!important}",
+            ".ls-on[data-ls-design=lounge][data-ls-button-focus=fill] .full-start__button.selector.focus,.ls-on[data-ls-design=lounge][data-ls-button-focus=fill] .simple-button.selector.focus{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;box-shadow:inset 0 0 0 1px var(--ls-theme-edge)!important;border-radius:999px!important}",
+            ".ls-on .ls-cinema-host{--ls-cinema-h:48vh}",
+            ".ls-on .ls-cinema-host>.ls-banner,.ls-on .ls-cinema-host>.ls-banner:not(.ls-banner-has-art){height:var(--ls-cinema-h);margin:0;min-height:0;background:none!important;box-shadow:none!important;border:0!important;animation:none}",
+            ".ls-on .ls-cinema-host>.ls-banner::before,.ls-on .ls-cinema-host>.ls-banner::after,.ls-on .ls-cinema-host>.ls-banner>.ls-banner__image,.ls-on .ls-cinema-host>.ls-banner>.ls-banner__poster{display:none!important}",
+            ".ls-on .ls-cinema-host>.ls-banner .ls-banner__copy{padding:0 1.65em 1.20em;justify-content:flex-end;align-items:flex-start;margin:0;text-align:left;max-width:57%}",
+            ".ls-on .ls-cinema-host>.scroll{max-height:calc(100vh - var(--ls-cinema-h) - 5.2em)!important}",
+            ".ls-on.ls-cinema-home .ls-home-art.ls-loaded::after{background:linear-gradient(180deg,rgba(0,0,0,.1),transparent 16%,rgba(var(--ls-playback-rgb),.32) 38%,var(--ls-bg) 83%)!important;opacity:1}",
+            ".ls-on.ls-cinema-home .ls-home-art .ls-decoded-frame{filter:none;object-position:center 25%}",
+            ".ls-on[data-ls-home-backdrop=vignette]:not(.ls-cinema-home) .ls-home-art.ls-loaded::after{background:radial-gradient(ellipse at 68% 28%,transparent 10%,var(--ls-bg) 88%);opacity:.83}",
+            ".ls-on[data-ls-home-backdrop=wash]:not(.ls-cinema-home) .ls-home-art.ls-loaded::after{background:var(--ls-bg);opacity:.62}",
+            ".ls-on[data-ls-home-backdrop=wash]:not(.ls-cinema-home) .ls-home-art .ls-decoded-frame{transform:none;filter:none;animation:none;transition:none}",
+            ".ls-on .card .card__view .card__vote,.ls-on .card .card__view .card__type,.ls-on .card .card__view .card__quality,.ls-on .card .card__view .card__marker{font-size:.70em!important;font-weight:650!important;padding:.15em .38em!important;line-height:1.2!important;border:0!important;background:rgba(var(--ls-playback-rgb),.88)!important;border-radius:.43em!important}",
+            ".ls-on .card .card__view .card__marker svg,.ls-on .card .card__view .card__type svg{width:.9em!important;height:.9em!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige-split{color:var(--ls-theme-text)!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz__aside,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-toolbar,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-section__title{background:var(--ls-panel-fill)!important;color:var(--ls-theme-secondary)!important;border-radius:var(--ls-panel-radius,var(--ls-radius))}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-card,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-chip,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-btn,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige-watched{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;border-radius:var(--ls-panel-radius,var(--ls-radius))!important;border-color:transparent!important;box-shadow:none!important}",
+            ".ls-on[data-ls-source-skin=list] .skaz .skaz-card,.ls-on[data-ls-source-skin=list] .ls-sources .online-prestige{background:transparent!important;border-bottom:1px solid var(--ls-theme-edge)!important;border-radius:0!important}",
+            ".ls-on[data-ls-source-skin=glass] .skaz .skaz-card,.ls-on[data-ls-source-skin=glass] .ls-sources .online-prestige{background:linear-gradient(120deg,rgba(255,255,255,.09),var(--ls-panel-fill))!important}",
+            ".ls-on[data-ls-source-density=compact] .skaz .skaz-card__body,.ls-on[data-ls-source-density=compact] .ls-sources .online-prestige__body{padding-top:.42em!important;padding-bottom:.42em!important}",
+            ".ls-on[data-ls-source-density=relaxed] .skaz .skaz-card__body,.ls-on[data-ls-source-density=relaxed] .ls-sources .online-prestige__body{padding-top:1.12em!important;padding-bottom:1.12em!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-card.focus,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-chip.focus,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-btn.focus,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige.focus{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;box-shadow:inset 0 0 0 1px var(--ls-accent),inset 3px 0 var(--ls-accent)!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige.focus::after{border:0!important;box-shadow:none!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-hero__shade{background:linear-gradient(90deg,var(--ls-bg),rgba(var(--ls-playback-rgb),.54) 52%,transparent)!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-card__meta,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-hero__meta,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige__info{color:var(--ls-theme-secondary)!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-card__line,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-hero__progress,.ls-on:not([data-ls-source-skin=native]) .ls-sources .time-line{accent-color:var(--ls-accent)}",
+            ".ls-on .iptv-content,.ls-on .ls-live-tv,.ls-on .iptv-hud__content{color:var(--ls-theme-text)!important}",
+            ".ls-on .iptv-content .iptv-menu,.ls-on .iptv-content .iptv-details,.ls-on .iptv-hud__content,.ls-on .ls-live-tv .iptv-list{background:var(--ls-panel-fill)!important;border-radius:var(--ls-panel-radius,var(--ls-radius))}",
+            ".ls-on .iptv-content .iptv-channel,.ls-on .iptv-playlist-item,.ls-on .iptv-hud .iptv-channel,.ls-on .ls-live-tv .selector:not(.focus){background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;border-radius:var(--ls-panel-radius,var(--ls-radius))!important}",
+            ".ls-on .iptv-content .selector.focus,.ls-on .iptv-hud .selector.focus,.ls-on .iptv-playlist-item.focus,.ls-on .ls-live-tv .selector.focus{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;box-shadow:inset 3px 0 var(--ls-accent)!important}",
+            ".ls-on .iptv-content .selector.focus::after,.ls-on .iptv-hud .selector.focus::after,.ls-on .ls-live-tv .selector.focus::after{border-color:transparent!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__timeline{height:var(--ls-player-track)!important;background:rgba(255,255,255,.23)!important;border:0!important;box-shadow:none!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__position,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__position>div::after{background:var(--ls-accent)!important;border:0!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__peding{background:var(--ls-theme-edge)!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__playpause{background:var(--ls-theme-text)!important;color:var(--ls-bg)!important;box-shadow:none!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__playpause svg{color:inherit;fill:currentColor}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__playlist,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__quality,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__settings,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__tracks,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__subs{background:var(--ls-panel-fill)!important;color:var(--ls-theme-text)!important;border-radius:var(--ls-panel-radius,var(--ls-control))!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .selector.focus,.ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__playpause.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important;box-shadow:none!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .skaz-sb{border-color:var(--ls-theme-edge)!important;border-radius:var(--ls-panel-radius,var(--ls-control))!important}",
+            ".ls-on:not([data-ls-source-skin=native]) .skaz .skaz-card__line .time-line>div,.ls-on:not([data-ls-source-skin=native]) .skaz .skaz-hero__progress .time-line>div,.ls-on:not([data-ls-source-skin=native]) .ls-sources .online-prestige .time-line>div{background:var(--ls-accent)!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-panel .player-panel__volume-range,.ls-on:not([data-ls-player-skin=native]) body .player-panel input[type=range]{accent-color:var(--ls-accent)}",
+            ".ls-on:not([data-ls-design=classic]) .ls-banner-host .items-line__title{margin-bottom:calc(var(--ls-layout-space) * .38)}",
+            ".ls-on[data-ls-design=grid] .ls-banner-host .items-line{margin-bottom:.72em}",
+            ".ls-on[data-ls-design=lounge] .ls-banner-host .items-line{margin-bottom:1.48em}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-next,.ls-on:not([data-ls-player-skin=native]) body .player-panel-iptv__channel,.ls-on:not([data-ls-player-skin=native]) body .player-info .player-info__values>div{color:var(--ls-theme-text)!important;border-color:var(--ls-theme-edge)!important}",
+            ".ls-on:not([data-ls-player-skin=native]) body .player-next.focus{background:var(--ls-surface)!important;box-shadow:inset 3px 0 var(--ls-accent)!important}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.7.0' };
+    window[id] = { version: '3.8.0' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
