@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.6.0
+ * Lampa Studio 3.7.0
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -20,28 +20,22 @@
 
     // Background, surface, accent, secondary accent, text, veil mix, panel opacity.
     var themes = {
-        graphite: ['#100E18', '#242034', '#BFABF4', '#E9B7CF', '#F6EFFC', .19, 76],
-        ocean: ['#0A1920', '#183541', '#86DDDB', '#A4C8F6', '#EDF9F8', .18, 74],
-        cinema: ['#1D1418', '#382530', '#EAB5B5', '#E9CC96', '#FCF0E7', .20, 77],
-        emerald: ['#111D19', '#243A32', '#B4DABB', '#E4CC9F', '#F0F6E9', .16, 75],
-        ice: ['#131B26', '#26364B', '#BEDAFB', '#B6F0EA', '#F0F7FF', .18, 68],
-        amber: ['#211811', '#3C2C20', '#F0CB98', '#DCB4BB', '#FFF3E2', .19, 78],
-        cherry: ['#20131F', '#402839', '#F2B1CC', '#C2ADEC', '#FFF0F7', .23, 73],
-        violet: ['#121528', '#252B47', '#B4BDFA', '#E6AACD', '#F1F1FF', .20, 70],
-        olive: ['#1A1C14', '#303526', '#D6DBA3', '#D1A988', '#F5F5E9', .17, 74],
-        obsidian: ['#08090B', '#171A20', '#91AFF5', '#B4BCCF', '#EDF2FF', .10, 87],
-        ink: ['#090910', '#171527', '#B49AF7', '#B2A6CD', '#F3EEFF', .13, 85],
-        spruce: ['#08120F', '#13231D', '#85D2A6', '#ABA87D', '#EAF8F0', .12, 86],
-        midnight: ['#080F1D', '#101E34', '#6CBEE6', '#95ABC8', '#EBF6FF', .13, 84],
-        ember: ['#140C0B', '#281914', '#EFA474', '#CC9B88', '#FFF0E8', .14, 86],
-        mono: ['#151617', '#2C3034', '#E4E2DB', '#9CBAB6', '#F5F4F0', .12, 72]
+        slate: ['#0B0E14', '#182330', '#8AD2FF', '#A8BDDC', '#F3F8FF', .10, 87],
+        paper: ['#16120F', '#34281F', '#FFC078', '#DBAD85', '#FFF4E7', .09, 91],
+        arcade: ['#0D0B16', '#241C38', '#CA97FF', '#68E1CF', '#F8F1FF', .11, 86],
+        polar: ['#0A1214', '#142729', '#A0EFE4', '#88C8F6', '#F2FFFD', .10, 88],
+        noir: ['#080809', '#222225', '#EEEEF0', '#C7CDD4', '#FAFAFA', .05, 93],
+        garnet: ['#150C10', '#32202B', '#FFA8B5', '#FABE91', '#FFF1F5', .10, 90],
+        grove: ['#0C140D', '#1C2A1D', '#C7E78C', '#AAC9A6', '#F2FAED', .09, 90],
+        cobalt: ['#080E21', '#1A2444', '#94A9FF', '#B4C7FF', '#F0F3FF', .12, 88]
     };
-    var themeNames = { graphite: 'Сиреневый бархат', ocean: 'Лагуна и аквамарин', cinema: 'Розовое золото',
-        emerald: 'Шалфей и лён', ice: 'Ледяное стекло', amber: 'Медовый янтарь', cherry: 'Пудровая вишня',
-        violet: 'Сумеречный ирис', olive: 'Олива и керамика', mono: 'Перламутр и дымка', obsidian: 'Обсидиан', ink: 'Фиолетовые чернила', spruce: 'Тёмная хвоя', midnight: 'Синяя полночь', ember: 'Тлеющий уголь' };
-    var themeAliases = { sunset: 'cinema', cobalt: 'ice', rose: 'cherry', neon: 'violet', mint: 'emerald',
-        lime: 'olive', saffron: 'amber', glacier: 'ice', berry: 'cherry', copper: 'amber', petrol: 'ocean',
-        indigo: 'violet', garnet: 'cherry', cream: 'cinema' };
+    var themeNames = { slate: 'Сланец', paper: 'Тёплый кинозал', arcade: 'Ультрафиолет', polar: 'Полярное стекло',
+        noir: 'Нуар', garnet: 'Гранат', grove: 'Еловый зал', cobalt: 'Кобальтовый экран' };
+    var themeAliases = { graphite: 'slate', ocean: 'polar', cinema: 'paper', emerald: 'grove', ice: 'slate',
+        amber: 'paper', cherry: 'garnet', violet: 'arcade', olive: 'grove', obsidian: 'noir', ink: 'arcade',
+        spruce: 'grove', midnight: 'cobalt', ember: 'paper', mono: 'noir', sunset: 'paper', rose: 'garnet',
+        neon: 'arcade', mint: 'grove', lime: 'grove', saffron: 'paper', glacier: 'polar', berry: 'garnet',
+        copper: 'paper', petrol: 'polar', indigo: 'cobalt', cream: 'paper' };
 
     function rgbChannels(color) {
         var value = color.slice(1);
@@ -64,10 +58,10 @@
         var accent = rgbChannels(colors[2]).join(',');
         var companion = mode === 'split' ? profile[3] : colors[2];
         var companionRgb = rgbChannels(companion).join(',');
-        var surfaceWeight = mode === 'ink' ? .33 * strength : mode === 'split' ? .16 * strength : 0;
+        var surfaceWeight = mode === 'ink' ? .14 * strength : mode === 'split' ? .05 * strength : 0;
         var scene = mixColors(colors[0], companion, mode === 'mono' ? 0 : .35 * strength);
         var glass = mixColors(colors[1], companion, surfaceWeight);
-        var focus = mixColors(colors[1], colors[2], .37 + .46 * strength);
+        var focus = mixColors(colors[1], colors[2], .66 + .24 * strength);
         root.setAttribute('data-ls-theme-mode', mode);
         root.style.setProperty('--ls-theme-companion', companion);
         root.style.setProperty('--ls-companion-rgb', companionRgb);
@@ -82,6 +76,11 @@
         root.style.setProperty('--ls-menu-fill', 'rgba(' + glass + ',var(--ls-menu-alpha))');
         root.style.setProperty('--ls-chip-fill', 'rgb(' + mixColors(colors[1], colors[2], .24) + ')');
         root.style.setProperty('--ls-theme-text', profile[4]);
+        root.style.setProperty('--ls-playback-rgb', mixColors(colors[0], colors[1], .58));
+        root.style.setProperty('--ls-player-alpha', number(settings.playerOpacity, 20, 100, 80) / 100);
+        root.style.setProperty('--ls-player-size', number(settings.playerSize, 75, 135, 100) + '%');
+        root.style.setProperty('--ls-source-height', number(settings.sourceHeroSize, 8, 18, 12) + 'em');
+        root.style.setProperty('--ls-player-track', number(settings.playerTimeline, 3, 12, 6) + 'px');
         root.style.setProperty('--ls-theme-secondary', mode === 'split' ? companion : 'rgb(' + mixColors(profile[4], colors[1], .23) + ')');
         root.style.setProperty('--ls-scene-tint', 'rgb(' + scene + ')');
         root.style.setProperty('--ls-scene-rgb', scene);
@@ -101,12 +100,17 @@
 
     var shapes = { radius: 'Свой радиус', square: 'Прямоугольник', soft: 'Мягкий квадрат', pill: 'Капсула' };
     var themeModes = { cinema: 'Кинозал · нейтральные панели', ink: 'Чернила · цветные панели', split: 'Два акцента · разные роли', mono: 'Монохром · один цвет фокуса' };
-    var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Чистое стекло', frost: 'Матовое стекло', edge: 'Световой кант', soft: 'Мягкий матовый', contrast: 'Контрастная капсула', minimal: 'Минимализм', cinema: 'Градиент', carbon: 'Матовый рельеф', underline: 'Нижняя линия', quiet: 'Приглушённая заливка' };
+    var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Чистое стекло', frost: 'Матовое стекло', edge: 'Световой кант', soft: 'Мягкий матовый', contrast: 'Контрастная капсула', minimal: 'Минимализм', cinema: 'Градиент', carbon: 'Матовый рельеф', underline: 'Нижняя линия', quiet: 'Приглушённая заливка', pearl: 'Перламутровая капсула', obsidian: 'Обсидиановый блок',
+        frostTile: 'Матовое стекло · плитка', clearPill: 'Прозрачное стекло · капсула', chamfer: 'Металл · срезанные углы',
+        wire: 'Проволочный контур', enamel: 'Эмаль', offset: 'Печатный рельеф', rail: 'Акцентная грань', bare: 'Только иконка и текст' };
     var packs = { native: 'Штатные', line: 'Контурные', badge: 'В плашках' };
     var visibility = { inherit: 'По общим настройкам', show: 'Показать', hide: 'Скрыть' };
     var posterLayouts = { classic: 'Под постером', overlay: 'Поверх постера', editorial: 'Подпись на панели', framed: 'Постер в рамке', clean: 'Только постер', compact: 'Компактная подпись', duotone: 'Акцентная подложка', capsule: 'Мягкий контур' };
     var defaults = {
-        enabled: true, palette: 'graphite', themeMode: 'cinema', themeIntensity: '55', background: '', surface: '', accent: '',
+        enabled: true, palette: 'slate', themeMode: 'cinema', themeIntensity: '55', buttonFocus: 'fill', sideShape: 'rounded', sideMaterial: 'theme',
+        playerSkin: 'cinema', playerSize: '100', playerTimeline: '6', playerOpacity: '80', playerInfo: true,
+        sourceSkin: 'showcase', sourceDensity: 'normal', sourceHeroSize: '12', bannerLayout: 'card', cardShape: 'round',
+        filmMotion: 'rise', activationMotion: 'press', background: '', surface: '', accent: '',
         radius: '18', controlRadius: '12', focus: 'lift', motion: '180',
         banner: 'focus', bannerHeight: 'normal', bannerImage: '', bannerTitle: '', bannerText: '',
         posters: 'overlay', year: true, score: true, layout: 'cinematic',
@@ -134,7 +138,7 @@
         noto: 'Noto Sans', ubuntu: 'Ubuntu', manrope: 'Manrope', montserrat: 'Montserrat',
         arimo: 'Arimo', rubik: 'Rubik', plex: 'IBM Plex Sans' };
     var sections = { home: 'Главная и карусель', homeback: 'Фон главной', film: 'Карточка фильма', catalog: 'Каталог и эффекты фокуса',
-        theme: 'Тема, шрифты и масштаб', header: 'Верхняя панель' };
+        theme: 'Темы и материалы', header: 'Верхняя панель', playback: 'Плеер и окно источников', side: 'Боковое меню' };
     var glyphs = {
         play: ['Воспроизведение', 'M8 5l12 7-12 7z'], stream: ['Онлайн', 'M3 5h18v13H3z M9 21h6m-5-13 6 3.5-6 3.5z'],
         trailer: ['Трейлер', 'M3 7h18v13H3zM3 7l2-4h16l-2 4M8 3l2 4m4-4 2 4'],
@@ -253,9 +257,15 @@
         });
     }
 
-    function nativeBackdrop(container) {
+    function nativeBackdrop(container, movie) {
         var art = container.querySelector('img.full-start__background, img.full-start-new__background');
-        return renderedImage(art);
+        var candidate = renderedImage(art);
+        if (!candidate || !movie) return '';
+        var ownArt = [movie.backdrop_path, movie.background_image, movie.backdrop, movie.backdrop_url].filter(Boolean);
+        return ownArt.some(function (path) {
+            var tail = String(path).split(/[?#]/)[0].split('/').pop();
+            return tail && candidate.split(/[?#]/)[0].split('/').pop() === tail;
+        }) ? candidate : '';
     }
 
     var currentSection = 'root';
@@ -985,7 +995,8 @@
         root.setAttribute('data-ls-focus', focus === 'lift' ? 'glow' : focus === 'zoom' ? 'outline' : focus);
         root.setAttribute('data-ls-posters', member(posterLayouts, settings.posters, defaults.posters));
         ['buttonStyle', 'playShape', 'iconPack', 'loader', 'panel', 'frame', 'bannerArt', 'bannerFit',
-            'bannerPosition', 'bannerWidth', 'bannerAlign', 'bannerPosterShape'].forEach(function (key) {
+            'bannerPosition', 'bannerWidth', 'bannerAlign', 'bannerPosterShape', 'buttonFocus', 'sideShape',
+            'sideMaterial', 'playerSkin', 'playerInfo', 'sourceSkin', 'sourceDensity', 'bannerLayout', 'cardShape', 'filmMotion', 'activationMotion'].forEach(function (key) {
             root.setAttribute('data-ls-' + key.replace(/([A-Z])/g, '-$1').toLowerCase(), settings[key]);
         });
         root.setAttribute('data-ls-home-backdrop', settings.homeBackdrop);
@@ -1012,7 +1023,7 @@
     }
 
     var focusStyles = { native: 'Штатный', outline: 'Акцентная рамка', glow: 'Свечение', lift: 'Подъём и свечение', shine: 'Световой блик', double: 'Двойной контур', beam: 'Световая линия снизу',
-        pulse: 'Пульс', tint: 'Цветная вуаль', zoom: 'Плавное приближение', none: 'Без эффекта' };
+        pulse: 'Пульс', corners: 'Световые уголки', halo: 'Мягкий ореол', sweep: 'Блик по рамке', tint: 'Цветная вуаль', zoom: 'Плавное приближение', none: 'Без эффекта' };
 
     function steps(values, unit) {
         var options = {};
@@ -1399,6 +1410,7 @@
 
     function updateFixedFilm(page) {
         activeFilmPlanePage = page || null;
+        toggle(root, 'ls-film-owned-background', Boolean(page && settings.enabled && page.hero && page.hero.useArt));
         if (!page || !settings.enabled || !page.hero || !page.hero.useArt) {
             if (filmPlane) paintImage(filmPlane, []);
             root.classList.remove('ls-fixed-film-ready');
@@ -1408,6 +1420,7 @@
         if (filmPlane.lsPage !== page) {
             paintImage(filmPlane, []);
             filmPlane.lsPage = page;
+            root.classList.remove('ls-fixed-film-ready');
         }
         copyFilmShade(page);
         paintImage(filmPlane, page.hero.frames, page.movie, true);
@@ -1600,6 +1613,7 @@
                 var clipTop = Math.max(0, scroll.getBoundingClientRect().top);
                 var rect = hero.canvas.getBoundingClientRect();
                 var progress = (clipTop - rect.top) / Math.max(1, rect.height);
+                if (progress > .06 && hero.loadRows) hero.loadRows();
                 var fade = Math.max(0, Math.min(1, (0.32 - progress) / .29));
                 var value = fade.toFixed(3);
                 if (hero.canvas.style.opacity !== value) hero.canvas.style.opacity = value;
@@ -1728,7 +1742,7 @@
         hero.logo.alt = plain(movie.title || movie.name, 120);
         setImage(hero.logo, logos[0], logos[1], logos[2]);
         hero.useArt = safeArt && !page.body.classList.contains('ls-detail-no-backdrop');
-        hero.frames = frameSources(movie, 'w1280', nativeBackdrop(page.body));
+        hero.frames = frameSources(movie, 'w780', nativeBackdrop(page.body, movie));
         if (activeFilmPlanePage === page) updateFixedFilm(page);
         var overview = plain(movie.overview, 1000);
         hero.synopsis.textContent = settings.filmSummary && !page.body.classList.contains('ls-detail-no-description') && !movie.adult
@@ -1769,22 +1783,40 @@
         option('textScale', 'select', 'Размер текста', steps([80, 90, 100, 110, 120, 130, 140], '%'));
         option('settingsFirst', 'trigger', 'Поднять Lampa Studio в списке настроек');
         option('font', 'select', 'Шрифт интерфейса', fontNames, 'Кириллица и латиница. При недоступности загрузки используется системный шрифт.');
+        settingsSection = id + '_side';
         action('menuItems', 'Иконки и названия бокового меню', function () { editActions(null); });
+        settingsSection = id + '_theme';
         option('themeMode', 'select', 'Как тема использует цвет', themeModes);
         option('themeIntensity', 'select', 'Выраженность цвета', steps([0, 20, 40, 55, 75, 100], '%'));
-        action('palettes', 'Выбрать палитру', choosePalette, '15 схем с согласованными поверхностями и акцентами');
+        action('palettes', 'Выбрать палитру', choosePalette, '8 схем с раздельными ролями цвета');
         action('colors', 'Настроить цвета', chooseColorTarget, 'Цвет фона, панелей и акцента');
         action('profiles', 'Мои палитры', showProfiles, 'Сохранение и применение трёх своих палитр');
+        settingsSection = id + '_side';
         option('panel', 'select', 'Стиль бокового меню', { floating: 'Плавающая панель', solid: 'Сплошная панель', rail: 'Панель с акцентной полосой', soft: 'Мягкий градиент', native: 'Без подложки' });
         option('menuOpacity', 'select', 'Непрозрачность бокового меню',
             { '-1': 'По настройкам темы', '0': '0%', '20': '20%', '40': '40%', '60': '60%', '80': '80%', '100': '100%' });
+        settingsSection = id + '_theme';
         option('radius', 'select', 'Скругление карточек и баннера', steps([0, 4, 8, 12, 16, 18, 22, 28, 34, 40], ' px'));
         option('controlRadius', 'select', 'Скругление кнопок', steps([0, 4, 8, 12, 16, 20, 24, 28], ' px'));
-        option('buttonStyle', 'select', 'Стиль кнопок', buttonStyles);
+        option('buttonStyle', 'select', 'Материал и форма кнопок', buttonStyles);
+        option('buttonFocus', 'select', 'Выделение кнопок', { fill: 'Заливка', ink: 'Цвет логотипа и текста со свечением' });
+        settingsSection = id + '_side';
+        option('sideShape', 'select', 'Форма боковой панели', { rounded: 'Мягкий прямоугольник', square: 'Прямые углы', cut: 'Срезанные углы', capsule: 'Сильное скругление' });
+        option('sideMaterial', 'select', 'Материал боковой панели', { theme: 'Поверхность темы', solid: 'Плотная', glass: 'Стекло', clear: 'Прозрачная' });
+        settingsSection = id + '_playback';
+        option('sourceSkin', 'select', 'Окно выбора источника', { showcase: 'Кинозал', list: 'Лаконичный список', glass: 'Стеклянные плитки', native: 'Штатное' });
+        option('sourceHeroSize', 'select', 'Высота афиши источников', steps([8, 10, 12, 15, 18], ' em'));
+        option('sourceDensity', 'select', 'Плотность списка источников', { normal: 'Обычная', compact: 'Компактная', relaxed: 'Свободная' });
+        option('playerSkin', 'select', 'Контролы плеера', { cinema: 'Кинозал', float: 'Плавающая панель', minimal: 'Минимальная панель', native: 'Штатный плеер' });
+        option('playerSize', 'select', 'Масштаб панели плеера', steps([75, 85, 100, 115, 135], '%'));
+        option('playerTimeline', 'select', 'Толщина шкалы просмотра', steps([3, 4, 6, 8, 12], ' px'));
+        option('playerOpacity', 'select', 'Непрозрачность панели плеера', steps([20, 40, 60, 80, 100], '%'));
+        option('playerInfo', 'trigger', 'Техническая информация в плеере');
+        settingsSection = id + '_theme';
         option('playShape', 'select', 'Форма кнопок просмотра', shapes);
         option('iconPack', 'select', 'Пак значков', packs);
         option('actionIcons', 'select', 'Подписи у кнопок фильма', { label: 'Иконка и подпись', icon: 'Только иконка' });
-        option('loader', 'select', 'Анимация загрузки', { static: 'Статичная · низкая', native: 'Штатная', ring: 'Кольцо · низкая', dots: 'Три точки · низкая', orbit: 'Орбита со свечением · средняя', bar: 'Штрих · низкая' });
+        option('loader', 'select', 'Анимация загрузки', { static: 'Статичная · низкая', native: 'Штатная', ring: 'Кольцо · низкая', dots: 'Три точки · низкая', bar: 'Штрих · низкая', scanner: 'Сканирующая линия · низкая', iris: 'Двойная диафрагма · низкая', breath: 'Мягкий пульс · низкая', orbit: 'Гладкое кольцо · низкая' });
         settingsSection = id + '_catalog';
         option('focusMove', 'select', 'Движение с любым выделением', motionTypes);
         option('focusMoveStrength', 'select', 'Сила движения карточки', steps([0, 20, 40, 60, 80, 100], '%'));
@@ -1795,7 +1827,7 @@
         option('motion', 'select', 'Длительность эффекта', steps([0, 90, 180, 260, 360], ' мс'));
         settingsSection = id + '_homeback';
         option('home', 'title', 'Фон главной');
-        option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие · повышенная', frost: 'Сильное размытие · низкая (160 px)', custom: 'Своя картинка · зависит от размера' });
+        option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие · повышенная', frost: 'Сильное размытие · низкая (160 px)', bokeh: 'Цветовое боке из кадра · низкая', custom: 'Своя картинка · зависит от размера' });
         option('tabBackdrop', 'trigger', 'Фильм на фоне Избранного, Истории и Персон');
         option('homeShade', 'select', 'Затемнение фона главной', steps([0, 15, 35, 55, 75, 90], '%'));
         option('homeImage', 'input', 'Картинка для фона главной', null, 'Прямой HTTPS-адрес.');
@@ -1813,6 +1845,7 @@
         option('bannerPosterRadius', 'select', 'Скругление мини-постера', steps([0, 4, 8, 12, 18, 24, 32, 40], ' px'));
         option('bannerPosterBorder', 'select', 'Акцентная обводка мини-постера', steps([0, 1, 2, 3, 4, 6], ' px'));
         option('bannerFit', 'select', 'Масштаб изображения', { cover: 'Заполнить', contain: 'Вписать' });
+        option('bannerLayout', 'select', 'Композиция баннера', { card: 'Баннер-карточка', edge: 'На всю ширину · прямые углы', cinema: 'Кинозал · кадр за информацией', split: 'Афиша · кадр рядом с текстом' });
         option('bannerPosition', 'select', 'Кадрирование', { top: 'Выше', center: 'По центру', bottom: 'Ниже' });
         option('bannerWidth', 'select', 'Ширина баннера', { wide: 'На всю ширину', inset: 'С отступами', narrow: 'Компактная' });
         option('bannerAlign', 'select', 'Расположение текста', { left: 'Слева по центру', bottom: 'Слева внизу', center: 'По центру' });
@@ -1825,11 +1858,14 @@
         settingsSection = id + '_catalog';
         option('list', 'title', 'Карточки в каталоге');
         option('posters', 'select', 'Отображение постеров', posterLayouts);
+        option('cardShape', 'select', 'Форма карточек', { round: 'Скруглённые', square: 'Прямые углы', cut: 'Срезанные углы', ticket: 'Билет', arch: 'Арка' });
+        option('activationMotion', 'select', 'Анимация активации карточек', { press: 'Нажатие', flash: 'Импульс света', lift: 'Подъём', none: 'Нет' });
         option('frame', 'select', 'Обводка постеров', { accent: 'Цвет акцента', light: 'Светлый контур', dark: 'Тёмный контур', off: 'Без обводки' });
         option('year', 'trigger', 'Показывать год');
         option('score', 'trigger', 'Показывать рейтинг');
         settingsSection = id + '_film';
         option('details', 'title', 'Страница фильма или сериала');
+        option('filmMotion', 'select', 'Переход в карточку фильма', { rise: 'Плавный подъём', fade: 'Растворение', zoom: 'Плавное приближение', none: 'Нет' });
         option('filmScale', 'select', 'Общий масштаб полотна', steps([70, 85, 100, 115, 135], '%'));
         option('logoWidth', 'select', 'Максимальная ширина логотипа', steps([25, 40, 60, 80, 100], '%'));
         action('sharedFilmActions', 'Иконки и подписи всех фильмов', function () {
@@ -1837,7 +1873,7 @@
         });
         action('canvas', 'Расположение блоков на полотне', function () { editCanvas(null); });
         Object.keys(filmScaleLabels).forEach(function (key) {
-            option(key, 'select', filmScaleLabels[key], filmSizeSteps);
+            option(key, 'select', filmScaleLabels[key], key === 'logoScale' ? logoSizeSteps : filmSizeSteps);
         });
         option('filmShade', 'select', 'Затемнение всего кадра', steps([0, 15, 22, 35, 55, 75, 90], '%'));
         option('filmGradient', 'select', 'Затемнение под информацией', steps([0, 20, 40, 60, 82, 100], '%'));
@@ -1889,16 +1925,50 @@
         if (!catalogArt) return;
         var active = activeActivity();
         var film = active && /^(full|full_new)$/.test(active.component);
-        var visible = settings.enabled && (homeArt || tabArt || (film && activeFilmPlanePage && activeFilmPlanePage.hero &&
-            activeFilmPlanePage.hero.useArt));
+        var visible = settings.enabled && (!film && (homeArt || tabArt));
         toggle(catalogArt, 'ls-catalog-visible', Boolean(visible));
         var ready = Boolean(visible && (catalogArt.classList.contains('ls-loaded') || catalogArt.classList.contains('ls-home-color')));
         toggle(root, 'ls-ambient-active', ready && !tabArt);
         toggle(root, 'ls-tab-ambient', ready && Boolean(tabArt));
     }
 
+    function isSourceActivity(active) {
+        if (!active || /^(full|full_new|main|home)$/.test(active.component || '')) return false;
+        return /online|source|stream|^modss?$|^torrents?$|^skaz/.test(String(active.component || '').toLowerCase());
+    }
+
+    function syncPlaybackSource(active) {
+        if (!isSourceActivity(active)) return;
+        var body = activityElement(active);
+        if (!body || !settings.enabled) return;
+        body.classList.add('ls-sources');
+        if (/^(native|list)$/.test(settings.sourceSkin)) return;
+        var movie = active.card || active.movie || active.object && active.object.card;
+        if (!usableCard(movie)) return;
+        var scroll = body.querySelector('.scroll__body');
+        if (!scroll || body.querySelector('.online__hero, .mods__hero, .online-hero, .source-hero, .ls-source-hero')) return;
+        var hero = element('section', 'ls-source-hero');
+        var image = element('div', 'ls-source-hero__art');
+        var copy = element('div', 'ls-source-hero__copy');
+        var logo = element('img', 'ls-source-hero__logo');
+        logo.alt = '';
+        copy.appendChild(logo);
+        copy.appendChild(element('h2', '', plain(movie.title || movie.name, 110)));
+        var logos = movieLogos(movie);
+        setImage(logo, logos[0], logos[1], logos[2]);
+        copy.appendChild(element('p', '', plain(movie.overview, 220)));
+        hero.appendChild(image);
+        hero.appendChild(copy);
+        scroll.insertBefore(hero, scroll.firstChild);
+        paintImage(image, frameSources(movie, 'w780'), movie, true);
+    }
+
     function syncActivity() {
         var active = activeActivity();
+        syncPlaybackSource(active);
+        if (isSourceActivity(active)) window.setTimeout(function () {
+            if (activeActivity() === active) syncPlaybackSource(active);
+        }, 300);
         var container = active && /^(full|full_new)$/.test(active.component) && activityElement(active);
         if (detailContainer !== container) {
             if (detailObserver) detailObserver.disconnect();
@@ -1940,7 +2010,7 @@
         }
         fullPage = body && body.lampaStudioPage;
         if (fullPage) {
-            var newArt = nativeBackdrop(fullPage.body);
+            var newArt = nativeBackdrop(fullPage.body, fullPage.movie);
             if (newArt !== fullPage.nativeArt) {
                 fullPage.nativeArt = newArt;
                 decorateFull(fullPage);
@@ -2019,7 +2089,7 @@
     function frameIdentity(card) {
         if (!card || !card.id) return '';
         var kind = card.first_air_date || card.original_name || card.media_type === 'tv' || card.number_of_seasons ? 'tv' : 'movie';
-        return kind + '|' + plain(card.tmdb_id || card.id, 80);
+        return (card.tmdb_id ? 'tmdb' : plain(card.source || 'tmdb', 40)) + '|' + kind + '|' + plain(card.tmdb_id || card.id, 80);
     }
 
     function knownFrame(card) {
@@ -2028,7 +2098,7 @@
         if (!key || !alias) return '';
         var memory = verifiedFrames[key] || verifiedFrames[alias];
         if (memory) return memory;
-        var stored = read('verified_frames', {}) || {};
+        var stored = read('verified_frames_v4', {}) || {};
         var entry = stored[key] || stored[alias];
         if (entry && Date.now() - entry.at < 7 * 86400000) return providerImage(entry.url);
         return '';
@@ -2037,7 +2107,7 @@
     function rememberFrame(card, url, original) {
         url = providerImage(url);
         if (!url || !usableCard(card)) return;
-        var stored = read('verified_frames', {}) || {};
+        var stored = read('verified_frames_v4', {}) || {};
         var changed = false;
         [mediaKey(card), frameIdentity(card), original && mediaKey(original), frameIdentity(original)].forEach(function (key) {
             if (!key || verifiedFrames[key] === url) return;
@@ -2052,7 +2122,7 @@
         if (changed) {
             var keys = Object.keys(stored).sort(function (first, second) { return stored[second].at - stored[first].at; });
             keys.slice(24).forEach(function (key) { delete stored[key]; });
-            write('verified_frames', stored);
+            write('verified_frames_v4', stored);
         }
     }
 
@@ -2072,7 +2142,7 @@
         var wideImages = card.images && card.images.backdrops;
         var alt = quality === 'w1280' ? 'w780' : 'w1280';
         return [
-            native, quality === 'w1280' ? knownFrame(card) : '', tmdbImage(path, quality), knownFrame(card), providerImage(card.background_image),
+            tmdbImage(path, quality), native, knownFrame(card), providerImage(card.background_image),
             providerImage(card.backdrop), providerImage(card.backdrop_url),
             directFrame(card, quality), tmdbImage(path, alt), directFrame(card, alt)
         ].concat((Array.isArray(wideImages) ? wideImages : []).slice(0, 3).map(function (image) {
@@ -2082,8 +2152,9 @@
 
     function mountDecodedFrame(layer, image, load) {
         var previous = layer.lsImage;
-        var frost = layer === catalogArt && settings.homeBackdrop === 'frost';
-        if (previous && previous.lsSourceUrl === image.src && previous.lsFrost === frost) return;
+        var bokeh = layer === catalogArt && settings.homeBackdrop === 'bokeh';
+        var frost = layer === catalogArt && (settings.homeBackdrop === 'frost' || bokeh);
+        if (previous && previous.lsSourceUrl === image.src && previous.lsFrost === frost && previous.lsBokeh === bokeh) return;
         var bannerArt = banner && (layer === banner.image || layer === banner.poster);
         var motion = bannerArt ? settings.carouselMotion : 'fade';
         var animate = motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
@@ -2099,7 +2170,25 @@
             small.height = Math.max(1, Math.round(160 * image.naturalHeight / image.naturalWidth));
             var context = small.getContext && small.getContext('2d');
             if (context) {
-                if ('filter' in context) {
+                if (bokeh) {
+                    var palette = element('canvas');
+                    palette.width = 5;
+                    palette.height = 3;
+                    palette.getContext('2d').drawImage(image, 0, 0, 5, 3);
+                    context.drawImage(palette, 0, 0, small.width, small.height);
+                    for (var point = 0; point < 8; point += 1) {
+                        var x = (point * 47 + 12) % 160;
+                        var y = (point * 29 + 10) % small.height;
+                        var radius = 12 + point % 4 * 5;
+                        context.save();
+                        context.globalAlpha = .38;
+                        context.beginPath();
+                        context.arc(x, y, radius, 0, Math.PI * 2);
+                        context.clip();
+                        context.drawImage(palette, point % 5, point % 3, 1, 1, x - radius, y - radius, radius * 2, radius * 2);
+                        context.restore();
+                    }
+                } else if ('filter' in context) {
                     context.filter = 'blur(6px)';
                     context.drawImage(image, -12, -12, small.width + 24, small.height + 24);
                 } else {
@@ -2114,6 +2203,7 @@
         }
         image.lsSourceUrl = source;
         image.lsFrost = frost;
+        image.lsBokeh = bokeh;
         image.classList.add('ls-decoded-frame');
         image.alt = '';
         image.setAttribute('aria-hidden', 'true');
@@ -2252,7 +2342,7 @@
                 return;
             }
             if (usableCard(card)) card = enrichCard(card);
-            var frames = frameSources(card, settings.homeBackdrop === 'frost' ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var frames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
             if (!frames.length && !person) {
                 if (!tabFallback) tabFallback = randomTabMovie();
                 frames = frameSources(tabFallback, 'w1280');
@@ -2455,10 +2545,10 @@
             var frames = frameSources(card, 'w1280');
             var backdrop = frames[0] || '';
             var poster = artwork(card, true) || rendered;
-            var lowFrames = frameSources(card, settings.homeBackdrop === 'frost' ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var lowFrames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
             var lowFrame = lowFrames[0] || '';
             var ambient = settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) :
-                settings.homeBackdrop === 'soft' || settings.homeBackdrop === 'blur' ? lowFrame || backdrop : backdrop;
+                /^(soft|blur|frost|bokeh)$/.test(settings.homeBackdrop) ? lowFrame || backdrop : backdrop;
             if (settings.homeBackdrop === 'gradient') ambient = '';
             content = {
                 poster: settings.bannerArt === 'both' || settings.bannerArt === 'poster' ? poster : '',
@@ -2470,6 +2560,7 @@
                 frames: frames,
                 ambientFrames: settings.homeBackdrop === 'custom' ? [] : lowFrames,
                 card: card,
+                logo: settings.bannerLayout === 'cinema' ? movieLogos(card) : [],
                 title: plain(card.title || card.name, 100),
                 text: plain(card.overview, 230),
                 image: settings.bannerArt === 'poster' ? '' : backdrop,
@@ -2498,7 +2589,7 @@
             var cover = element('div', 'ls-banner__poster');
             banner = {
                 box: box, image: image, poster: cover, copy: copy, title: element('div', 'ls-banner__title'),
-                meta: element('div', 'ls-banner__meta'), text: element('div', 'ls-banner__text')
+                logo: element('img', 'ls-banner__logo'), meta: element('div', 'ls-banner__meta'), text: element('div', 'ls-banner__text')
             };
             box.addEventListener('click', function () { if (carouselCard) openBannerCard(carouselCard); });
             box.addEventListener('hover:enter', function () { if (carouselCard) openBannerCard(carouselCard); });
@@ -2508,6 +2599,8 @@
             box.appendChild(image);
             box.appendChild(cover);
             box.appendChild(copy);
+            copy.appendChild(banner.logo);
+            banner.logo.alt = '';
             copy.appendChild(banner.title);
             copy.appendChild(banner.meta);
             copy.appendChild(banner.text);
@@ -2526,6 +2619,8 @@
             if (banner.activeTitle && carouselCard) animateBannerText();
             banner.activeTitle = content.title;
         }
+        var logos = content.logo || [];
+        setImage(banner.logo, logos[0], logos[1], logos[2]);
         paintImage(banner.image, content.frames || [content.image], content.card, Boolean(content.card), true);
         paintImage(banner.poster, [content.poster, content.rendered, content.fallback], null, false, Boolean(content.title));
         toggle(banner.box, 'ls-banner-frame-pref', settings.bannerArt === 'frame');
@@ -2564,7 +2659,7 @@
             return typeof url === 'string' && /^https?:\/\//i.test(url) && list.indexOf(url) === index;
         });
         var signature = candidates.join('\n') + (landscape ? '|wide' : '') +
-            (layer === catalogArt && settings.homeBackdrop === 'frost' ? '|frost' : '');
+            (layer === catalogArt && /^(frost|bokeh)$/.test(settings.homeBackdrop) ? '|' + settings.homeBackdrop : '');
         if (!candidates.length && layer === catalogArt && !layer.classList.contains('ls-home-color')) {
             layer.lsSignature = null;
             return;
@@ -2614,7 +2709,7 @@
                 refreshBannerArt(layer);
             };
             request.onerror = advance;
-            timer = window.setTimeout(advance, landscape ? 7000 : 3500);
+            timer = window.setTimeout(advance, landscape ? 2200 : 3000);
             request.src = url;
         }
         attempt();
@@ -2663,7 +2758,7 @@
         page.body.style.setProperty('--ls-logo-width', number(filmValue(stored, 'logoWidth'), 25, 100, 60) + '%');
         page.body.setAttribute('data-ls-film-corner', filmValue(stored, 'filmCorner') === 'bottom' ? 'bottom' : 'top');
         ['logo', 'tagline', 'summary', 'badge', 'button'].forEach(function (key) {
-            page.body.style.setProperty('--ls-film-' + key + '-scale', number(filmValue(stored, key + 'Scale'), 60, 170, 100) / 100);
+            page.body.style.setProperty('--ls-film-' + key + '-scale', number(filmValue(stored, key + 'Scale'), 60, key === 'logo' ? 280 : 170, 100) / 100);
         });
         applyFilmShade(page, filmValue(stored, 'filmShade'), filmValue(stored, 'filmGradient'));
         page.body.setAttribute('data-ls-layout', layout);
@@ -2694,6 +2789,7 @@
     }
 
     var filmSizeSteps = steps([60, 75, 85, 100, 120, 140, 170], '%');
+    var logoSizeSteps = steps([60, 85, 100, 120, 150, 180, 220, 250, 280], '%');
     var filmScaleLabels = { logoScale: 'Размер логотипа', taglineScale: 'Размер слогана',
         summaryScale: 'Размер краткого описания', badgeScale: 'Размер оценок и реакций', buttonScale: 'Размер кнопок' };
 
@@ -2710,7 +2806,7 @@
             ['tagline', 'Слоган'], ['reactions', 'Блок реакций'], ['description', 'Описание']
         ];
         Object.keys(filmScaleLabels).forEach(function (key) {
-            entries.splice(2, 0, [key, filmScaleLabels[key], inherited(filmSizeSteps)]);
+            entries.splice(2, 0, [key, filmScaleLabels[key], inherited(key === 'logoScale' ? logoSizeSteps : filmSizeSteps)]);
         });
         var items = entries.map(function (entry) {
             return { title: entry[1], onSelect: function () {
@@ -2796,7 +2892,7 @@
             var nativeArt = body.querySelector('img.full-start__background, img.full-start-new__background');
             if (nativeArt) {
                 var saveNativeFrame = function () {
-                    var url = renderedImage(nativeArt);
+                    var url = nativeBackdrop(body, movie);
                     if (url && nativeArt.naturalWidth > nativeArt.naturalHeight) {
                         rememberFrame(movie, url, event.object && event.object.card);
                     }
@@ -2806,8 +2902,20 @@
             }
             body.lampaStudioPage = fullPage;
             decorateFull(fullPage);
+            var component = event.link;
+            if (fullPage.hero && component && Number.isFinite(component.view) && Array.isArray(component.rows) &&
+                    Array.isArray(component.items) && typeof component.emit === 'function') {
+                var hero = fullPage.hero;
+                hero.loadRows = function () {
+                    if (component.destroyed || component.items.length >= component.rows.length) return;
+                    hero.loadRows = null;
+                    component.view = Math.max(component.view, component.rows.length);
+                    component.emit('scroll', 1);
+                };
+            }
             var active = activeActivity();
-            if (active && /^(full|full_new)$/.test(active.component)) updateFixedFilm(fullPage);
+            var activeBody = active && /^(full|full_new)$/.test(active.component) && activityElement(active);
+            if (activeBody && (activeBody === body || activeBody.contains(body) || body.contains(activeBody))) updateFixedFilm(fullPage);
         }
         if (event.type === 'options') syncActivity();
         if (event.type === 'options' && settings.enabled && fullPage && fullPage.key && Array.isArray(event.options) &&
@@ -2824,6 +2932,13 @@
         if (started || !app.SettingsApi || !app.Storage || !app.Listener) return;
         started = true;
         installStyle();
+        var icons = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icons.setAttribute('aria-hidden', 'true');
+        icons.setAttribute('width', '0');
+        icons.setAttribute('height', '0');
+        icons.style.position = 'absolute';
+        icons.innerHTML = '<defs><filter id="ls-icon-accent"><feFlood class="ls-icon-ink"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>';
+        document.body.appendChild(icons);
         registerSettings();
         rememberSettings();
         app.Listener.follow('activity', safe(function (event) {
@@ -2836,6 +2951,16 @@
                 (!banner || !banner.box.contains(event.target))) scheduleBanner();
         }, true);
         window.addEventListener('keydown', carouselNavigation, true);
+        function animateCard(event) {
+            var target = node(event.target);
+            var tile = target && target.closest && target.closest('.card, .card-parser, .card-episode');
+            if (!settings.enabled || settings.activationMotion === 'none' || !tile) return;
+            tile.classList.remove('ls-card-activated');
+            void tile.offsetWidth;
+            tile.classList.add('ls-card-activated');
+        }
+        document.addEventListener('click', animateCard, true);
+        document.addEventListener('hover:enter', animateCard, true);
         document.addEventListener('hover:focus', focusBanner, true);
         document.addEventListener('hover:focus', focusTabArtwork, true);
         document.addEventListener('mouseover', focusTabArtwork, true);
@@ -2845,6 +2970,7 @@
             focusBanner(event);
             focusTabArtwork(event);
         });
+        if (window.jQuery) window.jQuery(document).on('hover:enter.' + id, animateCard);
         updateSettings();
     }
 
@@ -3359,12 +3485,117 @@
             ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frost] .full-start__button.focus,.ls-on[data-ls-button-style=frost] .simple-button.focus{background:linear-gradient(145deg,var(--ls-focus-fill),rgba(12,17,28,.76))!important;color:#fff!important;box-shadow:inset 0 0 0 2px var(--ls-accent)!important}",
             "@supports (backdrop-filter:blur(4px)){.ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frost] .full-start__button.focus,.ls-on[data-ls-button-style=frost] .simple-button.focus{background:linear-gradient(145deg,rgba(var(--ls-accent-rgb),.43),rgba(12,17,28,.65))!important;backdrop-filter:blur(4px)}}",
             ".ls-on[data-ls-focus=glow] .card.focus .card__view::after,.ls-on[data-ls-focus=glow] .card.hover .card__view::after,.ls-on[data-ls-focus=glow] .card:hover .card__view::after,.ls-on[data-ls-focus=pulse] .card.focus .card__view::after,.ls-on[data-ls-focus=pulse] .card.hover .card__view::after,.ls-on[data-ls-focus=pulse] .card:hover .card__view::after{box-shadow:inset 0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.44)}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=pearl] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=pearl] .simple-button.selector:not(.focus):not(.hover){border-radius:999px!important;background:linear-gradient(180deg,var(--ls-theme-text),var(--ls-focus-fill))!important;color:#10141C!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.24)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=pearl] .full-start__button.focus,.ls-on[data-ls-button-style=pearl] .simple-button.focus{border-radius:999px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=obsidian] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=obsidian] .simple-button.selector:not(.focus):not(.hover){border-radius:5px!important;background:#0B0D12!important;color:var(--ls-theme-text)!important;border:1px solid var(--ls-theme-edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=obsidian] .full-start__button.focus,.ls-on[data-ls-button-style=obsidian] .simple-button.focus{border-radius:5px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frostTile] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=frostTile] .simple-button.selector:not(.focus):not(.hover){border-radius:14px!important;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(var(--ls-playback-rgb),.73))!important;border:1px solid rgba(255,255,255,.30)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.26)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frostTile] .full-start__button.focus,.ls-on[data-ls-button-style=frostTile] .simple-button.focus{border-radius:14px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=clearPill] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=clearPill] .simple-button.selector:not(.focus):not(.hover){border-radius:999px!important;background:linear-gradient(155deg,rgba(255,255,255,.23),rgba(255,255,255,.03) 56%,rgba(0,0,0,.33))!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=clearPill] .full-start__button.focus,.ls-on[data-ls-button-style=clearPill] .simple-button.focus{border-radius:999px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=chamfer] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=chamfer] .simple-button.selector:not(.focus):not(.hover){border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)!important;background:linear-gradient(140deg,var(--ls-theme-panel-hi),var(--ls-bg))!important;border:1px solid var(--ls-theme-edge)!important;box-shadow:inset 0 1px 0 var(--ls-theme-edge)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=chamfer] .full-start__button.focus,.ls-on[data-ls-button-style=chamfer] .simple-button.focus{border-radius:0!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=wire] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=wire] .simple-button.selector:not(.focus):not(.hover){border-radius:999px!important;background:transparent!important;border:2px solid var(--ls-theme-edge)!important;box-shadow:none!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=wire] .full-start__button.focus,.ls-on[data-ls-button-style=wire] .simple-button.focus{border-radius:999px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=enamel] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=enamel] .simple-button.selector:not(.focus):not(.hover){border-radius:13px 13px 5px 5px!important;background:linear-gradient(180deg,var(--ls-focus-fill),var(--ls-accent))!important;color:var(--ls-accent-text)!important;border:1px solid var(--ls-theme-edge)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.27)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=enamel] .full-start__button.focus,.ls-on[data-ls-button-style=enamel] .simple-button.focus{border-radius:13px 13px 5px 5px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=offset] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=offset] .simple-button.selector:not(.focus):not(.hover){border-radius:4px!important;background:var(--ls-surface)!important;border:1px solid var(--ls-theme-edge)!important;box-shadow:2px 3px 0 var(--ls-accent)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=offset] .full-start__button.focus,.ls-on[data-ls-button-style=offset] .simple-button.focus{border-radius:4px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=rail] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=rail] .simple-button.selector:not(.focus):not(.hover){border-radius:1px 8px 8px 1px!important;background:var(--ls-surface)!important;border:0!important;border-left:3px solid var(--ls-accent)!important;box-shadow:none!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=rail] .full-start__button.focus,.ls-on[data-ls-button-style=rail] .simple-button.focus{border-radius:1px 8px 8px 1px!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=bare] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=bare] .simple-button.selector:not(.focus):not(.hover){border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=bare] .full-start__button.focus,.ls-on[data-ls-button-style=bare] .simple-button.focus{border-radius:0!important}",
+            ".ls-on[data-ls-button-focus=ink] .full-start__button.selector.focus,.ls-on[data-ls-button-focus=ink] .full-start__button.selector.hover,.ls-on[data-ls-button-focus=ink] .simple-button.selector.focus{background:transparent!important;color:var(--ls-accent)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:0 0 .45em rgba(var(--ls-accent-rgb),.65)}",
+            ".ls-on[data-ls-button-focus=ink] .full-start__button.focus svg,.ls-on[data-ls-button-focus=ink] .full-start__button.hover svg,.ls-on[data-ls-button-focus=ink] .simple-button.focus svg{color:inherit;filter:drop-shadow(0 0 .28em var(--ls-accent))}",
+            ".ls-on[data-ls-button-focus=ink] .full-start__button.focus .ls-action-native-glyph:not(svg),.ls-on[data-ls-button-focus=ink] .full-start__button.hover .ls-action-native-glyph:not(svg){filter:brightness(0) invert(1) drop-shadow(0 0 .35em var(--ls-accent))}",
+            ".ls-on[data-ls-side-shape=square] .wrap__left .menu{border-radius:0!important}",
+            ".ls-on[data-ls-side-shape=cut] .wrap__left .menu{border-radius:0!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}",
+            ".ls-on[data-ls-side-shape=capsule] .wrap__left .menu{border-radius:2.4em!important}",
+            ".ls-on[data-ls-side-shape=rounded] .wrap__left .menu{border-radius:var(--ls-radius)!important}",
+            ".ls-on[data-ls-side-material=solid] .wrap__left .menu{background:var(--ls-surface)!important}",
+            ".ls-on[data-ls-side-material=glass] .wrap__left .menu{background:linear-gradient(145deg,rgba(255,255,255,.12),var(--ls-menu-fill) 50%)!important;border:1px solid var(--ls-theme-edge)!important}",
+            ".ls-on[data-ls-side-material=clear] .wrap__left .menu{background:transparent!important;box-shadow:none!important;border-color:transparent!important}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel{color:var(--ls-theme-text);font-size:var(--ls-player-size)}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-info{color:var(--ls-theme-text)}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel__body{background:linear-gradient(0deg,rgba(var(--ls-playback-rgb),var(--ls-player-alpha)),transparent);color:var(--ls-theme-text)}",
+            ".ls-on[data-ls-player-skin=float] .player .player-panel__body{margin:0 1.4em .8em;border-radius:1.15em;background:rgba(var(--ls-playback-rgb),var(--ls-player-alpha));box-shadow:0 8px 20px rgba(0,0,0,.33)}",
+            ".ls-on[data-ls-player-skin=minimal] .player .player-panel__body{background:none;text-shadow:0 1px .4em #000}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel__timeline{height:var(--ls-player-track);background-color:rgba(255,255,255,.23)}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel__position,.ls-on:not([data-ls-player-skin=native]) .player .player-panel__position>div::after{background-color:var(--ls-accent)}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel__peding{background:rgba(var(--ls-companion-rgb),.38)}",
+            ".ls-on:not([data-ls-player-skin=native]) .player .player-panel .selector.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important}",
+            ".ls-on[data-ls-player-info=false] .player .player-info__values{display:none!important}",
+            ".ls-source-hero{display:none}",
+            ".ls-on[data-ls-source-skin=showcase] .ls-sources .ls-source-hero,.ls-on[data-ls-source-skin=glass] .ls-sources .ls-source-hero{display:flex;align-items:flex-end;position:relative;min-height:var(--ls-source-height,12em);margin:0 1.5em 1em;overflow:hidden;border-radius:var(--ls-radius);background:var(--ls-surface);color:var(--ls-theme-text)}",
+            ".ls-on .ls-source-hero__art{position:absolute;inset:0;pointer-events:none}",
+            ".ls-on .ls-source-hero__art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--ls-bg) 4%,rgba(var(--ls-playback-rgb),.89) 31%,transparent 100%)}",
+            ".ls-on .ls-source-hero__copy{position:relative;padding:1.25em;max-width:67%}",
+            ".ls-on .ls-source-hero__copy h2{margin:0;font-size:1.65em}",
+            ".ls-on .ls-source-hero__copy p{margin:.5em 0 0;line-height:1.4}",
+            ".ls-on .ls-sources{--ls-source-padding:.72em;--ls-source-surface:var(--ls-surface)}",
+            ".ls-on[data-ls-source-density=compact] .ls-sources{--ls-source-padding:.36em}",
+            ".ls-on[data-ls-source-density=relaxed] .ls-sources{--ls-source-padding:1.03em}",
+            ".ls-on[data-ls-source-skin=glass] .ls-sources{--ls-source-surface:linear-gradient(145deg,rgba(255,255,255,.14),var(--ls-panel-fill))}",
+            ".ls-on[data-ls-source-skin=list] .ls-sources{--ls-source-surface:transparent}",
+            ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body{color:var(--ls-theme-text)}",
+            ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body .selector:not(.head__action):not(.focus):not(.hover){background:var(--ls-source-surface)!important;color:var(--ls-theme-text)!important;border-color:var(--ls-theme-edge);border-radius:var(--ls-control);padding-top:var(--ls-source-padding);padding-bottom:var(--ls-source-padding)}",
+            ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body .selector.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important}",
+            ".ls-on[data-ls-banner-layout=edge] .ls-banner-host>.ls-banner,.ls-on[data-ls-banner-layout=cinema] .ls-banner-host>.ls-banner{margin-left:0;margin-right:0;width:100%;border-radius:0}",
+            ".ls-on[data-ls-banner-layout=cinema] .ls-banner-host>.ls-banner{background:var(--ls-bg)}",
+            ".ls-on[data-ls-banner-layout=cinema] .ls-banner__copy{justify-content:flex-end;padding-bottom:1.15em}",
+            ".ls-on[data-ls-banner-layout=cinema] .ls-banner__poster{display:none!important}",
+            ".ls-on[data-ls-banner-layout=cinema] .ls-banner::after{background:linear-gradient(0deg,var(--ls-bg),transparent 82%)!important}",
+            ".ls-on[data-ls-banner-layout=split] .ls-banner__image{width:53%}",
+            ".ls-on[data-ls-banner-layout=split] .ls-banner__copy{max-width:49%}",
+            ".ls-on[data-ls-banner-layout=split] .ls-banner__poster{display:none!important}",
+            ".ls-banner__logo{display:none}",
+            ".ls-on .ls-banner__logo.ls-loaded{display:block;width:auto;max-width:73%;max-height:4.7em;object-fit:contain;object-position:left bottom;margin-bottom:.35em}",
+            ".ls-on .ls-banner__logo.ls-loaded+.ls-banner__title{display:none}",
+            ".ls-on[data-ls-card-shape=square] .card>.card__view,.ls-on[data-ls-card-shape=square] .card>.card__view::after{border-radius:0!important}",
+            ".ls-on[data-ls-card-shape=cut] .card>.card__view{border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}",
+            ".ls-on[data-ls-card-shape=ticket] .card>.card__view{border-radius:6px;clip-path:polygon(0 0,100% 0,100% 47%,96% 50%,100% 53%,100% 100%,0 100%,0 53%,4% 50%,0 47%)}",
+            ".ls-on[data-ls-card-shape=arch] .card>.card__view,.ls-on[data-ls-card-shape=arch] .card>.card__view::after{border-radius:28% 28% 8px 8px!important}",
+            ".ls-on[data-ls-focus=corners] .card.focus .card__view::after,.ls-on[data-ls-focus=corners] .card:hover .card__view::after{border:3px solid var(--ls-accent)!important;clip-path:polygon(0 0,100% 0,100% 22%,80% 22%,80% 78%,100% 78%,100% 100%,0 100%,0 78%,20% 78%,20% 22%,0 22%)}",
+            ".ls-on[data-ls-focus=halo] .card.focus .card__view::after,.ls-on[data-ls-focus=halo] .card:hover .card__view::after{border:0!important;box-shadow:inset 0 0 14px var(--ls-accent),0 0 10px rgba(var(--ls-accent-rgb),.45)}",
+            ".ls-on[data-ls-focus=sweep] .card.focus .card__view::after,.ls-on[data-ls-focus=sweep] .card:hover .card__view::after{border:1px solid var(--ls-accent)!important;background:linear-gradient(112deg,transparent 35%,rgba(var(--ls-accent-rgb),.28),transparent 62%);background-size:230% 100%;animation:ls-sweep 420ms ease-out both}",
+            "@keyframes ls-sweep{from{background-position:100% 0}to{background-position:0 0}}",
+            ".ls-on[data-ls-home-backdrop=bokeh] .ls-home-art .ls-decoded-frame{filter:blur(4px) saturate(1.16);transform:scale(1.08)}",
+            ".ls-on[data-ls-loader=scanner] .activity__loader::before{width:3.3em;height:3px;margin:-1px 0 0 -1.65em;border:0;border-radius:2px;background:var(--ls-accent);animation:ls-loader-scan .9s ease-in-out infinite alternate}",
+            ".ls-on[data-ls-loader=iris] .activity__loader::before{border:2px solid var(--ls-theme-edge);border-top-color:var(--ls-accent);border-bottom-color:var(--ls-accent);box-shadow:inset 0 0 0 3px var(--ls-bg)}",
+            ".ls-on[data-ls-loader=breath] .activity__loader::before{border:0;background:var(--ls-accent);animation:ls-loader-breath .85s ease-in-out infinite alternate}",
+            ".ls-on[data-ls-loader=orbit] .activity__loader::before{box-shadow:none}",
+            "@keyframes ls-loader-scan{from{transform:translateY(-.55em);opacity:.45}to{transform:translateY(.55em);opacity:1}}",
+            "@keyframes ls-loader-breath{from{transform:scale(.35);opacity:.36}to{transform:scale(.85);opacity:1}}",
+            ".ls-on[data-ls-film-motion=rise] .ls-film-canvas{animation:ls-film-rise 330ms ease-out both}",
+            ".ls-on[data-ls-film-motion=fade] .ls-film-canvas{animation:ls-film-fade 330ms ease-out both}",
+            ".ls-on[data-ls-film-motion=zoom] .ls-film-canvas{animation:ls-film-zoom 350ms ease-out both}",
+            ".ls-on[data-ls-activation-motion=press] .ls-card-activated>.card__view{animation:ls-card-press 180ms ease-out}",
+            ".ls-on[data-ls-activation-motion=flash] .ls-card-activated>.card__view{animation:ls-card-flash 220ms ease-out}",
+            ".ls-on[data-ls-activation-motion=lift] .ls-card-activated>.card__view{animation:ls-card-lift 220ms ease-out}",
+            "@keyframes ls-film-rise{from{transform:translateY(.55em)}to{transform:translateY(0)}}",
+            "@keyframes ls-film-fade{from{filter:brightness(.5)}to{filter:brightness(1)}}",
+            "@keyframes ls-film-zoom{from{transform:scale(.975)}to{transform:scale(1)}}",
+            "@keyframes ls-card-press{40%{transform:scale(.97)}}",
+            "@keyframes ls-card-flash{45%{filter:brightness(1.23)}}",
+            "@keyframes ls-card-lift{50%{transform:translateY(-.3em)}}",
+            "@media(prefers-reduced-motion:reduce){.ls-on .ls-film-canvas,.ls-on .ls-card-activated>.card__view,.ls-on .activity__loader::before,.ls-on .card .card__view::after{animation:none!important}}",
+            ".ls-on [data-ls-layout=cinematic] .ls-canvas-tile .ls-film-logo.ls-loaded{max-height:min(28vh,calc(5.1em * var(--ls-film-logo-scale,1)));max-width:var(--ls-logo-width,80%)}",
+            ".ls-on.ls-film-owned-background .background{visibility:hidden!important}",
+            ".ls-on .ls-source-hero__art:not(.ls-loaded){visibility:hidden}",
+            ".ls-on[data-ls-card-shape=cut] .card>.card__view::after,.ls-on[data-ls-card-shape=ticket] .card>.card__view::after{border-radius:0!important}",
+            ".ls-on[data-ls-focus=halo] .card.hover .card__view::after{border:0!important;box-shadow:inset 0 0 14px var(--ls-accent)}",
+            ".ls-on[data-ls-button-focus=ink] .full-start__button.focus svg [fill]:not([fill=none]){fill:currentColor}",
+            ".ls-icon-ink{flood-color:var(--ls-accent)}",
+            ".ls-on[data-ls-button-focus=ink] .full-start__button.focus img.ls-action-native-glyph,.ls-on[data-ls-button-focus=ink] .full-start__button.hover img.ls-action-native-glyph{filter:url(#ls-icon-accent) drop-shadow(0 0 .30em var(--ls-accent))}",
+            ".ls-source-hero__logo{display:none}",
+            ".ls-source-hero__logo.ls-loaded{display:block;width:auto;max-width:90%;max-height:4.2em;object-fit:contain;object-position:left bottom}",
+            ".ls-source-hero__logo.ls-loaded+h2{display:none}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.6.0' };
+    window[id] = { version: '3.7.0' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
