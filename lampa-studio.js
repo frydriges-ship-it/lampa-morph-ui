@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.4.0
+ * Lampa Studio 3.4.1
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -101,7 +101,7 @@
         glowLoad: 'low', pulseLoad: 'once', filmAlign: 'left', filmVertical: 'bottom', logoAlign: 'left',
         logoWidth: '60', filmShade: '22', filmGradient: '82', filmScale: '100',
         uiScale: '100', textScale: '100', headerScale: '100', settingsFirst: true,
-        bannerOpacity: '100', carouselSpeed: '8', carouselMotion: 'fade', filmCorner: 'top',
+        bannerOpacity: '100', carouselLimit: '40', carouselSpeed: '8', carouselMotion: 'fade', filmCorner: 'top',
         logoScale: '120', taglineScale: '85', summaryScale: '100', badgeScale: '100', buttonScale: '100'
     };
     var icons = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 9h18m-12 0v11"/></svg>';
@@ -261,10 +261,11 @@
     var carouselTimer;
     var carouselCard;
     var carouselShortcut;
+    var reloadShortcut;
     var lastBannerCard;
     var carouselModes = { favorites: true, recommendations: true };
     var headerLabels = { search: 'Поиск', settings: 'Настройки Lampa', bell: 'Уведомления',
-        broadcast: 'Трансляция', fullscreen: 'Полный экран', profile: 'Профиль',
+        broadcast: 'Трансляция', reload: 'Перезагрузить Lampa', fullscreen: 'Полный экран', profile: 'Профиль',
         time: 'Часы и дата', markers: 'Индикаторы', title: 'Заголовок экрана', menu: 'Кнопка меню', logo: 'Логотип' };
 
     function usableCard(card) {
@@ -283,7 +284,7 @@
             var recommended = rows.filter(function (line) {
                 return /рекоменд|понрав|recommend/i.test((line.querySelector('.items-line__title') || {}).textContent || '');
             });
-            var sources = recommended.length ? recommended : rows.slice(0, 3);
+            var sources = recommended.length ? recommended : rows;
             sources.forEach(function (line) {
                 entries = entries.concat(Array.prototype.map.call(line.querySelectorAll('.card'), cardData));
             });
@@ -295,7 +296,7 @@
             if (owns(seen, key)) return false;
             seen[key] = true;
             return true;
-        }).slice(0, 16);
+        }).slice(0, number(settings.carouselLimit, 16, 80, 40));
     }
 
     function openBannerCard(card) {
@@ -395,6 +396,21 @@
         if (!head) return;
         var actions = head.querySelector('.head__actions');
         if (!actions) return;
+        if (settings.enabled && !reloadShortcut && app.Head && app.Head.addIcon) {
+            reloadShortcut = node(app.Head.addIcon(
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5m5-.3a8 8 0 1 0 .1 4.7"/></svg>',
+                function () {
+                    selectMenu('Перезагрузить Lampa?', [
+                        { title: 'Отмена', value: 'cancel' }, { title: 'Перезагрузить', value: 'reload' }
+                    ], function (item) { if (item.value === 'reload') window.location.reload(); });
+                }));
+            if (reloadShortcut) {
+                reloadShortcut.lsHeaderKey = 'reload';
+                reloadShortcut.classList.add('ls-reload-shortcut');
+                reloadShortcut.setAttribute('title', headerLabels.reload);
+                reloadShortcut.setAttribute('aria-label', headerLabels.reload);
+            }
+        }
         var zones = {};
         ['left', 'center', 'right'].forEach(function (key) {
             var zone = actions.querySelector('.ls-head-zone-' + key);
@@ -407,7 +423,7 @@
         toggle(head, 'ls-head-zones', settings.enabled);
         headerItems().forEach(function (entry) {
             var el = entry.el;
-            var item = settings.enabled && owns(config, entry.key) ? config[entry.key] : {};
+            var item = settings.enabled && owns(config, entry.key) ? config[entry.key] : { hidden: !settings.enabled && entry.key === 'reload' };
             if (!el.lsHeaderBase) {
                 var anchor = document.createComment('studio header item');
                 el.parentNode.insertBefore(anchor, el);
@@ -1038,6 +1054,42 @@
         });
     }
 
+    function exportSettings() {
+        var prefix = id + '_';
+        var data = {};
+        Object.keys(defaults).concat(['palettes', 'header_items', 'menu_actions', 'canvas_positions', 'pinned']).forEach(function (key) {
+            var value = read(key, owns(defaults, key) ? defaults[key] : null);
+            if (value !== null && value !== undefined) data[key] = value;
+        });
+        var keys = typeof app.Storage.keys === 'function' ? app.Storage.keys() : Object.keys(window.localStorage);
+        keys.forEach(function (name) {
+            if (name.indexOf(prefix + 'film_') !== 0 || !/^film_(?:actions_)?[^|]+\|[^|]+\|[^|]+$/.test(name.slice(prefix.length))) return;
+            var key = name.slice(prefix.length);
+            var value = read(key, null);
+            if (value) data[key] = value;
+        });
+        var payload = JSON.stringify({ format: 'lampa-studio', schema: 1, version: window[id].version, settings: data }, null, 2);
+        selectMenu('Экспорт Lampa Studio', [
+            { title: 'Скачать JSON', value: 'download' }, { title: 'Скопировать JSON', value: 'copy' }
+        ], function (item) {
+            if (item.value === 'copy') {
+                if (app.Utils && app.Utils.copyTextToClipboard) return app.Utils.copyTextToClipboard(payload,
+                    function () { notice('Настройки скопированы'); },
+                    function () { notice('Не удалось скопировать. Попробуй скачать JSON.'); });
+                return notice('Копирование недоступно. Попробуй скачать JSON.');
+            }
+            if (!window.URL || !window.URL.createObjectURL) return notice('Скачивание недоступно. Попробуй скопировать JSON.');
+            var url = window.URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+            var link = element('a');
+            link.href = url;
+            link.download = 'lampa-studio-' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 30000);
+        });
+    }
+
     function selectMenu(title, items, handle, back) {
         if (!app.Select || !app.Controller) return;
         var controller = app.Controller;
@@ -1228,6 +1280,7 @@
         var canvas = element('div', 'ls-film-canvas');
         hero.tiles = {};
         hero.zones = {};
+        hero.badges = {};
         hero.restore = [];
         ['t', 'm', 'b'].forEach(function (vertical) {
             var row = element('div', 'ls-canvas-row ls-canvas-row-' + vertical);
@@ -1237,6 +1290,7 @@
                 zone.setAttribute('data-ls-position', key);
                 row.appendChild(zone);
                 hero.zones[key] = zone;
+                hero.badges[key] = element('div', 'ls-film-chip-row');
             });
             canvas.appendChild(row);
         });
@@ -1306,13 +1360,56 @@
         });
         Object.keys(canvasParts).forEach(function (part) {
             var tile = parts[part];
-            var zone = hero.zones[partPosition(part, global, stored)];
-            if (tile.parentNode !== zone) zone.appendChild(tile);
+            var position = partPosition(part, global, stored);
+            var zone = hero.zones[position];
+            var rack = hero.badges[position];
+            var parent = rack && /^(rating|age|status)$/.test(part) ? rack : zone;
+            if (parent === rack && rack.parentNode !== zone) zone.appendChild(rack);
+            if (tile.parentNode !== parent) parent.appendChild(tile);
             Array.prototype.forEach.call(tile.querySelectorAll('.selector, [data-ls-canvas-selector]'), function (control) {
                 if (control.classList.contains('selector')) control.setAttribute('data-ls-canvas-selector', 'true');
                 toggle(control, 'selector', zone !== hero.zones.hidden);
             });
         });
+        Object.keys(hero.badges).forEach(function (position) {
+            var zone = hero.zones[position];
+            toggle(zone, 'ls-zone-actions', parts.buttons.parentNode === zone);
+            toggle(zone, 'ls-zone-chips', hero.badges[position].children.length > 0);
+        });
+    }
+
+    function trackFilmScroll(hero, scrollBody, scroll) {
+        if (hero.scrollBody === scrollBody) return;
+        hero.scrollBody = scrollBody;
+        var animation;
+        function update() {
+            if (animation) window.cancelAnimationFrame(animation);
+            var end = Date.now() + 380;
+            var canvas = hero.canvas.getBoundingClientRect();
+            var reserve = 40;
+            var controls = [hero.tiles.buttons].concat(Array.prototype.slice.call(
+                hero.canvas.querySelectorAll('.ls-film-chip-row')));
+            controls.forEach(function (item) {
+                var bounds = item.getBoundingClientRect();
+                if (bounds.height && bounds.top > canvas.top + canvas.height * .72) {
+                    reserve = Math.max(reserve, canvas.bottom - bounds.top + 6);
+                }
+            });
+            function measure() {
+                var clipTop = Math.max(0, scroll.getBoundingClientRect().top);
+                var edge = hero.canvas.getBoundingClientRect().bottom;
+                var fade = Math.max(0, Math.min(1, (edge - clipTop - reserve) / 50));
+                hero.canvas.style.opacity = String(fade);
+                animation = Date.now() < end ? window.requestAnimationFrame(measure) : null;
+            }
+            measure();
+        }
+        scroll.addEventListener('scroll', update, { passive: true });
+        if (window.MutationObserver) {
+            var movement = new MutationObserver(update);
+            movement.observe(scrollBody, { attributes: true, attributeFilter: ['style'] });
+        }
+        update();
     }
 
     function editCanvas(page, returnTo) {
@@ -1360,6 +1457,7 @@
             var scrollBody = hero.canvas.closest('.scroll__body');
             var scroll = scrollBody && scrollBody.closest('.scroll');
             if (scroll) {
+                trackFilmScroll(hero, scrollBody, scroll);
                 var scrollContent = scrollBody.parentElement;
                 var inset = hero.canvas.getBoundingClientRect().top - scrollBody.getBoundingClientRect().top +
                     (parseFloat(window.getComputedStyle(scrollContent).paddingTop) || 0);
@@ -1400,6 +1498,7 @@
         Object.keys(sections).forEach(function (key) {
             action('goto_' + key, sections[key], function () { openSection(key); });
         });
+        action('export', 'Экспорт настроек и стилей', exportSettings);
         action('editActive', 'Редактор открытого фильма', function () {
             syncActivity();
             if (fullPage) showEditor(fullPage, 'settings_component');
@@ -1449,6 +1548,7 @@
         option('carouselMotion', 'select', 'Переход между кадрами', {
             fade: 'Плавное растворение · средняя', slide: 'Мягкий сдвиг · средняя', none: 'Без анимации · низкая'
         });
+        option('carouselLimit', 'select', 'Фильмов в карусели', steps([16, 24, 40, 60, 80], ''));
         option('carouselSpeed', 'select', 'Интервал карусели', { '0': 'Вручную', '5': '5 с', '8': '8 с', '12': '12 с', '20': '20 с' });
         option('bannerOpacity', 'select', 'Видимость изображения баннера', steps([0, 20, 40, 60, 80, 100], '%'));
         option('bannerHeight', 'select', 'Высота баннера', { short: 'Низкий', normal: 'Средний', tall: 'Высокий', hero: 'До двух третей экрана' });
@@ -1717,27 +1817,46 @@
         })).filter(function (url, index, list) { return Boolean(url) && list.indexOf(url) === index; });
     }
 
-    function mountDecodedFrame(layer, image) {
+    function mountDecodedFrame(layer, image, load) {
         var previous = layer.lsImage;
-        if (!previous && (layer === catalogArt || (banner && layer === banner.image && settings.carouselMotion !== 'none'))) {
-            image.className = 'ls-decoded-in';
-        }
         if (previous && previous.src === image.src) return;
+        var bannerArt = banner && (layer === banner.image || layer === banner.poster);
+        var motion = bannerArt ? settings.carouselMotion : 'fade';
+        var animate = motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
+            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (layer.lsTransitioning) {
+            layer.lsNextFrame = { image: image, load: load };
+            return;
+        }
         image.classList.add('ls-decoded-frame');
         image.alt = '';
         image.setAttribute('aria-hidden', 'true');
-        layer.insertBefore(image, layer.firstChild);
-        if (previous && previous.parentNode === layer) {
-            if (layer === catalogArt || layer === filmPlane || (banner && layer === banner.image && settings.carouselMotion !== 'none')) {
-                var outgoing = layer.querySelector('.ls-decoded-out');
-                if (outgoing) outgoing.parentNode.removeChild(outgoing);
-                previous.classList.add('ls-decoded-out');
-                window.setTimeout(function () {
-                    if (previous.parentNode === layer) layer.removeChild(previous);
-                }, 470);
-            } else layer.removeChild(previous);
-        }
+        if (animate) {
+            if (previous) previous.classList.add('ls-decoded-out');
+            image.classList.add('ls-fade-pending');
+            if (motion === 'slide') image.classList.add('ls-fade-slide');
+        } else if (previous && previous.parentNode === layer) layer.removeChild(previous);
+        layer.appendChild(image);
         layer.lsImage = image;
+        if (!animate) return;
+
+        layer.lsTransitioning = true;
+        var fadeRun = {};
+        layer.lsFadeRun = fadeRun;
+        window.requestAnimationFrame(function () {
+            if (layer.lsFadeRun !== fadeRun) return;
+            void image.offsetWidth;
+            image.classList.remove('ls-fade-pending');
+            window.setTimeout(function () {
+                if (layer.lsFadeRun !== fadeRun) return;
+                if (previous && previous.parentNode === layer) layer.removeChild(previous);
+                image.classList.remove('ls-fade-slide');
+                layer.lsTransitioning = false;
+                var next = layer.lsNextFrame;
+                layer.lsNextFrame = null;
+                if (next && next.load === layer.lsLoad) mountDecodedFrame(layer, next.image, next.load);
+            }, 670);
+        });
     }
 
     var tabPage;
@@ -2103,7 +2222,7 @@
             banner.activeTitle = content.title;
         }
         paintImage(banner.image, content.frames || [content.image], content.card, Boolean(content.card), true);
-        paintImage(banner.poster, [content.poster, content.rendered, content.fallback]);
+        paintImage(banner.poster, [content.poster, content.rendered, content.fallback], null, false, Boolean(content.title));
         toggle(banner.box, 'ls-banner-frame-pref', settings.bannerArt === 'frame');
         if (!settings.bannerSynopsis) content.text = '';
         if (!settings.bannerMeta) content.meta = '';
@@ -2152,6 +2271,9 @@
             layer.style.backgroundImage = '';
             while (layer.firstChild) layer.removeChild(layer.firstChild);
             layer.lsImage = null;
+            layer.lsFadeRun = null;
+            layer.lsTransitioning = false;
+            layer.lsNextFrame = null;
             layer.classList.remove('ls-loaded');
             refreshBannerArt(layer);
         }
@@ -2179,7 +2301,7 @@
                 if (request !== loader || layer.lsLoad !== load || layer.lsSignature !== signature) return;
                 window.clearTimeout(timer);
                 if (!request.naturalWidth || (landscape && request.naturalWidth <= request.naturalHeight)) { advance(); return; }
-                mountDecodedFrame(layer, request);
+                mountDecodedFrame(layer, request, load);
                 if (landscape && card) rememberFrame(card, url);
                 layer.classList.add('ls-loaded');
                 if (layer === catalogArt) layer.classList.remove('ls-home-color');
@@ -2759,8 +2881,6 @@
             ".ls-on[data-ls-banner-position=\"top\"] .ls-banner__image .ls-decoded-frame{object-position:center top}",
             ".ls-on[data-ls-banner-position=\"bottom\"] .ls-banner__image .ls-decoded-frame{object-position:center bottom}",
             ".ls-on[data-ls-banner-fit=\"contain\"] .ls-banner__image .ls-decoded-frame{object-fit:contain;object-position:right center}",
-            ".ls-on .ls-banner__image .ls-decoded-out{z-index:1;animation:ls-decoded-out 380ms ease-out both}",
-            "@keyframes ls-decoded-out{to{opacity:0}}",
             ".ls-on .ls-film-plane.ls-loaded::after,.ls-on .ls-home-art.ls-loaded::after{z-index:1}",
             ".ls-on .ls-film-plane.ls-loaded::before{z-index:2}",
             ".ls-on .ls-film-plane .ls-decoded-frame{object-position:center 25%}",
@@ -2850,14 +2970,8 @@
             ".ls-on[data-ls-home-backdrop=soft] .ls-home-art .ls-decoded-frame{filter:blur(4px);transform:scale(1.065)}",
             ".ls-on[data-ls-home-backdrop=blur] .ls-home-art .ls-decoded-frame{filter:blur(12px);transform:scale(1.12)}",
             ".ls-on[data-ls-home-backdrop=shaded] .ls-home-art.ls-loaded::after{opacity:max(.52,var(--ls-home-shade,.35))}",
-            ".ls-on .ls-decoded-in{animation:ls-frame-in 380ms ease-out both}",
-            "@keyframes ls-frame-in{from{opacity:0}to{opacity:1}}",
-            ".ls-on .ls-home-art .ls-decoded-out,.ls-on .ls-film-plane .ls-decoded-out,.ls-on .ls-banner__image .ls-decoded-out{z-index:1;animation:ls-decoded-out 440ms ease-out both}",
             ".ls-on .ls-home-art.ls-loaded::after,.ls-on .ls-film-plane.ls-loaded::after{z-index:2}",
             ".ls-on .ls-film-plane.ls-loaded::before{z-index:3}",
-            ".ls-on[data-ls-carousel-motion=slide] .ls-banner__image .ls-decoded-out{animation-name:ls-frame-slide}",
-            "@keyframes ls-frame-slide{to{opacity:0;transform:translateX(-1.5%)}}",
-            "@media(prefers-reduced-motion:reduce){.ls-on .ls-banner-host>.ls-banner,.ls-on .ls-decoded-in{animation:none}.ls-on .ls-decoded-out{visibility:hidden}}",
             ".ls-on .head__body{transform:translateY(.26em)}",
             ".ls-on[data-ls-panel=solid] .wrap__left .menu,.ls-on[data-ls-panel=floating] .wrap__left .menu,.ls-on[data-ls-panel=rail] .wrap__left .menu{background:var(--ls-menu-fill)!important}",
             ".ls-on[data-ls-panel=rail] .wrap__left .menu{border-right:2px solid rgba(var(--ls-accent-rgb),var(--ls-menu-alpha))!important}",
@@ -2884,12 +2998,34 @@
             ".ls-on[data-ls-posters=duotone] .card>.card__title,.ls-on[data-ls-posters=duotone] .card>.card__age{margin:0;background:var(--ls-chip-fill);padding:.38em .6em}",
             ".ls-on[data-ls-posters=duotone] .card>.card__age{padding-top:0;border-radius:0 0 .65em .65em}",
             ".ls-on[data-ls-posters=capsule] .card>.card__view,.ls-on[data-ls-posters=capsule] .card>.card__view::after{border-radius:calc(var(--ls-radius) + 10px)!important}",
+            ".ls-on .ls-decoded-frame{transition:opacity 640ms ease-in-out;opacity:1}",
+            ".ls-on .ls-decoded-frame.ls-fade-pending{opacity:0}",
+            ".ls-on .ls-decoded-frame.ls-fade-slide{transition:opacity 640ms ease-in-out,transform 640ms ease-out}",
+            ".ls-on .ls-decoded-frame.ls-fade-slide.ls-fade-pending{transform:translateX(1.5%)}",
+            ".ls-on .ls-banner-host>.ls-banner{isolation:isolate}",
+            ".ls-on .ls-canvas-row .ls-canvas-zone.ls-zone-actions{flex:3.3 1 0}",
+            ".ls-on .ls-canvas-row .ls-canvas-zone.ls-zone-chips{min-width:0}",
+            ".ls-on .ls-film-chip-row{display:flex;align-items:center;flex-wrap:nowrap;max-width:100%}",
+            ".ls-on .ls-film-chip-row>.ls-canvas-tile{min-width:0;white-space:nowrap;flex:0 1 auto}",
+            ".ls-on .ls-film-chip-row>.ls-canvas-tile:not(:empty){margin-left:.36em}",
+            ".ls-on .ls-film-chip-row .full-start-new__rate-line,.ls-on .ls-film-chip-row .full-start__rate-line,.ls-on .ls-tile-reaction .full-start-new__reactions,.ls-on .ls-tile-reaction .full-start__reactions{flex-wrap:nowrap}",
+            ".ls-on .ls-film-chip-row .ls-tile-rating{order:0;flex-shrink:0}",
+            ".ls-on .ls-film-chip-row .ls-tile-age{order:1;flex-shrink:0}",
+            ".ls-on .ls-film-chip-row .ls-tile-status{order:2;overflow:hidden;text-overflow:ellipsis}",
+            ".ls-on .ls-film-chip-row .ls-tile-status>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}",
+            ".ls-on .ls-tile-buttons{width:100%}",
+            ".ls-on .ls-canvas-tile .full-start-new__buttons,.ls-on .ls-canvas-tile .full-start__buttons{flex-wrap:nowrap!important;width:100%;gap:0;padding-bottom:0!important}",
+            ".ls-on .ls-canvas-tile .full-start-new__buttons>*,.ls-on .ls-canvas-tile .full-start__buttons>*{flex:0 1 auto;margin:0!important;min-width:0;padding-left:.64em;padding-right:.64em;white-space:nowrap}",
+            ".ls-on .ls-tile-buttons .full-start__button+.full-start__button{margin-left:.42em!important}",
+            ".ls-on .ls-tile-buttons .ls-action-label:not(:empty){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}",
+            ".ls-on .ls-tile-buttons .ls-action-icon{flex-shrink:0}",
+            "@media(prefers-reduced-motion:reduce){.ls-on .ls-banner-host>.ls-banner{animation:none}.ls-on .ls-decoded-frame{transition:none!important}}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.4.0' };
+    window[id] = { version: '3.4.1' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
