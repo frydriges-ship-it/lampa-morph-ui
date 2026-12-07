@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.7.0
+ * Lampa Studio 3.7.1
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -18,16 +18,16 @@
     var fullPage;
     var started = false;
 
-    // Background, surface, accent, secondary accent, text, veil mix, panel opacity.
+    // Background, surface, accent and default panel opacity.
     var themes = {
-        slate: ['#0B0E14', '#182330', '#8AD2FF', '#A8BDDC', '#F3F8FF', .10, 87],
-        paper: ['#16120F', '#34281F', '#FFC078', '#DBAD85', '#FFF4E7', .09, 91],
-        arcade: ['#0D0B16', '#241C38', '#CA97FF', '#68E1CF', '#F8F1FF', .11, 86],
-        polar: ['#0A1214', '#142729', '#A0EFE4', '#88C8F6', '#F2FFFD', .10, 88],
-        noir: ['#080809', '#222225', '#EEEEF0', '#C7CDD4', '#FAFAFA', .05, 93],
-        garnet: ['#150C10', '#32202B', '#FFA8B5', '#FABE91', '#FFF1F5', .10, 90],
-        grove: ['#0C140D', '#1C2A1D', '#C7E78C', '#AAC9A6', '#F2FAED', .09, 90],
-        cobalt: ['#080E21', '#1A2444', '#94A9FF', '#B4C7FF', '#F0F3FF', .12, 88]
+        slate: ['#0B0E14', '#182330', '#8AD2FF', 87],
+        paper: ['#16120F', '#34281F', '#FFC078', 91],
+        arcade: ['#0D0B16', '#241C38', '#CA97FF', 86],
+        polar: ['#0A1214', '#142729', '#A0EFE4', 88],
+        noir: ['#080809', '#222225', '#EEEEF0', 93],
+        garnet: ['#150C10', '#32202B', '#FFA8B5', 90],
+        grove: ['#0C140D', '#1C2A1D', '#C7E78C', 90],
+        cobalt: ['#080E21', '#1A2444', '#94A9FF', 88]
     };
     var themeNames = { slate: 'Сланец', paper: 'Тёплый кинозал', arcade: 'Ультрафиолет', polar: 'Полярное стекло',
         noir: 'Нуар', garnet: 'Гранат', grove: 'Еловый зал', cobalt: 'Кобальтовый экран' };
@@ -53,53 +53,39 @@
 
     function applyThemeSurfaces(colors) {
         var profile = themes[settings.palette];
-        var mode = member(themeModes, settings.themeMode, 'cinema');
-        var strength = number(settings.themeIntensity, 0, 100, 55) / 100;
         var accent = rgbChannels(colors[2]).join(',');
-        var companion = mode === 'split' ? profile[3] : colors[2];
-        var companionRgb = rgbChannels(companion).join(',');
-        var surfaceWeight = mode === 'ink' ? .14 * strength : mode === 'split' ? .05 * strength : 0;
-        var scene = mixColors(colors[0], companion, mode === 'mono' ? 0 : .35 * strength);
-        var glass = mixColors(colors[1], companion, surfaceWeight);
-        var focus = mixColors(colors[1], colors[2], .66 + .24 * strength);
-        root.setAttribute('data-ls-theme-mode', mode);
-        root.style.setProperty('--ls-theme-companion', companion);
-        root.style.setProperty('--ls-companion-rgb', companionRgb);
-        root.style.setProperty('--ls-theme-intensity', String(strength));
-        root.style.setProperty('--ls-theme-panel-hi', 'rgb(' + mixColors(colors[1], companion, Math.min(.5, surfaceWeight + .1 + strength * .12)) + ')');
+        var scene = '8,9,12';
+        var glass = rgbChannels(colors[1]).join(',');
+        root.style.setProperty('--ls-theme-companion', colors[2]);
+        root.style.setProperty('--ls-companion-rgb', rgbChannels(colors[1]).join(','));
+        root.style.setProperty('--ls-theme-panel-hi', 'rgb(' + mixColors(colors[1], '#FFFFFF', .08) + ')');
         var configured = read('panelOpacity', null);
-        var panelOpacity = configured === null || configured === undefined || configured === '' ? profile[6] :
-            number(configured, 0, 100, profile[6]);
+        var panelOpacity = configured === null || configured === undefined || configured === '' ? profile[3] :
+            number(configured, 0, 100, profile[3]);
         settings.panelOpacity = panelOpacity;
         root.style.setProperty('--ls-menu-alpha', number(settings.menuOpacity, -1, 100, -1) < 0 ?
             panelOpacity / 100 : number(settings.menuOpacity, 0, 100, 92) / 100);
         root.style.setProperty('--ls-menu-fill', 'rgba(' + glass + ',var(--ls-menu-alpha))');
-        root.style.setProperty('--ls-chip-fill', 'rgb(' + mixColors(colors[1], colors[2], .24) + ')');
-        root.style.setProperty('--ls-theme-text', profile[4]);
+        root.style.setProperty('--ls-chip-fill', 'rgb(' + mixColors(colors[1], '#050608', .58) + ')');
+        root.style.setProperty('--ls-theme-text', '#F3F4F6');
         root.style.setProperty('--ls-playback-rgb', mixColors(colors[0], colors[1], .58));
         root.style.setProperty('--ls-player-alpha', number(settings.playerOpacity, 20, 100, 80) / 100);
         root.style.setProperty('--ls-player-size', number(settings.playerSize, 75, 135, 100) + '%');
         root.style.setProperty('--ls-source-height', number(settings.sourceHeroSize, 8, 18, 12) + 'em');
         root.style.setProperty('--ls-player-track', number(settings.playerTimeline, 3, 12, 6) + 'px');
-        root.style.setProperty('--ls-theme-secondary', mode === 'split' ? companion : 'rgb(' + mixColors(profile[4], colors[1], .23) + ')');
+        root.style.setProperty('--ls-theme-secondary', '#B4B9C2');
         root.style.setProperty('--ls-scene-tint', 'rgb(' + scene + ')');
         root.style.setProperty('--ls-scene-rgb', scene);
         root.style.setProperty('--ls-panel-alpha', panelOpacity / 100);
         root.style.setProperty('--ls-panel-fill', 'rgba(' + glass + ',var(--ls-panel-alpha))');
         root.style.setProperty('--ls-accent-rgb', accent);
-        root.style.setProperty('--ls-glass-accent', 'rgba(' + companionRgb + ',' + (.12 + strength * .21) + ')');
-        root.style.setProperty('--ls-theme-edge', 'rgba(' + accent + ',.38)');
-        root.style.setProperty('--ls-focus-fill', 'rgb(' + focus + ')');
-        var light = focus.split(',').map(Number).map(function (value) {
-            var channel = value / 255;
-            return channel <= .04045 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4);
-        });
-        var luminance = .2126 * light[0] + .7152 * light[1] + .0722 * light[2];
-        root.style.setProperty('--ls-focus-ink', luminance > .179 ? '#080910' : '#FFFFFF');
+        root.style.setProperty('--ls-glass-accent', 'rgba(255,255,255,.09)');
+        root.style.setProperty('--ls-theme-edge', 'rgba(237,241,247,.22)');
+        root.style.setProperty('--ls-focus-fill', '#F0F1F4');
+        root.style.setProperty('--ls-focus-ink', '#17191E');
     }
 
     var shapes = { radius: 'Свой радиус', square: 'Прямоугольник', soft: 'Мягкий квадрат', pill: 'Капсула' };
-    var themeModes = { cinema: 'Кинозал · нейтральные панели', ink: 'Чернила · цветные панели', split: 'Два акцента · разные роли', mono: 'Монохром · один цвет фокуса' };
     var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Чистое стекло', frost: 'Матовое стекло', edge: 'Световой кант', soft: 'Мягкий матовый', contrast: 'Контрастная капсула', minimal: 'Минимализм', cinema: 'Градиент', carbon: 'Матовый рельеф', underline: 'Нижняя линия', quiet: 'Приглушённая заливка', pearl: 'Перламутровая капсула', obsidian: 'Обсидиановый блок',
         frostTile: 'Матовое стекло · плитка', clearPill: 'Прозрачное стекло · капсула', chamfer: 'Металл · срезанные углы',
         wire: 'Проволочный контур', enamel: 'Эмаль', offset: 'Печатный рельеф', rail: 'Акцентная грань', bare: 'Только иконка и текст' };
@@ -107,7 +93,7 @@
     var visibility = { inherit: 'По общим настройкам', show: 'Показать', hide: 'Скрыть' };
     var posterLayouts = { classic: 'Под постером', overlay: 'Поверх постера', editorial: 'Подпись на панели', framed: 'Постер в рамке', clean: 'Только постер', compact: 'Компактная подпись', duotone: 'Акцентная подложка', capsule: 'Мягкий контур' };
     var defaults = {
-        enabled: true, palette: 'slate', themeMode: 'cinema', themeIntensity: '55', buttonFocus: 'fill', sideShape: 'rounded', sideMaterial: 'theme',
+        enabled: true, palette: 'slate', buttonFocus: 'fill', sideShape: 'rounded', sideMaterial: 'theme',
         playerSkin: 'cinema', playerSize: '100', playerTimeline: '6', playerOpacity: '80', playerInfo: true,
         sourceSkin: 'showcase', sourceDensity: 'normal', sourceHeroSize: '12', bannerLayout: 'card', cardShape: 'round',
         filmMotion: 'rise', activationMotion: 'press', background: '', surface: '', accent: '',
@@ -1408,22 +1394,37 @@
         return layer;
     }
 
+    function setFilmLayerVisible(visible) {
+        if (!filmPlane) return;
+        var layer = filmPlane;
+        if (layer.lsVisible === visible) return;
+        layer.lsVisible = visible;
+        toggle(layer, 'ls-film-layer-visible', visible);
+        if (!visible) window.setTimeout(function () {
+            if (!layer.lsVisible && !activeFilmPlanePage) paintImage(layer, []);
+        }, 720);
+    }
+
     function updateFixedFilm(page) {
-        activeFilmPlanePage = page || null;
-        toggle(root, 'ls-film-owned-background', Boolean(page && settings.enabled && page.hero && page.hero.useArt));
-        if (!page || !settings.enabled || !page.hero || !page.hero.useArt) {
-            if (filmPlane) paintImage(filmPlane, []);
+        var next = page && settings.enabled && page.hero && page.hero.useArt ? page : null;
+        var changed = activeFilmPlanePage !== next;
+        activeFilmPlanePage = next;
+        root.classList.remove('ls-film-entering');
+        toggle(root, 'ls-film-owned-background', Boolean(next));
+        if (!next) {
+            if (filmPlane && changed) paintImage(filmPlane, [], null, true, true);
+            setFilmLayerVisible(false);
+            if (!settings.enabled && filmPlane) paintImage(filmPlane, []);
             root.classList.remove('ls-fixed-film-ready');
             return;
         }
         if (!filmPlane) filmPlane = fixedLayer('ls-film-plane');
-        if (filmPlane.lsPage !== page) {
-            paintImage(filmPlane, []);
-            filmPlane.lsPage = page;
-            root.classList.remove('ls-fixed-film-ready');
+        if (changed) {
+            paintImage(filmPlane, [], null, true, true);
+            filmPlane.lsPage = next;
         }
-        copyFilmShade(page);
-        paintImage(filmPlane, page.hero.frames, page.movie, true);
+        copyFilmShade(next);
+        paintImage(filmPlane, next.hero.frames, next.movie, true, true);
     }
 
     function movieLogos(movie) {
@@ -1742,7 +1743,7 @@
         hero.logo.alt = plain(movie.title || movie.name, 120);
         setImage(hero.logo, logos[0], logos[1], logos[2]);
         hero.useArt = safeArt && !page.body.classList.contains('ls-detail-no-backdrop');
-        hero.frames = frameSources(movie, 'w780', nativeBackdrop(page.body, movie));
+        hero.frames = frameSources(movie, window.innerWidth >= 1700 ? 'original' : 'w1280', nativeBackdrop(page.body, movie));
         if (activeFilmPlanePage === page) updateFixedFilm(page);
         var overview = plain(movie.overview, 1000);
         hero.synopsis.textContent = settings.filmSummary && !page.body.classList.contains('ls-detail-no-description') && !movie.adult
@@ -1786,9 +1787,7 @@
         settingsSection = id + '_side';
         action('menuItems', 'Иконки и названия бокового меню', function () { editActions(null); });
         settingsSection = id + '_theme';
-        option('themeMode', 'select', 'Как тема использует цвет', themeModes);
-        option('themeIntensity', 'select', 'Выраженность цвета', steps([0, 20, 40, 55, 75, 100], '%'));
-        action('palettes', 'Выбрать палитру', choosePalette, '8 схем с раздельными ролями цвета');
+        action('palettes', 'Выбрать палитру', choosePalette, '8 схем с нейтральной подложкой и одним акцентом');
         action('colors', 'Настроить цвета', chooseColorTarget, 'Цвет фона, панелей и акцента');
         action('profiles', 'Мои палитры', showProfiles, 'Сохранение и применение трёх своих палитр');
         settingsSection = id + '_side';
@@ -1799,7 +1798,7 @@
         option('radius', 'select', 'Скругление карточек и баннера', steps([0, 4, 8, 12, 16, 18, 22, 28, 34, 40], ' px'));
         option('controlRadius', 'select', 'Скругление кнопок', steps([0, 4, 8, 12, 16, 20, 24, 28], ' px'));
         option('buttonStyle', 'select', 'Материал и форма кнопок', buttonStyles);
-        option('buttonFocus', 'select', 'Выделение кнопок', { fill: 'Заливка', ink: 'Цвет логотипа и текста со свечением' });
+        option('buttonFocus', 'select', 'Выделение кнопок', { fill: 'Заливка', ink: 'Акцент на тексте и значке' });
         settingsSection = id + '_side';
         option('sideShape', 'select', 'Форма боковой панели', { rounded: 'Мягкий прямоугольник', square: 'Прямые углы', cut: 'Срезанные углы', capsule: 'Сильное скругление' });
         option('sideMaterial', 'select', 'Материал боковой панели', { theme: 'Поверхность темы', solid: 'Плотная', glass: 'Стекло', clear: 'Прозрачная' });
@@ -1827,7 +1826,7 @@
         option('motion', 'select', 'Длительность эффекта', steps([0, 90, 180, 260, 360], ' мс'));
         settingsSection = id + '_homeback';
         option('home', 'title', 'Фон главной');
-        option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие · повышенная', frost: 'Сильное размытие · низкая (160 px)', bokeh: 'Цветовое боке из кадра · низкая', custom: 'Своя картинка · зависит от размера' });
+        option('homeBackdrop', 'select', 'Фон главной и нагрузка', { gradient: 'Градиент темы · низкая', frame: 'Широкий кадр · низкая', shaded: 'Затемнённый кадр · низкая', soft: 'Лёгкое размытие, 300 px · средняя', blur: 'Мягкое размытие · повышенная', frost: 'Сильное статичное размытие · низкая', bokeh: 'Рассеянный цвет кадра · статичный', custom: 'Своя картинка · зависит от размера' });
         option('tabBackdrop', 'trigger', 'Фильм на фоне Избранного, Истории и Персон');
         option('homeShade', 'select', 'Затемнение фона главной', steps([0, 15, 35, 55, 75, 90], '%'));
         option('homeImage', 'input', 'Картинка для фона главной', null, 'Прямой HTTPS-адрес.');
@@ -1845,7 +1844,7 @@
         option('bannerPosterRadius', 'select', 'Скругление мини-постера', steps([0, 4, 8, 12, 18, 24, 32, 40], ' px'));
         option('bannerPosterBorder', 'select', 'Акцентная обводка мини-постера', steps([0, 1, 2, 3, 4, 6], ' px'));
         option('bannerFit', 'select', 'Масштаб изображения', { cover: 'Заполнить', contain: 'Вписать' });
-        option('bannerLayout', 'select', 'Композиция баннера', { card: 'Баннер-карточка', edge: 'На всю ширину · прямые углы', cinema: 'Кинозал · кадр за информацией', split: 'Афиша · кадр рядом с текстом' });
+        option('bannerLayout', 'select', 'Композиция баннера', { card: 'Баннер-карточка', edge: 'На всю ширину · прямые углы', cinema: 'Кинозал · полноэкранный фон', split: 'Афиша · кадр рядом с текстом' });
         option('bannerPosition', 'select', 'Кадрирование', { top: 'Выше', center: 'По центру', bottom: 'Ниже' });
         option('bannerWidth', 'select', 'Ширина баннера', { wide: 'На всю ширину', inset: 'С отступами', narrow: 'Компактная' });
         option('bannerAlign', 'select', 'Расположение текста', { left: 'Слева по центру', bottom: 'Слева внизу', center: 'По центру' });
@@ -1925,7 +1924,8 @@
         if (!catalogArt) return;
         var active = activeActivity();
         var film = active && /^(full|full_new)$/.test(active.component);
-        var visible = settings.enabled && (!film && (homeArt || tabArt));
+        var visible = settings.enabled && ((!film && (homeArt || tabArt)) ||
+            (film && catalogArt.classList.contains('ls-loaded')));
         toggle(catalogArt, 'ls-catalog-visible', Boolean(visible));
         var ready = Boolean(visible && (catalogArt.classList.contains('ls-loaded') || catalogArt.classList.contains('ls-home-color')));
         toggle(root, 'ls-ambient-active', ready && !tabArt);
@@ -1934,19 +1934,24 @@
 
     function isSourceActivity(active) {
         if (!active || /^(full|full_new|main|home)$/.test(active.component || '')) return false;
-        return /online|source|stream|^modss?$|^torrents?$|^skaz/.test(String(active.component || '').toLowerCase());
+        return /online|source|stream|^modss?$|^torrents?$|skaz|iptv|^tv$/.test(String(active.component || '').toLowerCase());
     }
 
     function syncPlaybackSource(active) {
         if (!isSourceActivity(active)) return;
         var body = activityElement(active);
         if (!body || !settings.enabled) return;
+        var name = String(active.component || '');
+        if (/^(tvskaz|skaztv|iptv(?:_|$)|tv$)/i.test(name) || body.querySelector('.iptv-content')) {
+            body.classList.add('ls-tv');
+            return;
+        }
         body.classList.add('ls-sources');
         if (/^(native|list)$/.test(settings.sourceSkin)) return;
         var movie = active.card || active.movie || active.object && active.object.card;
         if (!usableCard(movie)) return;
         var scroll = body.querySelector('.scroll__body');
-        if (!scroll || body.querySelector('.online__hero, .mods__hero, .online-hero, .source-hero, .ls-source-hero')) return;
+        if (!scroll || /^(lampacskaz|skaz_online)$/i.test(name) || body.querySelector('.online__hero, .mods__hero, .online-hero, .source-hero, .ls-source-hero')) return;
         var hero = element('section', 'ls-source-hero');
         var image = element('div', 'ls-source-hero__art');
         var copy = element('div', 'ls-source-hero__copy');
@@ -1969,7 +1974,9 @@
         if (isSourceActivity(active)) window.setTimeout(function () {
             if (activeActivity() === active) syncPlaybackSource(active);
         }, 300);
-        var container = active && /^(full|full_new)$/.test(active.component) && activityElement(active);
+        var film = active && /^(full|full_new)$/.test(active.component);
+        toggle(root, 'ls-film-entering', Boolean(settings.enabled && film && settings.detailBackdrop));
+        var container = film && activityElement(active);
         if (detailContainer !== container) {
             if (detailObserver) detailObserver.disconnect();
             detailContainer = container;
@@ -2016,7 +2023,9 @@
                 decorateFull(fullPage);
             } else decorateActions(fullPage);
         }
-        updateFixedFilm(fullPage);
+        var loading = active && /^(full|full_new)$/.test(active.component) && !fullPage &&
+            (!container || !container.querySelector('.empty, .empty__body'));
+        if (!loading) updateFixedFilm(fullPage);
     }
 
     function watchHome() {
@@ -2030,6 +2039,7 @@
             if (homeArt) homeArt.lsSignature = null;
             homeArt = null;
             home = next;
+            root.classList.remove('ls-cinema-home');
             carouselIndex = 0;
             scheduleCarousel();
             if (home) homeArt = catalogArt || (catalogArt = fixedLayer('ls-home-art'));
@@ -2140,7 +2150,7 @@
         if (!card || card.adult || card.blocked || card.lgbt) return [];
         var path = card.backdrop_path;
         var wideImages = card.images && card.images.backdrops;
-        var alt = quality === 'w1280' ? 'w780' : 'w1280';
+        var alt = quality === 'original' ? 'w1280' : quality === 'w1280' ? 'w780' : 'w1280';
         return [
             tmdbImage(path, quality), native, knownFrame(card), providerImage(card.background_image),
             providerImage(card.backdrop), providerImage(card.backdrop_url),
@@ -2152,58 +2162,33 @@
 
     function mountDecodedFrame(layer, image, load) {
         var previous = layer.lsImage;
-        var bokeh = layer === catalogArt && settings.homeBackdrop === 'bokeh';
-        var frost = layer === catalogArt && (settings.homeBackdrop === 'frost' || bokeh);
-        if (previous && previous.lsSourceUrl === image.src && previous.lsFrost === frost && previous.lsBokeh === bokeh) return;
+        var wash = layer === catalogArt && /^(bokeh|frost)$/.test(settings.homeBackdrop) && !root.classList.contains('ls-cinema-home') ? settings.homeBackdrop : '';
+        if (previous && previous.lsSourceUrl === image.src && previous.lsWash === wash) return;
         var bannerArt = banner && (layer === banner.image || layer === banner.poster);
         var motion = bannerArt ? settings.carouselMotion : 'fade';
-        var animate = motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
+        var animate = (layer !== filmPlane || Boolean(previous && layer.lsVisible)) && motion !== 'none' && (bannerArt || layer === catalogArt || layer === filmPlane) &&
             !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (layer.lsTransitioning) {
             layer.lsNextFrame = { image: image, load: load };
             return;
         }
         var source = image.src;
-        if (frost) {
-            var small = element('canvas');
-            small.width = 160;
-            small.height = Math.max(1, Math.round(160 * image.naturalHeight / image.naturalWidth));
-            var context = small.getContext && small.getContext('2d');
-            if (context) {
-                if (bokeh) {
-                    var palette = element('canvas');
-                    palette.width = 5;
-                    palette.height = 3;
-                    palette.getContext('2d').drawImage(image, 0, 0, 5, 3);
-                    context.drawImage(palette, 0, 0, small.width, small.height);
-                    for (var point = 0; point < 8; point += 1) {
-                        var x = (point * 47 + 12) % 160;
-                        var y = (point * 29 + 10) % small.height;
-                        var radius = 12 + point % 4 * 5;
-                        context.save();
-                        context.globalAlpha = .38;
-                        context.beginPath();
-                        context.arc(x, y, radius, 0, Math.PI * 2);
-                        context.clip();
-                        context.drawImage(palette, point % 5, point % 3, 1, 1, x - radius, y - radius, radius * 2, radius * 2);
-                        context.restore();
-                    }
-                } else if ('filter' in context) {
-                    context.filter = 'blur(6px)';
-                    context.drawImage(image, -12, -12, small.width + 24, small.height + 24);
-                } else {
-                    var reduced = element('canvas');
-                    reduced.width = 18;
-                    reduced.height = Math.max(1, Math.round(18 * small.height / small.width));
-                    reduced.getContext('2d').drawImage(image, 0, 0, reduced.width, reduced.height);
-                    context.drawImage(reduced, 0, 0, small.width, small.height);
-                }
-                image = small;
-            } else image.classList.add('ls-frost-fallback');
+        if (wash) {
+            var sample = element('canvas');
+            var surface = element('canvas');
+            sample.width = settings.homeBackdrop === 'frost' ? 12 : 5;
+            sample.height = settings.homeBackdrop === 'frost' ? 7 : 3;
+            surface.width = 96; surface.height = 54;
+            var input = sample.getContext('2d');
+            var output = surface.getContext('2d');
+            if (input && output) {
+                input.drawImage(image, 0, 0, sample.width, sample.height);
+                output.drawImage(sample, 0, 0, surface.width, surface.height);
+                image = surface;
+            }
         }
         image.lsSourceUrl = source;
-        image.lsFrost = frost;
-        image.lsBokeh = bokeh;
+        image.lsWash = wash;
         image.classList.add('ls-decoded-frame');
         image.alt = '';
         image.setAttribute('aria-hidden', 'true');
@@ -2223,7 +2208,11 @@
             if (layer.lsFadeRun !== fadeRun) return;
             void image.offsetWidth;
             image.classList.remove('ls-fade-pending');
-            window.setTimeout(function () {
+            var fallback;
+            function finish(event) {
+                if (event && (event.target !== image || event.propertyName !== 'opacity')) return;
+                image.removeEventListener('transitionend', finish);
+                window.clearTimeout(fallback);
                 if (layer.lsFadeRun !== fadeRun) return;
                 if (previous && previous.parentNode === layer) layer.removeChild(previous);
                 image.classList.remove('ls-fade-slide');
@@ -2231,7 +2220,9 @@
                 var next = layer.lsNextFrame;
                 layer.lsNextFrame = null;
                 if (next && next.load === layer.lsLoad) mountDecodedFrame(layer, next.image, next.load);
-            }, 670);
+            }
+            image.addEventListener('transitionend', finish);
+            fallback = window.setTimeout(finish, 850);
         });
     }
 
@@ -2342,7 +2333,7 @@
                 return;
             }
             if (usableCard(card)) card = enrichCard(card);
-            var frames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var frames = frameSources(card, /^(bokeh|frost|soft)$/.test(settings.homeBackdrop) ? 'w300' : 'w1280');
             if (!frames.length && !person) {
                 if (!tabFallback) tabFallback = randomTabMovie();
                 frames = frameSources(tabFallback, 'w1280');
@@ -2505,12 +2496,15 @@
 
     function renderBanner() {
         var row = home.querySelector('.items-line');
+        var cinema = settings.bannerLayout === 'cinema' && settings.banner !== 'off';
+        toggle(root, 'ls-cinema-home', cinema);
         var scrollBody = row && row.closest('.scroll__body') || home.querySelector('.scroll__body');
         var scroll = scrollBody && scrollBody.closest('.scroll');
-        var mount = scroll && scroll.parentNode || home.querySelector('.activity__body') || home;
+        var mount = cinema ? row || scrollBody : scroll && scroll.parentNode || home.querySelector('.activity__body') || home;
+        if (!mount) return;
         if (home.lsBannerHost && home.lsBannerHost !== mount) home.lsBannerHost.classList.remove('ls-banner-host');
         home.lsBannerHost = mount;
-        toggle(mount, 'ls-banner-host', settings.banner !== 'off');
+        toggle(mount, 'ls-banner-host', !cinema && settings.banner !== 'off');
         var content;
         if (settings.banner === 'custom') {
             carouselCard = null;
@@ -2518,7 +2512,7 @@
                 title: plain(settings.bannerTitle, 100),
                 text: plain(settings.bannerText, 230),
                 image: imageUrl(settings.bannerImage),
-                ambient: settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) : imageUrl(settings.bannerImage),
+                ambient: !cinema && settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) : imageUrl(settings.bannerImage),
                 meta: ''
             };
         } else {
@@ -2545,11 +2539,11 @@
             var frames = frameSources(card, 'w1280');
             var backdrop = frames[0] || '';
             var poster = artwork(card, true) || rendered;
-            var lowFrames = frameSources(card, /^(frost|bokeh)$/.test(settings.homeBackdrop) ? 'w300' : settings.homeBackdrop === 'soft' ? 'w780' : 'w1280');
+            var lowFrames = frameSources(card, /^(bokeh|frost|soft)$/.test(settings.homeBackdrop) ? 'w300' : 'w1280');
             var lowFrame = lowFrames[0] || '';
-            var ambient = settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) :
+            var ambient = cinema ? backdrop : settings.homeBackdrop === 'custom' ? imageUrl(settings.homeImage) :
                 /^(soft|blur|frost|bokeh)$/.test(settings.homeBackdrop) ? lowFrame || backdrop : backdrop;
-            if (settings.homeBackdrop === 'gradient') ambient = '';
+            if (!cinema && settings.homeBackdrop === 'gradient') ambient = '';
             content = {
                 poster: settings.bannerArt === 'both' || settings.bannerArt === 'poster' ? poster : '',
                 fallback: poster,
@@ -2558,7 +2552,7 @@
                 ambientFallback: settings.homeBackdrop === 'custom' ? '' : directFrame(card, 'w1280'),
                 ambient: ambient,
                 frames: frames,
-                ambientFrames: settings.homeBackdrop === 'custom' ? [] : lowFrames,
+                ambientFrames: cinema ? frames : settings.homeBackdrop === 'custom' ? [] : lowFrames,
                 card: card,
                 logo: settings.bannerLayout === 'cinema' ? movieLogos(card) : [],
                 title: plain(card.title || card.name, 100),
@@ -2569,12 +2563,13 @@
         }
         if (homeArt) {
             var ambient = content.ambient;
-            if (settings.homeBackdrop !== 'gradient' && settings.homeBackdrop !== 'custom') {
+            if (cinema || (settings.homeBackdrop !== 'gradient' && settings.homeBackdrop !== 'custom')) {
                 if (ambient) lastHomeFrame = ambient;
                 else ambient = lastHomeFrame;
             }
-            toggle(homeArt, 'ls-home-color', settings.homeBackdrop === 'gradient' || (!ambient && !homeArt.lsImage));
-            paintImage(homeArt, settings.homeBackdrop === 'gradient' ? [] :
+            var flat = !cinema && settings.homeBackdrop === 'gradient';
+            toggle(homeArt, 'ls-home-color', flat || (!ambient && !homeArt.lsImage));
+            paintImage(homeArt, flat ? [] :
                 [ambient].concat(content.ambientFrames || [], [content.ambientFallback]), content.card, true);
             refreshBannerArt(homeArt);
         }
@@ -2605,7 +2600,7 @@
             copy.appendChild(banner.meta);
             copy.appendChild(banner.text);
         }
-        if (banner.box.parentNode !== mount) mount.insertBefore(banner.box, scroll || mount.firstChild);
+        if (banner.box.parentNode !== mount) mount.insertBefore(banner.box, cinema ? mount.firstChild : scroll || mount.firstChild);
         toggle(banner.box, 'ls-banner-carousel', Boolean(carouselCard));
         toggle(banner.box, 'selector', Boolean(carouselCard));
         if (carouselCard) {
@@ -2621,8 +2616,8 @@
         }
         var logos = content.logo || [];
         setImage(banner.logo, logos[0], logos[1], logos[2]);
-        paintImage(banner.image, content.frames || [content.image], content.card, Boolean(content.card), true);
-        paintImage(banner.poster, [content.poster, content.rendered, content.fallback], null, false, Boolean(content.title));
+        paintImage(banner.image, cinema ? [] : content.frames || [content.image], content.card, Boolean(content.card), !cinema);
+        paintImage(banner.poster, cinema ? [] : [content.poster, content.rendered, content.fallback], null, false, !cinema && Boolean(content.title));
         toggle(banner.box, 'ls-banner-frame-pref', settings.bannerArt === 'frame');
         if (!settings.bannerSynopsis) content.text = '';
         if (!settings.bannerMeta) content.meta = '';
@@ -2646,8 +2641,14 @@
 
     function refreshBannerArt(layer) {
         if (layer === catalogArt) syncCatalogArt();
-        if (layer === filmPlane) toggle(root, 'ls-fixed-film-ready',
-            Boolean(activeFilmPlanePage) && layer.classList.contains('ls-loaded'));
+        if (layer === filmPlane) {
+            var ready = Boolean(activeFilmPlanePage) && layer.classList.contains('ls-loaded');
+            toggle(root, 'ls-fixed-film-ready', ready);
+            if (ready && settings.enabled) {
+                void layer.offsetWidth;
+                setFilmLayerVisible(true);
+            }
+        }
         if (banner && (layer === banner.image || layer === banner.poster)) {
             toggle(banner.box, 'ls-banner-has-art', banner.image.classList.contains('ls-loaded') ||
                 banner.poster.classList.contains('ls-loaded'));
@@ -2659,15 +2660,13 @@
             return typeof url === 'string' && /^https?:\/\//i.test(url) && list.indexOf(url) === index;
         });
         var signature = candidates.join('\n') + (landscape ? '|wide' : '') +
-            (layer === catalogArt && /^(frost|bokeh)$/.test(settings.homeBackdrop) ? '|' + settings.homeBackdrop : '');
-        if (!candidates.length && layer === catalogArt && !layer.classList.contains('ls-home-color')) {
-            layer.lsSignature = null;
-            return;
-        }
+            (layer === catalogArt ? '|' + settings.homeBackdrop + '|' + root.classList.contains('ls-cinema-home') : '');
+        if (!candidates.length && layer === catalogArt && !layer.classList.contains('ls-home-color')) keep = true;
         if (layer.lsSignature === signature) return;
         layer.lsSignature = signature;
         var load = {};
         layer.lsLoad = load;
+        layer.lsNextFrame = null;
         function clear() {
             layer.style.backgroundImage = '';
             while (layer.firstChild) layer.removeChild(layer.firstChild);
@@ -2703,7 +2702,7 @@
                 window.clearTimeout(timer);
                 if (!request.naturalWidth || (landscape && request.naturalWidth <= request.naturalHeight)) { advance(); return; }
                 mountDecodedFrame(layer, request, load);
-                if (landscape && card) rememberFrame(card, url);
+                if (landscape && card && !/\/w300\//.test(url)) rememberFrame(card, url);
                 layer.classList.add('ls-loaded');
                 if (layer === catalogArt) layer.classList.remove('ls-home-color');
                 refreshBannerArt(layer);
@@ -3464,7 +3463,6 @@
             ".ls-on .ls-canvas-zone-r .ls-film-group{justify-content:flex-end}",
             ".ls-on .ls-canvas-zone-c .ls-film-group{justify-content:center}",
             ".ls-on .ls-canvas-tile .ls-film-logo.ls-loaded{width:auto;height:auto}",
-            ".ls-on .ls-home-art .ls-frost-fallback{filter:blur(16px);transform:scale(1.13)}",
             ".ls-on [data-ls-film-buttons=cinema] .full-start__button:not(.focus):not(.hover){background:linear-gradient(135deg,var(--ls-accent-fill),var(--ls-surface))!important;border:1px solid var(--ls-theme-edge)!important}",
             ".ls-on [data-ls-film-buttons=carbon] .full-start__button:not(.focus):not(.hover){background:var(--ls-surface)!important;box-shadow:inset 0 1px 0 var(--ls-theme-edge),0 3px 0 var(--ls-bg)!important}",
             ".ls-on [data-ls-film-buttons=underline] .full-start__button:not(.focus):not(.hover){background:transparent!important;border-width:0 0 2px!important;border-bottom-style:solid!important;border-bottom-color:var(--ls-accent)!important;border-radius:0!important}",
@@ -3472,9 +3470,6 @@
 
             ".ls-on .ls-film-scrolled-away{opacity:0!important;pointer-events:none}",
             ".ls-on .ls-action-custom-icon>svg,.ls-on .ls-action-custom-icon>img,.ls-on .ls-action-custom-icon>i,.ls-on .ls-action-custom-title>span:not(.ls-action-icon):not(.ls-action-label):not(.ls-action-native-glyph){display:none!important}",
-            ".ls-on[data-ls-theme-mode=mono] .ls-home-art.ls-loaded::after{background:var(--ls-bg)}",
-            ".ls-on[data-ls-theme-mode=split] .ls-banner__meta,.ls-on[data-ls-theme-mode=split] .ls-tile-status{color:var(--ls-theme-companion)}",
-            ".ls-on[data-ls-theme-mode=ink] .settings__content,.ls-on[data-ls-theme-mode=ink] .selectbox__content{background:linear-gradient(145deg,var(--ls-theme-panel-hi),var(--ls-panel-fill) 45%)}",
             ".ls-on .ls-banner__meta,.ls-on .ls-tile-year,.ls-on .ls-tile-country{color:var(--ls-theme-secondary)}",
             ".ls-on[data-ls-focus=glow] .card-parser.focus .card-parser__view,.ls-on[data-ls-focus=glow] .card-parser.hover .card-parser__view,.ls-on[data-ls-focus=glow] .card-parser:hover .card-parser__view,.ls-on[data-ls-focus=glow] .card-episode.focus .full-episode__img,.ls-on[data-ls-focus=glow] .card-episode:hover .full-episode__img,.ls-on[data-ls-focus=glow] .full-episode.focus,.ls-on[data-ls-focus=glow] .full-episode.hover,.ls-on[data-ls-focus=glow] .full-episode:hover,.ls-on[data-ls-focus=glow] .explorer-card.focus .explorer-card__img,.ls-on[data-ls-focus=glow] .explorer-card:hover .explorer-card__img,.ls-on[data-ls-focus=glow] .explorer-card__head-img.focus,.ls-on[data-ls-focus=glow] .card-more.focus .card-more__box,.ls-on[data-ls-focus=glow] .explorer__files-file.focus,.ls-on[data-ls-focus=pulse] .card-parser.focus .card-parser__view,.ls-on[data-ls-focus=pulse] .card-parser.hover .card-parser__view,.ls-on[data-ls-focus=pulse] .card-parser:hover .card-parser__view,.ls-on[data-ls-focus=pulse] .card-episode.focus .full-episode__img,.ls-on[data-ls-focus=pulse] .card-episode:hover .full-episode__img,.ls-on[data-ls-focus=pulse] .full-episode.focus,.ls-on[data-ls-focus=pulse] .full-episode.hover,.ls-on[data-ls-focus=pulse] .full-episode:hover,.ls-on[data-ls-focus=pulse] .explorer-card.focus .explorer-card__img,.ls-on[data-ls-focus=pulse] .explorer-card:hover .explorer-card__img,.ls-on[data-ls-focus=pulse] .explorer-card__head-img.focus,.ls-on[data-ls-focus=pulse] .card-more.focus .card-more__box,.ls-on[data-ls-focus=pulse] .explorer__files-file.focus{box-shadow:0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.85),inset 0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.6)!important}",
             ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=glass] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=glass] .simple-button.selector:not(.focus):not(.hover){background:linear-gradient(155deg,rgba(255,255,255,.21),rgba(var(--ls-companion-rgb),.14) 43%,rgba(6,10,19,.61))!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.2)!important}",
@@ -3540,11 +3535,6 @@
             ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body{color:var(--ls-theme-text)}",
             ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body .selector:not(.head__action):not(.focus):not(.hover){background:var(--ls-source-surface)!important;color:var(--ls-theme-text)!important;border-color:var(--ls-theme-edge);border-radius:var(--ls-control);padding-top:var(--ls-source-padding);padding-bottom:var(--ls-source-padding)}",
             ".ls-on:not([data-ls-source-skin=native]) .ls-sources .scroll__body .selector.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important}",
-            ".ls-on[data-ls-banner-layout=edge] .ls-banner-host>.ls-banner,.ls-on[data-ls-banner-layout=cinema] .ls-banner-host>.ls-banner{margin-left:0;margin-right:0;width:100%;border-radius:0}",
-            ".ls-on[data-ls-banner-layout=cinema] .ls-banner-host>.ls-banner{background:var(--ls-bg)}",
-            ".ls-on[data-ls-banner-layout=cinema] .ls-banner__copy{justify-content:flex-end;padding-bottom:1.15em}",
-            ".ls-on[data-ls-banner-layout=cinema] .ls-banner__poster{display:none!important}",
-            ".ls-on[data-ls-banner-layout=cinema] .ls-banner::after{background:linear-gradient(0deg,var(--ls-bg),transparent 82%)!important}",
             ".ls-on[data-ls-banner-layout=split] .ls-banner__image{width:53%}",
             ".ls-on[data-ls-banner-layout=split] .ls-banner__copy{max-width:49%}",
             ".ls-on[data-ls-banner-layout=split] .ls-banner__poster{display:none!important}",
@@ -3559,7 +3549,6 @@
             ".ls-on[data-ls-focus=halo] .card.focus .card__view::after,.ls-on[data-ls-focus=halo] .card:hover .card__view::after{border:0!important;box-shadow:inset 0 0 14px var(--ls-accent),0 0 10px rgba(var(--ls-accent-rgb),.45)}",
             ".ls-on[data-ls-focus=sweep] .card.focus .card__view::after,.ls-on[data-ls-focus=sweep] .card:hover .card__view::after{border:1px solid var(--ls-accent)!important;background:linear-gradient(112deg,transparent 35%,rgba(var(--ls-accent-rgb),.28),transparent 62%);background-size:230% 100%;animation:ls-sweep 420ms ease-out both}",
             "@keyframes ls-sweep{from{background-position:100% 0}to{background-position:0 0}}",
-            ".ls-on[data-ls-home-backdrop=bokeh] .ls-home-art .ls-decoded-frame{filter:blur(4px) saturate(1.16);transform:scale(1.08)}",
             ".ls-on[data-ls-loader=scanner] .activity__loader::before{width:3.3em;height:3px;margin:-1px 0 0 -1.65em;border:0;border-radius:2px;background:var(--ls-accent);animation:ls-loader-scan .9s ease-in-out infinite alternate}",
             ".ls-on[data-ls-loader=iris] .activity__loader::before{border:2px solid var(--ls-theme-edge);border-top-color:var(--ls-accent);border-bottom-color:var(--ls-accent);box-shadow:inset 0 0 0 3px var(--ls-bg)}",
             ".ls-on[data-ls-loader=breath] .activity__loader::before{border:0;background:var(--ls-accent);animation:ls-loader-breath .85s ease-in-out infinite alternate}",
@@ -3590,12 +3579,33 @@
             ".ls-source-hero__logo{display:none}",
             ".ls-source-hero__logo.ls-loaded{display:block;width:auto;max-width:90%;max-height:4.2em;object-fit:contain;object-position:left bottom}",
             ".ls-source-hero__logo.ls-loaded+h2{display:none}",
+            ".ls-on.ls-cinema-home .ls-banner{width:auto;height:48vh;min-height:13em;max-height:none;margin:0 0 1.15em;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;animation:none;overflow:visible}",
+            ".ls-on.ls-cinema-home .ls-banner::before,.ls-on.ls-cinema-home .ls-banner::after,.ls-on.ls-cinema-home .ls-banner__image,.ls-on.ls-cinema-home .ls-banner__poster{display:none!important}",
+            ".ls-on.ls-cinema-home .ls-banner__copy{justify-content:flex-end;align-items:flex-start;text-align:left;margin:0;max-width:min(76%,36em);padding:0 0 1em;text-shadow:0 1px 5px rgba(0,0,0,.65)}",
+            ".ls-on.ls-cinema-home .ls-banner-carousel.focus .ls-banner__title,.ls-on.ls-cinema-home .ls-banner-carousel.focus .ls-banner__meta{text-decoration:underline;text-underline-offset:.2em}",
+            ".ls-on.ls-cinema-home .ls-home-art.ls-loaded::after{background:linear-gradient(180deg,rgba(8,9,12,calc(var(--ls-home-shade,.35) * .45)),rgba(8,9,12,var(--ls-home-shade,.35)) 35%,rgba(8,9,12,.86) 82%,#08090c 100%);opacity:1}",
+            ".ls-on .ls-film-plane .ls-decoded-frame,.ls-on.ls-cinema-home .ls-home-art .ls-decoded-frame{object-position:50% 50%!important;transform:none!important;filter:none!important}",
+            ".ls-on .ls-film-plane.ls-loaded{opacity:0;transition:opacity 640ms ease-in-out}",
+            ".ls-on .ls-film-plane.ls-loaded.ls-film-layer-visible{opacity:1}",
+            ".ls-on.ls-film-entering .background,.ls-on.ls-film-entering img.full-start__background,.ls-on.ls-film-entering img.full-start-new__background,.ls-on.ls-film-owned-background img.full-start__background,.ls-on.ls-film-owned-background img.full-start-new__background{visibility:hidden!important}",
+            "@media(prefers-reduced-motion:reduce){.ls-on .ls-film-plane.ls-loaded{transition:none!important}}",
+            ".ls-on .card .card__view .card__vote,.ls-on .card .card__view .card__type,.ls-on .card .card__view .card__quality,.ls-on .card .card__view .card__marker,.ls-on .card .card__view .card__mark{font-size:.68em!important;padding:.18em .42em!important;background:rgba(12,14,18,.84)!important;color:#f3f4f6!important;border:0!important;box-shadow:none!important;text-shadow:none!important}",
+            ".ls-on .card .card__view .card__marker svg,.ls-on .card .card__view .card__mark svg{width:1em;height:1em}",
+            ".ls-on.ls-on .full-start__button.selector.focus,.ls-on.ls-on .full-start__button.selector.hover,.ls-on.ls-on .simple-button.selector.focus,.ls-on.ls-on .simple-button.selector.hover{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important;border-color:transparent!important;box-shadow:none!important;transform:none!important;text-shadow:none!important;backdrop-filter:none!important}",
+            ".ls-on.ls-on[data-ls-button-focus=ink] .full-start__button.selector.focus,.ls-on.ls-on[data-ls-button-focus=ink] .full-start__button.selector.hover,.ls-on.ls-on[data-ls-button-focus=ink] .simple-button.selector.focus,.ls-on.ls-on[data-ls-button-focus=ink] .simple-button.selector.hover{background:transparent!important;color:var(--ls-accent)!important;text-shadow:0 1px 4px rgba(0,0,0,.75)!important}",
+            ".ls-on.ls-on[data-ls-button-focus=ink] .full-start__button.selector.focus svg,.ls-on.ls-on[data-ls-button-focus=ink] .full-start__button.selector.hover svg,.ls-on.ls-on[data-ls-button-focus=ink] .simple-button.selector.focus svg{filter:none!important}",
+            ".ls-on .iptv-content .iptv-menu,.ls-on .iptv-content .iptv-details,.ls-on .ls-tv .iptv-menu,.ls-on .ls-tv .iptv-details{background:var(--ls-surface)!important;color:var(--ls-theme-text)!important;border-radius:var(--ls-panel-radius,12px);box-shadow:none!important}",
+            ".ls-on .iptv-channel,.ls-on .iptv-channel .iptv-channel__body,.ls-on .iptv-playlist-item{background:var(--ls-theme-panel-hi)!important;color:var(--ls-theme-text)!important;border-radius:var(--ls-card-radius,10px)}",
+            ".ls-on .iptv-channel.focus:not(.favorite)::after,.ls-on .iptv-channel.focus::before,.ls-on .iptv-channel.active::before,.ls-on .iptv-channel.focus .iptv-channel__body::after,.ls-on .iptv-channel.focus .iptv-channel__body::before,.ls-on .iptv-playlist-item.hover::after,.ls-on .iptv-playlist-item.focus::after,.ls-on .iptv-playlist-item.focus::before{display:none!important}",
+            ".ls-on .iptv-channel.focus .iptv-channel__body,.ls-on .iptv-playlist-item.focus{border-color:transparent!important;outline:0!important;box-shadow:inset 0 0 0 2px var(--ls-accent)!important}",
+            ".ls-on .iptv-menu__list-item.focus,.ls-on .iptv-menu__search.focus,.ls-on .iptv-hud-menu-button.focus,.ls-on .iptv-list__item.focus,.ls-on .iptv-menu .iptv-menu-item.focus,.ls-on .iptv-menu .menu__item.focus,.ls-on .iptv-details .selector.focus{background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important;box-shadow:none!important}",
+            ".ls-on .iptv-program__timeline>div,.ls-on .iptv-details .timeline__line,.ls-on .iptv-details .iptv-program-item__progress>div{background:var(--ls-accent)!important}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.7.0' };
+    window[id] = { version: '3.7.1' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
