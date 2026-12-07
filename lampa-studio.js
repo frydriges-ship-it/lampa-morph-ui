@@ -1,5 +1,5 @@
 /*!
- * Lampa Studio 3.5.0
+ * Lampa Studio 3.6.0
  * Настройки → Lampa Studio
  * Один файл. Служебные ключи хранятся с префиксом lampa_studio_.
  */
@@ -59,10 +59,20 @@
 
     function applyThemeSurfaces(colors) {
         var profile = themes[settings.palette];
+        var mode = member(themeModes, settings.themeMode, 'cinema');
+        var strength = number(settings.themeIntensity, 0, 100, 55) / 100;
         var accent = rgbChannels(colors[2]).join(',');
-        var scene = mixColors(colors[0], colors[2], profile[5]);
-        var glass = mixColors(colors[1], colors[2], .12);
-        var focus = mixColors(colors[1], colors[2], .62);
+        var companion = mode === 'split' ? profile[3] : colors[2];
+        var companionRgb = rgbChannels(companion).join(',');
+        var surfaceWeight = mode === 'ink' ? .33 * strength : mode === 'split' ? .16 * strength : 0;
+        var scene = mixColors(colors[0], companion, mode === 'mono' ? 0 : .35 * strength);
+        var glass = mixColors(colors[1], companion, surfaceWeight);
+        var focus = mixColors(colors[1], colors[2], .37 + .46 * strength);
+        root.setAttribute('data-ls-theme-mode', mode);
+        root.style.setProperty('--ls-theme-companion', companion);
+        root.style.setProperty('--ls-companion-rgb', companionRgb);
+        root.style.setProperty('--ls-theme-intensity', String(strength));
+        root.style.setProperty('--ls-theme-panel-hi', 'rgb(' + mixColors(colors[1], companion, Math.min(.5, surfaceWeight + .1 + strength * .12)) + ')');
         var configured = read('panelOpacity', null);
         var panelOpacity = configured === null || configured === undefined || configured === '' ? profile[6] :
             number(configured, 0, 100, profile[6]);
@@ -72,27 +82,31 @@
         root.style.setProperty('--ls-menu-fill', 'rgba(' + glass + ',var(--ls-menu-alpha))');
         root.style.setProperty('--ls-chip-fill', 'rgb(' + mixColors(colors[1], colors[2], .24) + ')');
         root.style.setProperty('--ls-theme-text', profile[4]);
-        root.style.setProperty('--ls-theme-secondary', profile[3]);
+        root.style.setProperty('--ls-theme-secondary', mode === 'split' ? companion : 'rgb(' + mixColors(profile[4], colors[1], .23) + ')');
         root.style.setProperty('--ls-scene-tint', 'rgb(' + scene + ')');
         root.style.setProperty('--ls-scene-rgb', scene);
         root.style.setProperty('--ls-panel-alpha', panelOpacity / 100);
         root.style.setProperty('--ls-panel-fill', 'rgba(' + glass + ',var(--ls-panel-alpha))');
         root.style.setProperty('--ls-accent-rgb', accent);
-        root.style.setProperty('--ls-glass-accent', 'rgba(' + accent + ',.22)');
+        root.style.setProperty('--ls-glass-accent', 'rgba(' + companionRgb + ',' + (.12 + strength * .21) + ')');
         root.style.setProperty('--ls-theme-edge', 'rgba(' + accent + ',.38)');
         root.style.setProperty('--ls-focus-fill', 'rgb(' + focus + ')');
-        var channels = focus.split(',').map(Number);
-        var luminance = .299 * channels[0] + .587 * channels[1] + .114 * channels[2];
-        root.style.setProperty('--ls-focus-ink', luminance > 137 ? '#151420' : profile[4]);
+        var light = focus.split(',').map(Number).map(function (value) {
+            var channel = value / 255;
+            return channel <= .04045 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4);
+        });
+        var luminance = .2126 * light[0] + .7152 * light[1] + .0722 * light[2];
+        root.style.setProperty('--ls-focus-ink', luminance > .179 ? '#080910' : '#FFFFFF');
     }
 
     var shapes = { radius: 'Свой радиус', square: 'Прямоугольник', soft: 'Мягкий квадрат', pill: 'Капсула' };
-    var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Стекло', minimal: 'Минимализм', cinema: 'Градиент', carbon: 'Матовый рельеф', underline: 'Нижняя линия', quiet: 'Приглушённая заливка' };
+    var themeModes = { cinema: 'Кинозал · нейтральные панели', ink: 'Чернила · цветные панели', split: 'Два акцента · разные роли', mono: 'Монохром · один цвет фокуса' };
+    var buttonStyles = { solid: 'Заливка', outline: 'Контур', glass: 'Чистое стекло', frost: 'Матовое стекло', edge: 'Световой кант', soft: 'Мягкий матовый', contrast: 'Контрастная капсула', minimal: 'Минимализм', cinema: 'Градиент', carbon: 'Матовый рельеф', underline: 'Нижняя линия', quiet: 'Приглушённая заливка' };
     var packs = { native: 'Штатные', line: 'Контурные', badge: 'В плашках' };
     var visibility = { inherit: 'По общим настройкам', show: 'Показать', hide: 'Скрыть' };
     var posterLayouts = { classic: 'Под постером', overlay: 'Поверх постера', editorial: 'Подпись на панели', framed: 'Постер в рамке', clean: 'Только постер', compact: 'Компактная подпись', duotone: 'Акцентная подложка', capsule: 'Мягкий контур' };
     var defaults = {
-        enabled: true, palette: 'graphite', background: '', surface: '', accent: '',
+        enabled: true, palette: 'graphite', themeMode: 'cinema', themeIntensity: '55', background: '', surface: '', accent: '',
         radius: '18', controlRadius: '12', focus: 'lift', motion: '180',
         banner: 'focus', bannerHeight: 'normal', bannerImage: '', bannerTitle: '', bannerText: '',
         posters: 'overlay', year: true, score: true, layout: 'cinematic',
@@ -668,11 +682,11 @@
             var button = elements[index];
             var children = Array.prototype.slice.call(button.children);
             var icon = page ? children.filter(function (child) {
-                return /^(svg|img)$/i.test(child.tagName);
+                return /^(svg|img|i)$/i.test(child.tagName) || (!child.classList.contains('ls-action-icon') && child.querySelector('svg,img'));
             })[0] : button.querySelector('.menu__ico');
             var label = page ? children.filter(function (child) {
                 return !child.classList.contains('ls-action-label') && !child.classList.contains('ls-action-icon') &&
-                    (child.tagName === 'SPAN' || child.classList.contains('full-start__button-name'));
+                    child !== icon && (child.tagName === 'SPAN' || child.classList.contains('full-start__button-name'));
             })[0] : button.querySelector('.menu__text');
             var match = null;
             if (page) {
@@ -682,9 +696,13 @@
             }
             var text = plain(label && label.textContent, 60) || (match && match[2]) || '';
             var customKey = button.getAttribute('data-action') || (String(button.className).match(/\b(?:view|button)--[\w-]+/) || [])[0];
-            var key = button.lsActionKey || (page ? (match && match[1]) || customKey : customKey);
+            var previousKey = button.lsActionKey || (page ? (match && match[1]) || customKey : customKey);
+            var branding = [customKey, button.className, text, button.getAttribute('title'), button.getAttribute('aria-label'),
+                icon && icon.getAttribute('src')].join(' ');
+            var key = previousKey === 'skaz' || (page && /(?:skaz|сказ)/i.test(branding)) ? 'skaz' : previousKey;
+            if (key !== previousKey && previousKey) button.lsActionAlias = previousKey;
             if (key) button.lsActionKey = key;
-            if (key && text) targets.push({ button: button, label: label, icon: icon, title: text, key: key, glyph: match && match[3] });
+            if (key && (text || key === 'skaz')) targets.push({ button: button, label: label, icon: icon, title: text || 'Skaz', key: key, alias: button.lsActionAlias || customKey || previousKey, glyph: match && match[3] });
         }
         return targets;
     }
@@ -707,8 +725,8 @@
         var shared = page ? read('shared_film_actions', {}) || {} : {};
         actionTargets(page).forEach(function (target) {
             var button = target.button;
-            var saved = settings.enabled ? Object.assign({}, owns(shared, target.key) ? shared[target.key] : {},
-                owns(config, target.key) ? config[target.key] : {}) : {};
+            var saved = settings.enabled ? Object.assign({}, owns(shared, target.alias) ? shared[target.alias] : {}, owns(shared, target.key) ? shared[target.key] : {},
+                owns(config, target.alias) ? config[target.alias] : {}, owns(config, target.key) ? config[target.key] : {}) : {};
             var glyph = !settings.enabled || saved.icon === 'native' ? '' :
                 saved.icon || (page && settings.iconPack !== 'native' ? target.glyph : '');
             var icon = oneActionNode(button, 'ls-action-icon');
@@ -722,7 +740,10 @@
                 icon.innerHTML = glyphMarkup(glyph);
                 icon.lsGlyph = glyph;
             }
-            if (target.icon) toggle(target.icon, 'ls-action-original-icon', Boolean(glyphMarkup(glyph)));
+            if (target.icon) {
+                target.icon.classList.add('ls-action-native-glyph');
+                toggle(target.icon, 'ls-action-original-icon', Boolean(glyphMarkup(glyph)));
+            }
             var caption = oneActionNode(button, 'ls-action-label');
             var title = plain(saved.title, 48) || (page && settings.enabled && settings.actionIcons === 'label' && !target.label ? target.title : '');
             if (title && !caption) {
@@ -734,6 +755,16 @@
             if (target.label) toggle(target.label, 'ls-action-original-label',
                 Boolean(title) || Boolean(page && settings.enabled && settings.actionIcons === 'icon' && (glyph || target.icon)));
             if (page) {
+                toggle(button, 'ls-action-custom-icon', Boolean(glyphMarkup(glyph)));
+                toggle(button, 'ls-action-custom-title', Boolean(plain(saved.title, 48)));
+                if (button.classList.contains('ls-action-custom-title')) {
+                    Array.prototype.slice.call(button.childNodes).forEach(function (child) {
+                        if (child.nodeType !== 3 || !child.nodeValue.trim()) return;
+                        var original = element('span', 'ls-action-original-label');
+                        button.insertBefore(original, child);
+                        original.appendChild(child);
+                    });
+                }
                 button.classList.add('ls-film-action');
                 toggle(button, 'ls-action-has-label', Boolean(title || (target.label && settings.actionIcons === 'label')));
             }
@@ -753,7 +784,7 @@
         if (!targets.length) { notice('Пункты ещё не загрузились'); return; }
         var config = shared ? read('shared_film_actions', {}) || {} : actionConfig(page);
         selectMenu(shared ? 'Кнопки всех фильмов' : page ? 'Кнопки фильма' : 'Пункты бокового меню', targets.map(function (target) {
-            var stored = owns(config, target.key) ? config[target.key] : {};
+            var stored = owns(config, target.key) ? config[target.key] : owns(config, target.alias) ? config[target.alias] : {};
             return { title: plain(stored.title, 48) || target.title, value: target,
                 selected: selectedKey === target.key, template: 'selectbox_icon',
                 icon: glyphMarkup(stored.icon || target.glyph || 'more') };
@@ -764,7 +795,7 @@
         if (/^(?:__proto__|constructor|prototype)$/.test(target.key)) return;
         var storage = shared ? 'shared_film_actions' : page ? 'film_actions_' + page.key : 'menu_actions';
         var config = shared ? read(storage, {}) || {} : actionConfig(page);
-        var prior = owns(config, target.key) ? config[target.key] : {};
+        var prior = owns(config, target.key) ? config[target.key] : owns(config, target.alias) ? config[target.alias] : {};
         function apply(key, value) {
             prior[key] = value;
             config[target.key] = prior;
@@ -783,6 +814,7 @@
                     function (value) { apply('title', plain(value, 48)); });
             } else if (item.value === 'reset') {
                 delete config[target.key];
+                if (target.alias) delete config[target.alias];
                 write(storage, config);
                 decorateActions(page);
                 editActions(page, target.key, shared);
@@ -1564,26 +1596,20 @@
         function update() {
             if (animation) window.cancelAnimationFrame(animation);
             var end = Date.now() + 380;
-            var canvas = hero.canvas.getBoundingClientRect();
-            var reserve = 40;
-            var controls = [hero.tiles.buttons].concat(Array.prototype.slice.call(
-                hero.canvas.querySelectorAll('.ls-film-chip-row')));
-            controls.forEach(function (item) {
-                var bounds = item.getBoundingClientRect();
-                if (bounds.height && bounds.top > canvas.top + canvas.height * .72) {
-                    reserve = Math.max(reserve, canvas.bottom - bounds.top + 6);
-                }
-            });
             function measure() {
                 var clipTop = Math.max(0, scroll.getBoundingClientRect().top);
-                var edge = hero.canvas.getBoundingClientRect().bottom;
-                var fade = Math.max(0, Math.min(1, (edge - clipTop - reserve) / 50));
-                hero.canvas.style.opacity = String(fade);
+                var rect = hero.canvas.getBoundingClientRect();
+                var progress = (clipTop - rect.top) / Math.max(1, rect.height);
+                var fade = Math.max(0, Math.min(1, (0.32 - progress) / .29));
+                var value = fade.toFixed(3);
+                if (hero.canvas.style.opacity !== value) hero.canvas.style.opacity = value;
+                toggle(hero.canvas, 'ls-film-scrolled-away', fade === 0);
                 animation = Date.now() < end ? window.requestAnimationFrame(measure) : null;
             }
             measure();
         }
         scroll.addEventListener('scroll', update, { passive: true });
+        scrollBody.addEventListener('transitionend', update);
         if (window.MutationObserver) {
             var movement = new MutationObserver(update);
             movement.observe(scrollBody, { attributes: true, attributeFilter: ['style'] });
@@ -1744,6 +1770,8 @@
         option('settingsFirst', 'trigger', 'Поднять Lampa Studio в списке настроек');
         option('font', 'select', 'Шрифт интерфейса', fontNames, 'Кириллица и латиница. При недоступности загрузки используется системный шрифт.');
         action('menuItems', 'Иконки и названия бокового меню', function () { editActions(null); });
+        option('themeMode', 'select', 'Как тема использует цвет', themeModes);
+        option('themeIntensity', 'select', 'Выраженность цвета', steps([0, 20, 40, 55, 75, 100], '%'));
         action('palettes', 'Выбрать палитру', choosePalette, '15 схем с согласованными поверхностями и акцентами');
         action('colors', 'Настроить цвета', chooseColorTarget, 'Цвет фона, панелей и акцента');
         action('profiles', 'Мои палитры', showProfiles, 'Сохранение и применение трёх своих палитр');
@@ -1876,7 +1904,11 @@
             if (detailObserver) detailObserver.disconnect();
             detailContainer = container;
             if (container && window.MutationObserver) {
-                if (!detailObserver) detailObserver = new MutationObserver(function () {
+                if (!detailObserver) detailObserver = new MutationObserver(function (mutations) {
+                    if (fullPage && detailContainer && detailContainer.contains(fullPage.body) && mutations.some(function (mutation) {
+                        var target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+                        return target && target.closest('.full-start-new__buttons, .full-start__buttons');
+                    })) decorateActions(fullPage);
                     if (queuedDetail) return;
                     queuedDetail = true;
                     window.setTimeout(safe(function () {
@@ -1884,7 +1916,7 @@
                         if (detailContainer) syncFilm(activeActivity(), detailContainer);
                     }), 60);
                 });
-                detailObserver.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-src'] });
+                detailObserver.observe(container, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-src', 'aria-label', 'title'] });
             }
         }
         syncFilm(active, container);
@@ -3311,12 +3343,28 @@
             ".ls-on [data-ls-film-buttons=carbon] .full-start__button:not(.focus):not(.hover){background:var(--ls-surface)!important;box-shadow:inset 0 1px 0 var(--ls-theme-edge),0 3px 0 var(--ls-bg)!important}",
             ".ls-on [data-ls-film-buttons=underline] .full-start__button:not(.focus):not(.hover){background:transparent!important;border-width:0 0 2px!important;border-bottom-style:solid!important;border-bottom-color:var(--ls-accent)!important;border-radius:0!important}",
             ".ls-on [data-ls-film-buttons=quiet] .full-start__button:not(.focus):not(.hover){background:var(--ls-glass-accent)!important;border:0!important;box-shadow:none!important}",
+
+            ".ls-on .ls-film-scrolled-away{opacity:0!important;pointer-events:none}",
+            ".ls-on .ls-action-custom-icon>svg,.ls-on .ls-action-custom-icon>img,.ls-on .ls-action-custom-icon>i,.ls-on .ls-action-custom-title>span:not(.ls-action-icon):not(.ls-action-label):not(.ls-action-native-glyph){display:none!important}",
+            ".ls-on[data-ls-theme-mode=mono] .ls-home-art.ls-loaded::after{background:var(--ls-bg)}",
+            ".ls-on[data-ls-theme-mode=split] .ls-banner__meta,.ls-on[data-ls-theme-mode=split] .ls-tile-status{color:var(--ls-theme-companion)}",
+            ".ls-on[data-ls-theme-mode=ink] .settings__content,.ls-on[data-ls-theme-mode=ink] .selectbox__content{background:linear-gradient(145deg,var(--ls-theme-panel-hi),var(--ls-panel-fill) 45%)}",
+            ".ls-on .ls-banner__meta,.ls-on .ls-tile-year,.ls-on .ls-tile-country{color:var(--ls-theme-secondary)}",
+            ".ls-on[data-ls-focus=glow] .card-parser.focus .card-parser__view,.ls-on[data-ls-focus=glow] .card-parser.hover .card-parser__view,.ls-on[data-ls-focus=glow] .card-parser:hover .card-parser__view,.ls-on[data-ls-focus=glow] .card-episode.focus .full-episode__img,.ls-on[data-ls-focus=glow] .card-episode:hover .full-episode__img,.ls-on[data-ls-focus=glow] .full-episode.focus,.ls-on[data-ls-focus=glow] .full-episode.hover,.ls-on[data-ls-focus=glow] .full-episode:hover,.ls-on[data-ls-focus=glow] .explorer-card.focus .explorer-card__img,.ls-on[data-ls-focus=glow] .explorer-card:hover .explorer-card__img,.ls-on[data-ls-focus=glow] .explorer-card__head-img.focus,.ls-on[data-ls-focus=glow] .card-more.focus .card-more__box,.ls-on[data-ls-focus=glow] .explorer__files-file.focus,.ls-on[data-ls-focus=pulse] .card-parser.focus .card-parser__view,.ls-on[data-ls-focus=pulse] .card-parser.hover .card-parser__view,.ls-on[data-ls-focus=pulse] .card-parser:hover .card-parser__view,.ls-on[data-ls-focus=pulse] .card-episode.focus .full-episode__img,.ls-on[data-ls-focus=pulse] .card-episode:hover .full-episode__img,.ls-on[data-ls-focus=pulse] .full-episode.focus,.ls-on[data-ls-focus=pulse] .full-episode.hover,.ls-on[data-ls-focus=pulse] .full-episode:hover,.ls-on[data-ls-focus=pulse] .explorer-card.focus .explorer-card__img,.ls-on[data-ls-focus=pulse] .explorer-card:hover .explorer-card__img,.ls-on[data-ls-focus=pulse] .explorer-card__head-img.focus,.ls-on[data-ls-focus=pulse] .card-more.focus .card-more__box,.ls-on[data-ls-focus=pulse] .explorer__files-file.focus{box-shadow:0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.85),inset 0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.6)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=glass] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=glass] .simple-button.selector:not(.focus):not(.hover){background:linear-gradient(155deg,rgba(255,255,255,.21),rgba(var(--ls-companion-rgb),.14) 43%,rgba(6,10,19,.61))!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.2)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frost] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=frost] .simple-button.selector:not(.focus):not(.hover){background:linear-gradient(145deg,rgba(var(--ls-companion-rgb),.37),rgba(14,18,28,.76))!important;border:1px solid rgba(255,255,255,.27)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.27)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=edge] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=edge] .simple-button.selector:not(.focus):not(.hover){background:var(--ls-bg)!important;border:1px solid var(--ls-theme-edge)!important;box-shadow:inset 0 -2px 0 var(--ls-accent),0 4px 10px rgba(0,0,0,.26)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=soft] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=soft] .simple-button.selector:not(.focus):not(.hover){background:var(--ls-theme-panel-hi)!important;border:1px solid transparent!important;box-shadow:0 3px 8px rgba(0,0,0,.24)!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=contrast] .full-start__button.selector:not(.focus):not(.hover),.ls-on[data-ls-button-style=contrast] .simple-button.selector:not(.focus):not(.hover){background:var(--ls-focus-fill)!important;color:var(--ls-focus-ink)!important;border:1px solid var(--ls-theme-edge)!important;border-radius:999px!important;box-shadow:none!important}",
+            ".ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frost] .full-start__button.focus,.ls-on[data-ls-button-style=frost] .simple-button.focus{background:linear-gradient(145deg,var(--ls-focus-fill),rgba(12,17,28,.76))!important;color:#fff!important;box-shadow:inset 0 0 0 2px var(--ls-accent)!important}",
+            "@supports (backdrop-filter:blur(4px)){.ls-on [data-ls-layout=cinematic][data-ls-film-buttons=frost] .full-start__button.focus,.ls-on[data-ls-button-style=frost] .simple-button.focus{background:linear-gradient(145deg,rgba(var(--ls-accent-rgb),.43),rgba(12,17,28,.65))!important;backdrop-filter:blur(4px)}}",
+            ".ls-on[data-ls-focus=glow] .card.focus .card__view::after,.ls-on[data-ls-focus=glow] .card.hover .card__view::after,.ls-on[data-ls-focus=glow] .card:hover .card__view::after,.ls-on[data-ls-focus=pulse] .card.focus .card__view::after,.ls-on[data-ls-focus=pulse] .card.hover .card__view::after,.ls-on[data-ls-focus=pulse] .card:hover .card__view::after{box-shadow:inset 0 0 var(--ls-focus-glow) rgba(var(--ls-accent-rgb),.44)}",
         ].join('\n');
         (document.head || root).appendChild(style);
     }
 
     if (!app || window[id]) return;
-    window[id] = { version: '3.5.0' };
+    window[id] = { version: '3.6.0' };
     if (window.appready) safe(start)();
     else if (app.Listener) app.Listener.follow('app', safe(function (event) {
         if (event.type === 'ready') start();
